@@ -1,0 +1,52 @@
+﻿pattern,category,matches_train,matches_test_a,matches_test_b,matches_test_c,flag
+otp,Banking,0,0,11,MISSING,FLAGGED
+ngan hang,Banking,0,0,0,MISSING,OK
+tai khoan,Banking,0,0,0,MISSING,OK
+mb bank,Banking,0,0,5,MISSING,OK
+vietcombank,Banking,0,0,3,MISSING,OK
+xac minh tai khoan,Banking,0,0,0,MISSING,OK
+khoa tai khoan,Banking,0,0,0,MISSING,OK
+chuyen khoan,Banking,0,0,0,MISSING,OK
+internet banking,Banking,0,0,0,MISSING,OK
+so du,Banking,0,0,0,MISSING,OK
+mat khau,Banking,0,0,0,MISSING,OK
+viec lam,Job,0,0,0,MISSING,OK
+luong cao,Job,0,0,0,MISSING,OK
+tuyen dung,Job,0,0,0,MISSING,OK
+kiem tien,Job,0,0,0,MISSING,OK
+online,Job,0,0,22,MISSING,FLAGGED
+part time,Job,0,0,2,MISSING,OK
+thu nhap,Job,0,0,0,MISSING,OK
+khong can kinh nghiem,Job,0,0,0,MISSING,OK
+lam tai nha,Job,0,0,0,MISSING,OK
+don hang,Fake Delivery,0,0,0,MISSING,OK
+ship,Fake Delivery,2,0,5,MISSING,OK
+giao hang,Fake Delivery,0,0,0,MISSING,OK
+phi ship,Fake Delivery,0,0,0,MISSING,OK
+van chuyen,Fake Delivery,0,0,0,MISSING,OK
+buu dien,Fake Delivery,0,0,0,MISSING,OK
+cod,Fake Delivery,0,0,1,MISSING,OK
+click link,Phishing,0,0,4,MISSING,OK
+dang nhap,Phishing,0,0,0,MISSING,OK
+verify,Phishing,0,0,0,MISSING,OK
+reset password,Phishing,0,0,1,MISSING,OK
+xac minh,Phishing,0,0,0,MISSING,OK
+facebook bi khoa,Phishing,0,0,0,MISSING,OK
+link xac minh,Phishing,0,0,0,MISSING,OK
+bam vao,Phishing,0,0,0,MISSING,OK
+nhap otp,Phishing,0,0,0,MISSING,OK
+dang ky thong tin,Phishing,0,0,0,MISSING,OK
+cap nhat thong tin,Phishing,0,0,0,MISSING,OK
+chuc mung,Prize,0,0,0,MISSING,OK
+trung thuong,Prize,0,0,0,MISSING,OK
+trung giai,Prize,0,0,0,MISSING,OK
+tri an khach hang,Prize,0,0,0,MISSING,OK
+facebook thong bao,Prize,0,0,0,MISSING,OK
+nhan qua,Prize,0,0,0,MISSING,OK
+phieu qua tang,Prize,0,0,0,MISSING,OK
+voucher,Prize,3,1,2,MISSING,OK
+xe may,Prize,0,0,0,MISSING,OK
+iphone,Prize,1,0,6,MISSING,OK
+150 trieu,Prize,0,0,0,MISSING,OK
+giai dac biet,Prize,0,0,0,MISSING,OK
+may man,Prize,0,0,0,MISSING,OK

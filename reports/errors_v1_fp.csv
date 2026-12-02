@@ -1,0 +1,8 @@
+﻿text,true_label,prob_scam,split
+Này những chiếc bánh gợi cảm!,0,0.5905,TEST_A
+Nếu Ấn Độ giành chiến thắng hoặc chuỗi cấp có nghĩa là đây là bản ghi :),0,0.7265,TEST_A
+"Các bạn thân mến, Xin lỗi vì thông tin muộn.",0,0.5674,TEST_A
+Nếu chúng ta giành chiến thắng thực sự không có 1 trong thời gian dài.,0,0.6543,TEST_A
+Tin nhắn: Một số văn bản bị thiếu *người gửi: tên thiếu * *số thiếu *Đã gửi: ngày bị thiếu *thiếu bạn nhiều điều đó y mọi thứ bị thiếu qua fullonsms.com,0,0.5061,TEST_A
+Hi.:) Phân tích hỗ trợ. Cung cấp hỗ trợ cho khách hàng của chúng tôi thông qua cuộc gọi và email :),0,0.5304,TEST_A
+Đánh giá điện thoại mới,0,0.5469,TEST_B

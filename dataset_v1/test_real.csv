@@ -1,0 +1,2 @@
+﻿text;label;source;collected_date;category
+nội dung tin nhắn. Không xuống dòng trong ô. Nếu có dấu phẩy thì không sao, Excel tự xử lý.;1 nếu là lừa đảo, 0 nếu bình thường.;"nguồn cụ thể, ví dụ ""Cảnh báo Công an TP.HCM, 12/11/2026"".";ngày thu thập, dạng 2026-11-28;prize, relative, bank_link, otp hoặc other

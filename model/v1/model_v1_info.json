@@ -1,0 +1,13 @@
+{
+  "sklearn_version": "1.8.0",
+  "chosen_config": "C3",
+  "pipeline": "Pipeline(steps=[('tfidf',\n                 TfidfVectorizer(analyzer='char_wb', min_df=2,\n                                 ngram_range=(2, 5), sublinear_tf=True)),\n                ('clf',\n                 CalibratedClassifierCV(cv=3,\n                                        estimator=LinearSVC(class_weight='balanced',\n                                                            random_state=42)))])",
+  "train_size": 3438,
+  "train_classes": [
+    0,
+    1
+  ],
+  "training_date": "2026-11-29T05:19:30.072939",
+  "splits_csv_sha256": "f8435e12a83bc9bb2896721a3ef96661de90366955c1e4a5b3a7d52d9339eb1f",
+  "random_state": 42
+}

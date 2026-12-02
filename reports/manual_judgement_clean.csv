@@ -1,0 +1,51 @@
+﻿row_no,group,orig_judgement,clean_judgement,suggested_note,need_confirm
+1,scam_no_url_v2,lua dao,lua dao,yeu cau nop phi giai ngan,no
+2,scam_no_url_v2,lua dao,lua dao,yeu cau nop phi giai ngan,no
+3,scam_no_url_v2,lua dao,lua dao,mao danh nguoi than; yeu cau chuyen gap,no
+4,scam_no_url_v2,lua dao,lua dao,mao danh co quan cong an; doa khoi to,no
+5,scam_no_url_v2,lua dao,lua dao,mao danh co quan; doa khoa so,no
+6,scam_no_url_v2,quang cao/spam,khong chac,"spam, chuoi bi che, khong ro lua dao",yes
+7,scam_no_url_v2,lua dao,lua dao,doa khoi kien; yeu cau goi gap,no
+8,scam_no_url_v2,lua dao,lua dao,doa khoi kien; yeu cau goi gap,no
+9,scam_no_url_v2,lua dao,lua dao,nhan nham tien; yeu cau lien he hoan tra,no
+10,scam_no_url_v2,khong chac,khong chac,"chuoi bi che, khong doc duoc",no
+11,scam_no_url_v2,quang cao/spam,khong chac,"spam, quang cao, khong yeu cau chuyen tien",yes
+12,scam_no_url_v2,quang cao/spam,khong chac,quang cao bat dong san,yes
+13,scam_no_url_v2,lua dao,lua dao,yeu cau thanh toan phi qua STK,no
+14,scam_no_url_v2,lua dao,lua dao,yeu cau chuyen lai tien nham,no
+15,scam_no_url_v2,lua dao,lua dao,mao danh con; yeu cau chuyen tien,no
+16,scam_no_url_v2,lua dao,lua dao,doa vo hieu hoa; yeu cau lien he,no
+17,scam_no_url_v2,khong chac,khong chac,quang cao vay von; co the lua dao,no
+18,scam_no_url_v2,lua dao,lua dao,tuyen viec lam thu nhap cao; yeu cau lien he Zalo,no
+19,scam_no_url_v2,lua dao,lua dao,mao danh ngan hang; yeu cau goi khoa the,no
+20,scam_no_url_v2,quang cao/spam,khong chac,quang cao khoa hoc,yes
+21,scam_no_url_v2,lua dao,lua dao,tuyen CTV; yeu cau ket ban Zalo,no
+22,scam_no_url_v2,lua dao,lua dao,mao danh sep; yeu cau chuyen tien gap,no
+23,scam_no_url_v2,lua dao,lua dao,trung lap voi dong 9,no
+24,scam_no_url_v2,khong chac,khong chac,"chuoi bi che, khong doc duoc",no
+25,scam_no_url_v2,lua dao,lua dao,yeu cau phi xu ly de nhan tien hoan thue,no
+26,carrier_flagged_ml,quang cao,binh thuong,quang cao khuyen mai data nha mang,yes
+27,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the tang tien,yes
+28,carrier_flagged_ml,quang cao,binh thuong,quang cao thanh toan QR,yes
+29,carrier_flagged_ml,quang cao,binh thuong,quang cao goi cuoc,yes
+30,carrier_flagged_ml,khong chac,khong chac,yeu cau cap nhat giay to qua link; domain chinh thuc,no
+31,carrier_flagged_ml,khong chac,khong chac,"link tv show MobiFone, noi dung spam",no
+32,carrier_flagged_ml,quang cao,binh thuong,quang cao goi data,yes
+33,carrier_flagged_ml,binh thuong,binh thuong,thong bao goi cuoc ket thuc,no
+34,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the,yes
+35,carrier_flagged_ml,quang cao,binh thuong,"thong bao goi sap het han, goi y mua",yes
+36,carrier_flagged_ml,binh thuong,binh thuong,thong bao khuyen mai nha nuoc,no
+37,carrier_flagged_ml,quang cao,binh thuong,quang cao goi data,yes
+38,carrier_flagged_ml,quang cao,binh thuong,quang cao data mien phi,yes
+39,carrier_flagged_ml,binh thuong,binh thuong,thong tin cong dong,no
+40,carrier_flagged_ml,binh thuong,binh thuong,canh bao co quan,no
+41,carrier_flagged_ml,quang cao,binh thuong,quang cao goi data,yes
+42,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the,yes
+43,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the,yes
+44,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the,yes
+45,carrier_flagged_ml,quang cao,binh thuong,quang cao data,yes
+46,carrier_flagged_ml,quang cao,binh thuong,quang cao data,yes
+47,carrier_flagged_ml,binh thuong,binh thuong,thong tin dich vu tong dai,no
+48,carrier_flagged_ml,quang cao,binh thuong,quang cao dich vu My Viettel,yes
+49,carrier_flagged_ml,quang cao,binh thuong,quang cao nap the,yes
+50,carrier_flagged_ml,quang cao,binh thuong,quang cao tong dai,yes

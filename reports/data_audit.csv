@@ -1,0 +1,13 @@
+﻿file,text_column,rows,empty_rows,exact_duplicates,labels_mapped,one_class,vi_share_pct,language_flag,median_chars,data_type
+CEAS_08.csv,body,39154,0,585,scam=21842;safe=17312,no,2.16%,EN,570,email-like
+Fake Postings.csv,description,10000,0,0,scam=10000;safe=0,yes,0.00%,EN,110,job-posting-like
+Ling.csv,body,2859,0,0,scam=458;safe=2401,no,0.03%,EN,2027,email-like
+Nazario.csv,body,1565,2,2,scam=1565;safe=0,yes,4.09%,EN,722,email-like
+combined_dataset.csv,text,9054,0,1,scam=4527;safe=4527,no,21.28%,MIXED,74,mixed
+combined_dataset_v2.csv,text,7994,0,6,scam=3997;safe=3997,no,37.42%,MIXED,92,mixed
+facebook_scam.csv,text,45,0,0,scam=34;safe=11,no,100.00%,VI,32,SMS/chat-like
+final_dataset_50k.csv,text,50000,0,43441,scam=50000;safe=0,yes,100.00%,VI,63,SMS/chat-like
+final_vietnamese_scam_50k.csv,text,130,0,0,scam=110;safe=20,no,100.00%,VI,43,SMS/chat-like
+social_media_scam.csv,text,41,0,0,scam=31;safe=10,no,100.00%,VI,32,SMS/chat-like
+spam.csv,v2,5572,0,415,scam=747;safe=4825,no,3.27%,EN,61,SMS/chat-like
+vi_dataset.csv,texts_vi,5569,449,822,scam=746;safe=4823,no,96.54%,VI,40,SMS/chat-like

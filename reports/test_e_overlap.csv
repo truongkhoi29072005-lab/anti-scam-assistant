@@ -1,0 +1,7 @@
+﻿source,removed_total,removed_label_0,removed_label_1
+TRAIN,0,0,0
+TEST_A,0,0,0
+TEST_B,0,0,0
+TEST_D,10,2,8
+TEST_E_internal,1,1,0
+TOTAL_REMOVED,11,3,8

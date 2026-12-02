@@ -1,0 +1,4 @@
+﻿config,mean_macro_f1,std_macro_f1,mean_scam_precision,std_scam_precision,mean_scam_recall,std_scam_recall
+C1,0.8545,0.0226,0.7194,0.0518,0.7708,0.0531
+C2,0.8693,0.0199,0.7423,0.0517,0.7996,0.0297
+C3,0.8767,0.0214,0.9157,0.0209,0.6771,0.0544

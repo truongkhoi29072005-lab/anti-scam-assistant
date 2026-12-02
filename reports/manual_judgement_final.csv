@@ -1,0 +1,51 @@
+﻿row_no,group,manual_judgement,manual_note,status
+1,scam_no_url_v2,lua dao,yeu cau nop phi giai ngan,giu nguyen
+2,scam_no_url_v2,lua dao,yeu cau nop phi giai ngan,giu nguyen
+3,scam_no_url_v2,lua dao,mao danh nguoi than; yeu cau chuyen gap,giu nguyen
+4,scam_no_url_v2,lua dao,mao danh co quan cong an; doa khoi to,giu nguyen
+5,scam_no_url_v2,lua dao,mao danh co quan; doa khoa so,giu nguyen
+6,scam_no_url_v2,khong chac,"spam, chuoi bi che, khong ro lua dao",da xac nhan (dong y goi y)
+7,scam_no_url_v2,lua dao,doa khoi kien; yeu cau goi gap,giu nguyen
+8,scam_no_url_v2,lua dao,doa khoi kien; yeu cau goi gap,giu nguyen
+9,scam_no_url_v2,lua dao,nhan nham tien; yeu cau lien he hoan tra,giu nguyen
+10,scam_no_url_v2,khong chac,"chuoi bi che, khong doc duoc",giu nguyen
+11,scam_no_url_v2,khong chac,"spam, quang cao, khong yeu cau chuyen tien",da xac nhan (dong y goi y)
+12,scam_no_url_v2,binh thuong,quang cao bat dong san,da xac nhan (dong y goi y)
+13,scam_no_url_v2,lua dao,yeu cau thanh toan phi qua STK,giu nguyen
+14,scam_no_url_v2,lua dao,yeu cau chuyen lai tien nham,giu nguyen
+15,scam_no_url_v2,lua dao,mao danh con; yeu cau chuyen tien,giu nguyen
+16,scam_no_url_v2,lua dao,doa vo hieu hoa; yeu cau lien he,giu nguyen
+17,scam_no_url_v2,khong chac,quang cao vay von; co the lua dao,giu nguyen
+18,scam_no_url_v2,lua dao,tuyen viec lam thu nhap cao; yeu cau lien he Zalo,giu nguyen
+19,scam_no_url_v2,lua dao,mao danh ngan hang; yeu cau goi khoa the,giu nguyen
+20,scam_no_url_v2,binh thuong,quang cao khoa hoc,da xac nhan (dong y goi y)
+21,scam_no_url_v2,lua dao,tuyen CTV; yeu cau ket ban Zalo,giu nguyen
+22,scam_no_url_v2,lua dao,mao danh sep; yeu cau chuyen tien gap,giu nguyen
+23,scam_no_url_v2,lua dao,trung lap voi dong 9,giu nguyen
+24,scam_no_url_v2,khong chac,"chuoi bi che, khong doc duoc",giu nguyen
+25,scam_no_url_v2,lua dao,yeu cau phi xu ly de nhan tien hoan thue,giu nguyen
+26,carrier_flagged_ml,binh thuong,quang cao khuyen mai data nha mang,da xac nhan (dong y goi y)
+27,carrier_flagged_ml,binh thuong,quang cao nap the tang tien,da xac nhan (dong y goi y)
+28,carrier_flagged_ml,binh thuong,quang cao thanh toan QR,da xac nhan (dong y goi y)
+29,carrier_flagged_ml,binh thuong,quang cao goi cuoc,da xac nhan (dong y goi y)
+30,carrier_flagged_ml,khong chac,yeu cau cap nhat giay to qua link; domain chinh thuc,giu nguyen
+31,carrier_flagged_ml,khong chac,"link tv show MobiFone, noi dung spam",giu nguyen
+32,carrier_flagged_ml,binh thuong,quang cao goi data,da xac nhan (dong y goi y)
+33,carrier_flagged_ml,binh thuong,thong bao goi cuoc ket thuc,giu nguyen
+34,carrier_flagged_ml,binh thuong,quang cao nap the,da xac nhan (dong y goi y)
+35,carrier_flagged_ml,binh thuong,"thong bao goi sap het han, goi y mua",da xac nhan (dong y goi y)
+36,carrier_flagged_ml,binh thuong,thong bao khuyen mai nha nuoc,giu nguyen
+37,carrier_flagged_ml,binh thuong,quang cao goi data,da xac nhan (dong y goi y)
+38,carrier_flagged_ml,binh thuong,quang cao data mien phi,da xac nhan (dong y goi y)
+39,carrier_flagged_ml,binh thuong,thong tin cong dong,giu nguyen
+40,carrier_flagged_ml,binh thuong,canh bao co quan,giu nguyen
+41,carrier_flagged_ml,binh thuong,quang cao goi data,da xac nhan (dong y goi y)
+42,carrier_flagged_ml,binh thuong,quang cao nap the,da xac nhan (dong y goi y)
+43,carrier_flagged_ml,binh thuong,quang cao nap the,da xac nhan (dong y goi y)
+44,carrier_flagged_ml,binh thuong,quang cao nap the,da xac nhan (dong y goi y)
+45,carrier_flagged_ml,binh thuong,quang cao data,da xac nhan (dong y goi y)
+46,carrier_flagged_ml,binh thuong,quang cao data,da xac nhan (dong y goi y)
+47,carrier_flagged_ml,binh thuong,thong tin dich vu tong dai,giu nguyen
+48,carrier_flagged_ml,binh thuong,quang cao dich vu My Viettel,da xac nhan (dong y goi y)
+49,carrier_flagged_ml,binh thuong,quang cao nap the,da xac nhan (dong y goi y)
+50,carrier_flagged_ml,binh thuong,quang cao tong dai,da xac nhan (dong y goi y)

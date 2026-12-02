@@ -1,0 +1,110 @@
+{
+  "chosen_threshold": 0.35,
+  "max_oof_scam_f1": 0.7884,
+  "selection_method": "5-fold stratified cross-validation on TRAIN only (out-of-fold predictions)",
+  "train_size": 3438,
+  "threshold_table": [
+    {
+      "threshold": 0.1,
+      "scam_precision": 0.4879,
+      "scam_recall": 0.8932,
+      "scam_f1": 0.6311
+    },
+    {
+      "threshold": 0.15,
+      "scam_precision": 0.5789,
+      "scam_recall": 0.8594,
+      "scam_f1": 0.6918
+    },
+    {
+      "threshold": 0.2,
+      "scam_precision": 0.6745,
+      "scam_recall": 0.8255,
+      "scam_f1": 0.7424
+    },
+    {
+      "threshold": 0.25,
+      "scam_precision": 0.7275,
+      "scam_recall": 0.7995,
+      "scam_f1": 0.7618
+    },
+    {
+      "threshold": 0.3,
+      "scam_precision": 0.7989,
+      "scam_recall": 0.776,
+      "scam_f1": 0.7873
+    },
+    {
+      "threshold": 0.35,
+      "scam_precision": 0.8407,
+      "scam_recall": 0.7422,
+      "scam_f1": 0.7884
+    },
+    {
+      "threshold": 0.4,
+      "scam_precision": 0.875,
+      "scam_recall": 0.7109,
+      "scam_f1": 0.7845
+    },
+    {
+      "threshold": 0.45,
+      "scam_precision": 0.8953,
+      "scam_recall": 0.6901,
+      "scam_f1": 0.7794
+    },
+    {
+      "threshold": 0.5,
+      "scam_precision": 0.9155,
+      "scam_recall": 0.6771,
+      "scam_f1": 0.7784
+    },
+    {
+      "threshold": 0.55,
+      "scam_precision": 0.9296,
+      "scam_recall": 0.6536,
+      "scam_f1": 0.7676
+    },
+    {
+      "threshold": 0.6,
+      "scam_precision": 0.9457,
+      "scam_recall": 0.6354,
+      "scam_f1": 0.7601
+    },
+    {
+      "threshold": 0.65,
+      "scam_precision": 0.9667,
+      "scam_recall": 0.6042,
+      "scam_f1": 0.7436
+    },
+    {
+      "threshold": 0.7,
+      "scam_precision": 0.9689,
+      "scam_recall": 0.5677,
+      "scam_f1": 0.7159
+    },
+    {
+      "threshold": 0.75,
+      "scam_precision": 0.967,
+      "scam_recall": 0.5339,
+      "scam_f1": 0.6879
+    },
+    {
+      "threshold": 0.8,
+      "scam_precision": 0.9695,
+      "scam_recall": 0.4974,
+      "scam_f1": 0.6575
+    },
+    {
+      "threshold": 0.85,
+      "scam_precision": 0.9765,
+      "scam_recall": 0.4323,
+      "scam_f1": 0.5993
+    },
+    {
+      "threshold": 0.9,
+      "scam_precision": 0.9866,
+      "scam_recall": 0.3828,
+      "scam_f1": 0.5516
+    }
+  ]
+}

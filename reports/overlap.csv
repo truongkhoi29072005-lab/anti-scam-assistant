@@ -1,0 +1,21 @@
+﻿file_a,file_b,shared_texts
+combined_dataset.csv,spam.csv,4676
+Fake Postings.csv,combined_dataset_v2.csv,3000
+combined_dataset_v2.csv,vi_dataset.csv,2857
+Fake Postings.csv,combined_dataset.csv,2629
+combined_dataset.csv,combined_dataset_v2.csv,2502
+combined_dataset_v2.csv,spam.csv,1979
+combined_dataset.csv,final_dataset_50k.csv,1725
+combined_dataset_v2.csv,final_vietnamese_scam_50k.csv,123
+combined_dataset_v2.csv,final_dataset_50k.csv,88
+final_dataset_50k.csv,final_vietnamese_scam_50k.csv,88
+combined_dataset_v2.csv,facebook_scam.csv,38
+facebook_scam.csv,social_media_scam.csv,38
+combined_dataset_v2.csv,social_media_scam.csv,34
+combined_dataset.csv,facebook_scam.csv,23
+combined_dataset.csv,final_vietnamese_scam_50k.csv,22
+spam.csv,vi_dataset.csv,19
+combined_dataset.csv,vi_dataset.csv,18
+combined_dataset.csv,social_media_scam.csv,18
+Nazario.csv,vi_dataset.csv,1
+Nazario.csv,combined_dataset_v2.csv,1

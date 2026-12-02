@@ -1,0 +1,4 @@
+﻿method,threshold,n,n_label_0,n_label_1,precision,recall,f1,f1_ci_low,f1_ci_high,tp,fp,fn,tn,roc_auc,pr_auc,diff_f1_rules_minus_ml,diff_ci_low,diff_ci_high,diff_ci_includes_zero
+ml_v1,0.35,49,27,22,0.7097,1.0,0.8302,0.7059,0.9259,22,9,0,18,0.8653,0.7918,-0.1029,-0.2737,0.0655,True
+ml_v1_ref,0.50,49,27,22,0.75,0.8182,0.7826,0.6341,0.898,18,6,4,21,0.8653,0.7918,-0.0553,-0.2588,0.1379,True
+rules_only,default,49,27,22,0.7273,0.7273,0.7273,0.5499,0.8636,16,6,6,21,0.7121,0.5947,,,,

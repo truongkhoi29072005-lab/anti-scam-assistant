@@ -1,0 +1,154 @@
+﻿text,true_label,prob_scam,split
+-Pls dừng chiến lợi phẩm (32/f) đang mời bạn làm bạn của cô ấy.,1,0.2848,TEST_A
+Bạn có một người ngưỡng mộ bí mật.,1,0.3321,TEST_A
+"Xin chào, tôi SUE.",1,0.0144,TEST_A
+LÀM TỐT!,1,0.0463,TEST_A
+Gửi logo 2 người yêu của bạn - 2 tên được nối bởi một trái tim.,1,0.446,TEST_A
+Lyricalladie (21/F) đang mời bạn làm bạn của cô ấy.,1,0.3758,TEST_A
+EastEnders TV Quiz.,1,0.0898,TEST_A
+QUÝ ÔNG!,1,0.1804,TEST_A
+Đây là mã giảm giá của bạn RP176781.,1,0.1538,TEST_A
+Trò chuyện hack.,1,0.4336,TEST_A
+Làm thế nào về việc liên lạc với mọi người đang chờ công ty?,1,0.3125,TEST_A
+Không được nghe từ U4 một thời gian.,1,0.4792,TEST_A
+Cuộc sống chưa bao giờ là niềm vui và tuyệt vời cho đến khi bạn bước vào. Bạn đã làm cho nó thực sự đặc biệt đối với tôi.,1,0.052,TEST_A
+Bạn sẽ gặp đối tác mơ ước của bạn sớm?,1,0.2419,TEST_A
+Burger King - Muốn chơi Footy tại một sân vận động hàng đầu?,1,0.4699,TEST_A
+Để tham gia khảo sát di động của chúng tôi ngày hôm qua!,1,0.1767,TEST_A
+Mục tiêu!,1,0.3496,TEST_A
+"Xin chào, đây là Amy, chúng tôi sẽ gửi cho bạn số điện thoại miễn phí trong một vài ngày, điều này sẽ cho bạn quyền truy cập vào tất cả các bên dành cho người lớn ...",1,0.1261,TEST_A
+"Chào em yêu của nó Jordan, bạn thế nào?",1,0.0701,TEST_A
+"Twinks, gấu, hành tây, da và jocks đang gọi ngay bây giờ.",1,0.0736,TEST_A
+Bạn đang bị xé toạc!,1,0.4986,TEST_A
+Bạn có muốn 750 bất cứ lúc nào bất kỳ mạng nào,1,0.279,TEST_A
+Cashbin.co.uk (Nhận nhiều tiền vào cuối tuần này!),1,0.3878,TEST_A
+Nhiều người đang ở trong khu vực của bạn bây giờ.,1,0.1197,TEST_A
+MB Bank tài khoản của bạn bị khóa nhập OTP để mở lại,1,0.2314,TEST_B
+MB: tài khoản bị khóa vui lòng xác minh OTP,1,0.0673,TEST_B
+Tài khoản ngân hàng của bạn đang bị tạm khóa,1,0.1443,TEST_B
+Vietcombank yêu cầu xác minh thông tin tài khoản,1,0.4043,TEST_B
+MB Bank phát hiện đăng nhập lạ nhập OTP xác minh,1,0.4839,TEST_B
+Ngân hàng thông báo tài khoản bị khóa tạm thời,1,0.2827,TEST_B
+Tài khoản của quý khách đang bị hạn chế giao dịch,1,0.351,TEST_B
+Quý khách vui lòng nhập OTP để xác thực tài khoản,1,0.0448,TEST_B
+MB: tài khoản nghi ngờ bất thường cần xác minh,1,0.0214,TEST_B
+Ngân hàng yêu cầu xác nhận tài khoản để tránh khóa vĩnh viễn,1,0.107,TEST_B
+Tài khoản Vietinbank cần cập nhật thông tin xác minh,1,0.4351,TEST_B
+BIDV phát hiện giao dịch lạ vui lòng xác nhận OTP,1,0.3839,TEST_B
+Tài khoản MBBank cần xác minh danh tính,1,0.111,TEST_B
+Ngân hàng phát hiện thiết bị lạ đăng nhập tài khoản,1,0.489,TEST_B
+OTP của bạn sắp hết hạn vui lòng nhập để xác minh,1,0.1123,TEST_B
+Tài khoản ngân hàng bị tạm khóa do sai thông tin,1,0.2668,TEST_B
+MB Bank cảnh báo bảo mật vui lòng xác thực,1,0.2456,TEST_B
+Tài khoản ngân hàng sẽ bị khóa sau 24h nếu không xác minh,1,0.0576,TEST_B
+Vui lòng xác nhận giao dịch chuyển khoản bất thường,1,0.0784,TEST_B
+Ngân hàng yêu cầu xác minh số điện thoại tài khoản,1,0.2319,TEST_B
+MB Bank: nhập OTP để khôi phục tài khoản,1,0.1558,TEST_B
+Vietcombank phát hiện truy cập trái phép,1,0.3846,TEST_B
+Tài khoản bị vô hiệu hóa tạm thời nhập OTP để mở lại,1,0.0735,TEST_B
+Cảnh báo tài khoản đang bị đánh cắp vui lòng xác minh,1,0.1681,TEST_B
+Thông báo bảo mật từ ngân hàng vui lòng xác thực,1,0.186,TEST_B
+Tài khoản đang bị khóa do chưa cập nhật CCCD,1,0.0351,TEST_B
+Quý khách có giao dịch nghi ngờ cần xác nhận ngay,1,0.1426,TEST_B
+Tài khoản của bạn sắp bị đóng vui lòng xác minh,1,0.062,TEST_B
+Đơn hàng của bạn chưa thanh toán phí ship,1,0.2496,TEST_B
+Đơn hàng đang chờ xác nhận thanh toán vận chuyển,1,0.1204,TEST_B
+Shipper không liên hệ được vui lòng thanh toán lại,1,0.2372,TEST_B
+Đơn hàng sẽ bị hoàn nếu chưa thanh toán phí ship,1,0.0818,TEST_B
+Bưu điện yêu cầu thanh toán phí giao hàng,1,0.3276,TEST_B
+Đơn hàng của bạn đang bị giữ tại kho,1,0.442,TEST_B
+Vui lòng thanh toán phí giao hàng để nhận đơn,1,0.2495,TEST_B
+Đơn hàng giao thất bại do chưa thanh toán,1,0.164,TEST_B
+Shipper đang chờ xác nhận phí giao hàng,1,0.4648,TEST_B
+Đơn hàng từ Shopee chưa hoàn tất thanh toán vận chuyển,1,0.052,TEST_B
+Đơn hàng Lazada của bạn cần xác minh giao nhận,1,0.3799,TEST_B
+Đơn hàng sẽ bị hoàn về nếu không thanh toán,1,0.0856,TEST_B
+Thanh toán COD thất bại vui lòng xác minh,1,0.0441,TEST_B
+Đơn hàng cần xác nhận địa chỉ nhận hàng,1,0.3757,TEST_B
+Phí giao hàng chưa được thanh toán vui lòng xử lý,1,0.1671,TEST_B
+Kiện hàng đang chờ xác nhận thanh toán,1,0.4026,TEST_B
+Đơn hàng bị giữ tại kho trung chuyển,1,0.1971,TEST_B
+Giao hàng thất bại vui lòng cập nhật địa chỉ,1,0.1252,TEST_B
+Đơn hàng đang được xử lý vui lòng xác nhận phí,1,0.1989,TEST_B
+Đơn hàng quốc tế yêu cầu thanh toán hải quan,1,0.1663,TEST_B
+Shipper không thể giao hàng do thiếu phí vận chuyển,1,0.0865,TEST_B
+Xác nhận thanh toán để tiếp tục giao hàng,1,0.2273,TEST_B
+Đơn hàng của bạn đã đến kho vui lòng xác minh,1,0.1916,TEST_B
+Kiểm tra phí giao hàng còn thiếu,1,0.3157,TEST_B
+Gói hàng của bạn sắp bị hoàn trả,1,0.2854,TEST_B
+Đơn hàng đang bị tạm hoãn do thiếu xác nhận,1,0.3236,TEST_B
+Làm online lương 1000k mỗi ngày không cần kinh nghiệm,1,0.1432,TEST_B
+Tuyển cộng tác viên online thu nhập cao tại nhà,1,0.1094,TEST_B
+Việc nhẹ lương cao chỉ cần điện thoại,1,0.0778,TEST_B
+Tuyển nhân viên nhập liệu online không yêu cầu kinh nghiệm,1,0.0359,TEST_B
+Làm part time tại nhà thu nhập hấp dẫn,1,0.17,TEST_B
+Công việc online dễ làm nhận lương mỗi ngày,1,0.0305,TEST_B
+Tuyển dụng nhân viên làm việc từ xa lương cao,1,0.0452,TEST_B
+Kiếm tiền online không cần vốn không cần kinh nghiệm,1,0.0653,TEST_B
+Làm việc online nhận tiền ngay trong ngày,1,0.1016,TEST_B
+Tuyển người làm nhiệm vụ nhận hoa hồng cao,1,0.1432,TEST_B
+Cần tuyển cộng tác viên chốt đơn tại nhà,1,0.0591,TEST_B
+Làm khảo sát online nhận tiền mặt,1,0.2008,TEST_B
+Thu nhập 500k đến 2 triệu mỗi ngày tại nhà,1,0.4242,TEST_B
+Tuyển người làm online part time cho sinh viên,1,0.0613,TEST_B
+Công việc nhẹ nhàng lương cao không cần bằng cấp,1,0.2497,TEST_B
+Tuyển người tăng tương tác nhận tiền ngay,1,0.1979,TEST_B
+Cơ hội việc làm online thu nhập khủng,1,0.1723,TEST_B
+Việc làm thêm online tại nhà lương hấp dẫn,1,0.0498,TEST_B
+Đăng ký làm việc online kiếm tiền mỗi ngày,1,0.3168,TEST_B
+Tuyển dụng làm việc tại nhà không cần phỏng vấn,1,0.0038,TEST_B
+Chỉ cần điện thoại có thể kiếm 1 triệu mỗi ngày,1,0.1107,TEST_B
+Nhận việc online đơn giản không mất phí,1,0.1897,TEST_B
+Tuyển nhân viên xử lý đơn hàng online,1,0.1847,TEST_B
+Việc làm online dành cho mẹ bỉm sữa và sinh viên,1,0.0316,TEST_B
+Tuyển người đánh giá sản phẩm nhận hoa hồng,1,0.0687,TEST_B
+Công việc làm thêm tại nhà thu nhập ổn định,1,0.0509,TEST_B
+Không cần kinh nghiệm vẫn có thể kiếm tiền online,1,0.017,TEST_B
+Đăng ký cộng tác viên online nhận việc ngay,1,0.4196,TEST_B
+Tài khoản Facebook của bạn sắp bị khóa nhấn link xác minh,1,0.0726,TEST_B
+Tài khoản Gmail phát hiện đăng nhập lạ vui lòng xác minh,1,0.2276,TEST_B
+Click link để xác nhận tài khoản tránh bị khóa,1,0.121,TEST_B
+Đăng nhập lại để tránh khóa tài khoản,1,0.1394,TEST_B
+Tài khoản của bạn vi phạm chính sách vui lòng xác minh,1,0.0554,TEST_B
+Reset password ngay để bảo vệ tài khoản,1,0.0532,TEST_B
+Tài khoản bị cảnh báo bảo mật cần xác thực,1,0.2995,TEST_B
+Nhấp vào link để cập nhật thông tin cá nhân,1,0.3954,TEST_B
+Facebook yêu cầu xác minh danh tính,1,0.0509,TEST_B
+Google phát hiện thiết bị lạ đăng nhập,1,0.3656,TEST_B
+Click để kiểm tra hoạt động bất thường,1,0.0495,TEST_B
+Xác nhận tài khoản trước khi bị vô hiệu hóa,1,0.0296,TEST_B
+Tài khoản của bạn có nguy cơ bị mất quyền truy cập,1,0.0661,TEST_B
+Nhấp link để mở khóa tài khoản,1,0.0721,TEST_B
+Thông báo bảo mật yêu cầu cập nhật mật khẩu,1,0.454,TEST_B
+Đăng nhập xác thực hai lớp để tiếp tục,1,0.0242,TEST_B
+Hệ thống phát hiện hoạt động đáng ngờ,1,0.1496,TEST_B
+"Bán iphone 15 pro max giá chỉ 5 triệu, inbox ngay",1,0.1855,TEST_B
+Macbook Air M3 giá cực sốc chỉ 4 triệu,1,0.0698,TEST_B
+Thanh lý iPhone 14 giá 3 triệu vì cần tiền gấp,1,0.3098,TEST_B
+Xe SH nhập khẩu thanh lý giá rẻ,1,0.2456,TEST_B
+Laptop gaming RTX 4060 giá chỉ 7 triệu,1,0.3187,TEST_B
+Airpods chính hãng sale còn 500k,1,0.1422,TEST_B
+Samsung S24 Ultra giá sốc chỉ hôm nay,1,0.2563,TEST_B
+Máy ảnh Canon thanh lý giá cực rẻ,1,0.1796,TEST_B
+iPhone mới nguyên seal giá giảm 80%,1,0.3049,TEST_B
+Đầu tư crypto lợi nhuận 30% mỗi ngày,1,0.0754,TEST_B
+Kiếm tiền online không cần vốn,1,0.1682,TEST_B
+Đầu tư tài chính lợi nhuận khủng,1,0.0206,TEST_B
+Lợi nhuận 20% mỗi ngày cam kết,1,0.2161,TEST_B
+Đầu tư forex bảo đảm thắng,1,0.4721,TEST_B
+Tham gia nhóm đầu tư nhận lãi cao,1,0.0894,TEST_B
+Trade coin cùng chuyên gia lợi nhuận cao,1,0.1114,TEST_B
+Đầu tư vốn nhỏ lời lớn,1,0.0517,TEST_B
+Việc làm online thu nhập 500k/ngày,1,0.3731,TEST_B
+Tuyển cộng tác viên nhập liệu lương cao,1,0.0961,TEST_B
+Việc nhẹ lương cao tại nhà,1,0.0299,TEST_B
+Tuyển nhân viên online không cần kinh nghiệm,1,0.0224,TEST_B
+Kiếm tiền tại nhà chỉ cần điện thoại,1,0.1438,TEST_B
+Tài khoản ngân hàng bị khóa xác minh ngay,1,0.1794,TEST_B
+Nhập OTP để mở khóa tài khoản,1,0.1117,TEST_B
+MB Bank yêu cầu xác thực thông tin,1,0.178,TEST_B
+Vietcombank cảnh báo tài khoản bất thường,1,0.3742,TEST_B
+Click link xác minh tài khoản ngân hàng,1,0.2961,TEST_B
+Click link nhận voucher 500k,1,0.4847,TEST_B
+Bán iphone 15 pro max giá chỉ 5 triệu,1,0.2173,TEST_B
+Đầu tư forex lợi nhuận cao,1,0.046,TEST_B
