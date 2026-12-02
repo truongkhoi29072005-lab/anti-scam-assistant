@@ -141,6 +141,30 @@ def category_exists(category_id: int) -> bool:
         conn.close()
 
 
+def find_active_report_by_hash(text_hash: str) -> dict | None:
+    """Return an existing pending or approved report matching text_hash, or None."""
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, status
+                FROM reports
+                WHERE text_hash = %s
+                  AND status IN ('pending', 'approved')
+                ORDER BY id DESC
+                LIMIT 1
+                """,
+                (text_hash,),
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
+            return {"id": row[0], "status": row[1]}
+    finally:
+        conn.close()
+
+
 def create_report(
     text_hash: str,
     masked_text: str,
@@ -222,32 +246,54 @@ def upsert_admin(email: str, password_hash: str, role: str = "admin") -> dict:
         conn.close()
 
 
-def list_reports_for_admin() -> list[dict]:
-    """Return all reports joined with scam_categories, prioritizing pending first."""
+def list_reports_for_admin(status_filter: str | None = None) -> list[dict]:
+    """Return reports joined with scam_categories, optionally filtered by status, prioritizing pending first."""
     conn = get_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT
-                    r.id,
-                    r.masked_text,
-                    r.comment,
-                    r.status,
-                    r.created_at,
-                    r.reviewed_at,
-                    r.phone_hmac IS NOT NULL AS has_phone,
-                    c.id AS category_id,
-                    c.code AS category_code,
-                    c.name_vi AS category_name_vi
-                FROM reports r
-                LEFT JOIN scam_categories c ON r.category_id = c.id
-                ORDER BY
-                    CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END ASC,
-                    r.created_at DESC,
-                    r.id DESC
-                """
-            )
+            if status_filter in ("pending", "approved", "rejected"):
+                cur.execute(
+                    """
+                    SELECT
+                        r.id,
+                        r.masked_text,
+                        r.comment,
+                        r.status,
+                        r.created_at,
+                        r.reviewed_at,
+                        r.phone_hmac IS NOT NULL AS has_phone,
+                        c.id AS category_id,
+                        c.code AS category_code,
+                        c.name_vi AS category_name_vi
+                    FROM reports r
+                    LEFT JOIN scam_categories c ON r.category_id = c.id
+                    WHERE r.status = %s
+                    ORDER BY r.created_at DESC, r.id DESC
+                    """,
+                    (status_filter,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT
+                        r.id,
+                        r.masked_text,
+                        r.comment,
+                        r.status,
+                        r.created_at,
+                        r.reviewed_at,
+                        r.phone_hmac IS NOT NULL AS has_phone,
+                        c.id AS category_id,
+                        c.code AS category_code,
+                        c.name_vi AS category_name_vi
+                    FROM reports r
+                    LEFT JOIN scam_categories c ON r.category_id = c.id
+                    ORDER BY
+                        CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END ASC,
+                        r.created_at DESC,
+                        r.id DESC
+                    """
+                )
             rows = cur.fetchall()
             return [
                 {
@@ -264,6 +310,79 @@ def list_reports_for_admin() -> list[dict]:
                 }
                 for row in rows
             ]
+    finally:
+        conn.close()
+
+
+def get_admin_stats() -> dict:
+    """Return total checks count and report counts grouped by status."""
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM checks")
+            total_checks = int(cur.fetchone()[0])
+
+            cur.execute("SELECT status, COUNT(*) FROM reports GROUP BY status")
+            counts = {"pending": 0, "approved": 0, "rejected": 0}
+            for status_val, cnt in cur.fetchall():
+                if status_val in counts:
+                    counts[status_val] = int(cnt)
+            counts["total"] = counts["pending"] + counts["approved"] + counts["rejected"]
+            return {
+                "total_checks": total_checks,
+                "reports": counts,
+            }
+    finally:
+        conn.close()
+
+
+def create_category(code: str, name_vi: str) -> dict | None:
+    """Insert a new scam category with next SMALLINT id; return None if code already exists."""
+    conn = get_conn()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT 1 FROM scam_categories WHERE LOWER(code) = LOWER(%s)",
+                    (code,),
+                )
+                if cur.fetchone() is not None:
+                    return None
+                cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM scam_categories")
+                next_id = int(cur.fetchone()[0])
+                cur.execute(
+                    """
+                    INSERT INTO scam_categories (id, code, name_vi)
+                    VALUES (%s, %s, %s)
+                    RETURNING id, code, name_vi
+                    """,
+                    (next_id, code, name_vi),
+                )
+                row = cur.fetchone()
+                return {"id": row[0], "code": row[1], "name_vi": row[2]}
+    finally:
+        conn.close()
+
+
+def update_category_name(cat_id: int, name_vi: str) -> dict | None:
+    """Update Vietnamese display name (name_vi) of an existing scam category."""
+    conn = get_conn()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE scam_categories
+                    SET name_vi = %s
+                    WHERE id = %s
+                    RETURNING id, code, name_vi
+                    """,
+                    (name_vi, cat_id),
+                )
+                row = cur.fetchone()
+                if row is None:
+                    return None
+                return {"id": row[0], "code": row[1], "name_vi": row[2]}
     finally:
         conn.close()
 

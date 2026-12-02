@@ -1,6 +1,6 @@
 # Báo cáo bằng chứng triển khai biện pháp bảo mật (Tuần 6)
 
-Báo cáo này tổng hợp các biện pháp bảo mật đã được triển khai trực tiếp trong mã nguồn dự án **Anti-Scam Assistant** và kết quả kiểm chứng tự động bằng [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (`12/12 Đạt`, tự động dọn sạch dữ liệu test).
+Báo cáo này tổng hợp các biện pháp bảo mật đã được triển khai trực tiếp trong mã nguồn dự án **Anti-Scam Assistant** và kết quả kiểm chứng tự động bằng [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (`16/16 Đạt`, tự động dọn sạch dữ liệu test).
 
 ---
 
@@ -63,3 +63,22 @@ Báo cáo này tổng hợp các biện pháp bảo mật đã được triển 
   - [`.env.example`](file:///D:/scam-project/.env.example): ghi chú rõ 3 biến tùy chọn `FLASK_DEBUG=false`, `FLASK_HOST=127.0.0.1`, `FLASK_PORT=5000`.
 - **Bằng chứng kiểm chứng**:
   - `TC-12`: gọi `GET /` xác nhận đủ 3 header (`X-Content-Type-Options=nosniff`, `X-Frame-Options=DENY`, `Referrer-Policy=strict-origin-when-cross-origin`) và `app.debug == False`.
+  - `TC-16`: gọi `POST /scan-url` và `POST /scan-file` xác nhận cả hai route chưa triển khai đều trả về `HTTP 501` (`status = NOT_IMPLEMENTED`) thay vì trả sai thành `SAFE`.
+
+---
+
+## 6. Giới hạn tần suất theo IP (Rate Limiting — `HTTP 429`)
+- **Vị trí mã nguồn**:
+  - [`app.py`](file:///D:/scam-project/app.py): bộ giới hạn tần suất cửa sổ trượt trong bộ nhớ (`_is_rate_limited`, `_RATE_LIMIT_BUCKETS`, khóa đồng bộ `_RATE_LIMIT_LOCK`), giới hạn mặc định **30 yêu cầu/phút** cho `POST /analyze-content` và **10 yêu cầu/phút** cho `POST /report`. Vượt ngưỡng trả `HTTP 429` kèm thông báo tiếng Việt.
+- **Bằng chứng kiểm chứng**:
+  - `TC-15`: gửi liên tiếp 11 request `POST /report` trong 1 phút (bật `FORCE_RATE_LIMIT=True`) → 10 request đầu qua limiter, request thứ 11 bị chặn với `HTTP 429` (`'Bạn gửi báo cáo quá nhanh (tối đa 10 lượt/phút). Vui lòng thử lại sau ít phút.'`).
+
+---
+
+## 7. Chống báo cáo trùng theo `text_hash` (`HTTP 409`) & Kiểm soát toàn vẹn quản trị
+- **Vị trí mã nguồn**:
+  - [`db/db.py`](file:///D:/scam-project/db/db.py): [`find_active_report_by_hash`](file:///D:/scam-project/db/db.py#L144-L164) kiểm tra `text_hash` đã tồn tại trong `reports` ở trạng thái `pending` hoặc `approved`; [`create_category`](file:///D:/scam-project/db/db.py#L341-L366) kiểm tra trùng mã `code` (không phân biệt hoa/thường); không cung cấp API xóa danh mục nhằm giữ toàn vẹn khóa ngoại.
+  - [`app.py`](file:///D:/scam-project/app.py): `POST /report` trả `HTTP 409` nếu `text_hash` trùng báo cáo đang hoạt động; `GET /api/admin/stats`, `GET /api/admin/reports?status=...`, `POST /api/admin/categories`, `PUT /api/admin/categories/<id>` đều kiểm tra phiên admin (`_is_admin_logged_in()`, từ chối `HTTP 401` nếu chưa đăng nhập).
+- **Bằng chứng kiểm chứng**:
+  - `TC-13`: gửi lại tin nhắn trùng `text_hash` → trả `HTTP 409` (`'Nội dung tin nhắn này đã được báo cáo trước đó và đang chờ duyệt/đã được xác nhận.'`).
+  - `TC-14`: kiểm chứng thống kê `GET /api/admin/stats` (`HTTP 200`), lọc `GET /api/admin/reports?status=approved` (`HTTP 200`), thêm nhóm mới (`HTTP 201`), chặn trùng `code` (`HTTP 409`), và sửa `name_vi` (`HTTP 200`).

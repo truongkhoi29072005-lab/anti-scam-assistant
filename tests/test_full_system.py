@@ -1,7 +1,7 @@
-"""Full-system automated functional & security test suite (TC-01 through TC-12).
+"""Full-system automated functional & security test suite (TC-01 through TC-16).
 
 Runs against Flask app.test_client() and cleans up all temporary DB records
-(checks, reports, admins) created during the test run so no dummy rows remain.
+(checks, reports, admins, test categories) created during the test run so no dummy rows remain.
 """
 
 import os
@@ -25,7 +25,7 @@ if not os.environ.get("PHONE_HMAC_SECRET"):
 
 from werkzeug.security import generate_password_hash  # noqa: E402
 
-from app import app  # noqa: E402
+from app import app, reset_rate_limits  # noqa: E402
 from db.db import get_conn, upsert_admin  # noqa: E402
 
 
@@ -42,12 +42,17 @@ def get_max_check_id() -> int:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
 
+    app.config["TESTING"] = True
+    app.config["FORCE_RATE_LIMIT"] = False
+    reset_rate_limits()
+
     max_check_id_before = get_max_check_id()
     test_phone = "0901234567"
     test_admin_email = "__test_full_system_admin__@example.local"
     test_admin_pw = secrets.token_urlsafe(16)
     created_report_id = None
     created_admin_id = None
+    created_category_id = None
 
     results = []
 
@@ -191,8 +196,115 @@ def main() -> None:
             f"app.debug={app.debug}, HttpOnly={cookie_httponly}, SameSite={cookie_samesite}",
         )
 
+        # TC-13: Duplicate report (same normalized text_hash, already approved/pending) -> HTTP 409
+        r13 = client.post("/report", json={"message": f"  {rep_msg}  ", "category_id": 1})
+        d13 = r13.get_json() or {}
+        ok13 = r13.status_code == 409 and "đã được báo cáo" in str(d13.get("error", "")).lower()
+        record(
+            "TC-13",
+            "Chống báo cáo trùng text_hash (HTTP 409)",
+            ok13,
+            f"HTTP {r13.status_code}, error={d13.get('error')!r}, existing_status={d13.get('existing_status')}",
+        )
+
+        # TC-14: Admin stats + status filter + create/update category (authenticated)
+        r14_stats = client.get("/api/admin/stats")
+        d14_stats = r14_stats.get_json() or {}
+        r14_flt = client.get("/api/admin/reports?status=approved")
+        d14_flt = r14_flt.get_json() or {}
+        flt_reports = d14_flt.get("reports") or []
+        all_approved = all(x.get("status") == "approved" for x in flt_reports) and any(
+            x.get("id") == created_report_id for x in flt_reports
+        )
+
+        r14_add = client.post(
+            "/api/admin/categories",
+            json={"code": "__Temp Test Cat__", "name_vi": "Nhóm thử nghiệm tạm"},
+        )
+        d14_add = r14_add.get_json() or {}
+        if r14_add.status_code == 201 and d14_add.get("category"):
+            created_category_id = d14_add["category"]["id"]
+
+        r14_dup = client.post(
+            "/api/admin/categories",
+            json={"code": "__Temp Test Cat__", "name_vi": "Trùng mã"},
+        )
+
+        r14_upd = None
+        d14_upd = {}
+        if created_category_id is not None:
+            r14_upd = client.put(
+                f"/api/admin/categories/{created_category_id}",
+                json={"name_vi": "Nhóm thử nghiệm đã sửa"},
+            )
+            d14_upd = r14_upd.get_json() or {}
+
+        ok14 = (
+            r14_stats.status_code == 200
+            and "total_checks" in d14_stats
+            and "reports" in d14_stats
+            and r14_flt.status_code == 200
+            and all_approved
+            and r14_add.status_code == 201
+            and r14_dup.status_code == 409
+            and r14_upd is not None
+            and r14_upd.status_code == 200
+            and (d14_upd.get("category") or {}).get("name_vi") == "Nhóm thử nghiệm đã sửa"
+        )
+        record(
+            "TC-14",
+            "Admin stats, lọc trạng thái & thêm/sửa nhóm lừa đảo",
+            ok14,
+            f"stats=HTTP {r14_stats.status_code} (checks={d14_stats.get('total_checks')}, "
+            f"approved={((d14_stats.get('reports') or {}).get('approved'))}), "
+            f"filter_approved=HTTP {r14_flt.status_code} (all_approved={all_approved}), "
+            f"cat_add=HTTP {r14_add.status_code}, cat_dup=HTTP {r14_dup.status_code}, "
+            f"cat_upd=HTTP {r14_upd.status_code if r14_upd else None}",
+        )
+
+        # TC-15: Rate limiting exceeded on POST /report (>10 req/min) -> HTTP 429
+        reset_rate_limits()
+        app.config["FORCE_RATE_LIMIT"] = True
+        try:
+            statuses_rl = []
+            # Send 11 lightweight invalid-payload requests (each still counted by rate limiter; 0 DB writes!)
+            for _ in range(11):
+                rr = client.post("/report", json={"message": "   ", "category_id": 1})
+                statuses_rl.append(rr.status_code)
+            r15_last = rr
+            d15_last = r15_last.get_json() or {}
+            ok15 = statuses_rl[:10] == [400] * 10 and statuses_rl[10] == 429
+            record(
+                "TC-15",
+                "Rate limiting theo IP vượt ngưỡng 10 req/phút (HTTP 429)",
+                ok15,
+                f"first_10={statuses_rl[:10][0]}x10, 11th=HTTP {statuses_rl[10]} ({d15_last.get('error')!r})",
+            )
+        finally:
+            app.config["FORCE_RATE_LIMIT"] = False
+            reset_rate_limits()
+
+        # TC-16: Unimplemented routes POST /scan-url and POST /scan-file -> HTTP 501
+        r16_url = client.post("/scan-url", json={"url": "https://example.com"})
+        r16_file = client.post("/scan-file", json={})
+        d16_url = r16_url.get_json() or {}
+        d16_file = r16_file.get_json() or {}
+        ok16 = (
+            r16_url.status_code == 501
+            and d16_url.get("status") == "NOT_IMPLEMENTED"
+            and r16_file.status_code == 501
+            and d16_file.get("status") == "NOT_IMPLEMENTED"
+        )
+        record(
+            "TC-16",
+            "Route chưa triển khai /scan-url và /scan-file trả HTTP 501",
+            ok16,
+            f"scan-url=HTTP {r16_url.status_code} ({d16_url.get('status')}); "
+            f"scan-file=HTTP {r16_file.status_code} ({d16_file.get('status')})",
+        )
+
     finally:
-        # Clean up ALL test records inserted into checks, reports, admins
+        # Clean up ALL test records inserted into checks, reports, admins, scam_categories
         conn = get_conn()
         try:
             with conn:
@@ -203,15 +315,17 @@ def main() -> None:
                         cur.execute("DELETE FROM reports WHERE id = %s", (created_report_id,))
                     if created_admin_id is not None:
                         cur.execute("DELETE FROM admins WHERE id = %s", (created_admin_id,))
+                    if created_category_id is not None:
+                        cur.execute("DELETE FROM scam_categories WHERE id = %s", (created_category_id,))
             print(
                 f"[CLEANUP] Deleted {deleted_checks} test check(s), "
-                f"report_id={created_report_id}, admin_id={created_admin_id}."
+                f"report_id={created_report_id}, admin_id={created_admin_id}, category_id={created_category_id}."
             )
         finally:
             conn.close()
 
     # Print summary table
-    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-12) ===")
+    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-16) ===")
     passed_cnt = sum(1 for r in results if r[2] == "Đạt")
     for tc_id, desc, status, detail in results:
         print(f"{tc_id} | {status:9s} | {desc} | {detail}")

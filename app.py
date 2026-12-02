@@ -6,11 +6,13 @@ from flask import (
     session
 )
 
+from collections import defaultdict, deque
 import hashlib
 import joblib
 import logging
 import os
 import re
+import threading
 import time
 
 from dotenv import load_dotenv
@@ -18,9 +20,12 @@ from werkzeug.security import check_password_hash
 
 from db.db import (
     category_exists,
+    create_category,
     create_report,
     extract_first_vn_phone,
+    find_active_report_by_hash,
     get_admin_by_email,
+    get_admin_stats,
     get_categories,
     hash_phone_hmac,
     list_reports_for_admin,
@@ -29,6 +34,7 @@ from db.db import (
     mask_vietnamese_phones,
     normalize_vn_phone,
     review_report,
+    update_category_name,
 )
 from scanner.message_scanner import scan_message
 from scripts.text_normalize import norm
@@ -53,6 +59,46 @@ def add_security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
+
+
+# ======================================
+# IN-MEMORY IP RATE LIMITER
+# ======================================
+
+_RATE_LIMIT_LOCK = threading.Lock()
+_RATE_LIMIT_BUCKETS = defaultdict(deque)
+RATE_LIMIT_WINDOW_SEC = 60.0
+RATE_LIMIT_ANALYZE_PER_MIN = 30
+RATE_LIMIT_REPORT_PER_MIN = 10
+
+
+def reset_rate_limits() -> None:
+    """Clear in-memory rate limit buckets (used in automated tests)."""
+    with _RATE_LIMIT_LOCK:
+        _RATE_LIMIT_BUCKETS.clear()
+
+
+def _get_client_ip() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return forwarded or request.remote_addr or "unknown"
+
+
+def _is_rate_limited(bucket_name: str, limit: int) -> bool:
+    if app.config.get("TESTING") and not app.config.get("FORCE_RATE_LIMIT"):
+        return False
+    if app.config.get("RATE_LIMIT_ENABLED") is False:
+        return False
+    now = time.monotonic()
+    key = (bucket_name, _get_client_ip())
+    with _RATE_LIMIT_LOCK:
+        q = _RATE_LIMIT_BUCKETS[key]
+        cutoff = now - RATE_LIMIT_WINDOW_SEC
+        while q and q[0] <= cutoff:
+            q.popleft()
+        if len(q) >= limit:
+            return True
+        q.append(now)
+        return False
 
 
 # ======================================
@@ -135,6 +181,11 @@ def home():
     methods=["POST"]
 )
 def analyze_content():
+
+    if _is_rate_limited("analyze_content", RATE_LIMIT_ANALYZE_PER_MIN):
+        return jsonify({
+            "error": "Bạn gửi yêu cầu phân tích quá nhanh (tối đa 30 lượt/phút). Vui lòng thử lại sau ít phút."
+        }), 429
 
     try:
 
@@ -248,6 +299,11 @@ def list_categories():
 
 @app.route("/report", methods=["POST"])
 def submit_report():
+    if _is_rate_limited("report", RATE_LIMIT_REPORT_PER_MIN):
+        return jsonify({
+            "error": "Bạn gửi báo cáo quá nhanh (tối đa 10 lượt/phút). Vui lòng thử lại sau ít phút."
+        }), 429
+
     try:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
@@ -299,6 +355,15 @@ def submit_report():
 
         normalized_text = norm(stripped_message)
         text_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+
+        existing = find_active_report_by_hash(text_hash)
+        if existing is not None:
+            return jsonify({
+                "error": "Nội dung tin nhắn này đã được báo cáo trước đó và đang chờ duyệt/đã được xác nhận.",
+                "existing_report_id": existing["id"],
+                "existing_status": existing["status"],
+            }), 409
+
         masked_text = mask_vietnamese_phones(normalized_text)
 
         if normalized_phone is None:
@@ -429,16 +494,88 @@ def admin_logout():
     return jsonify({"message": "Đã đăng xuất."}), 200
 
 
+@app.route("/api/admin/stats", methods=["GET"])
+def admin_stats():
+    if not _is_admin_logged_in():
+        return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    try:
+        return jsonify(get_admin_stats()), 200
+    except Exception as e:
+        app.logger.error("Admin stats error: %s", e)
+        return jsonify({"error": "Không thể tải số liệu thống kê."}), 500
+
+
 @app.route("/api/admin/reports", methods=["GET"])
 def admin_list_reports():
     if not _is_admin_logged_in():
         return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
     try:
-        reports = list_reports_for_admin()
-        return jsonify({"reports": reports}), 200
+        status_param = (request.args.get("status") or "all").strip().lower()
+        if status_param not in ("all", "pending", "approved", "rejected"):
+            return jsonify({
+                "error": "Tham số status không hợp lệ. Chỉ chấp nhận: all, pending, approved, rejected."
+            }), 400
+        status_filter = None if status_param == "all" else status_param
+        reports = list_reports_for_admin(status_filter=status_filter)
+        return jsonify({"reports": reports, "status_filter": status_param}), 200
     except Exception as e:
         app.logger.error("Admin list reports error: %s", e)
         return jsonify({"error": "Không thể tải danh sách báo cáo."}), 500
+
+
+@app.route("/api/admin/categories", methods=["POST"])
+def admin_create_category():
+    if not _is_admin_logged_in():
+        return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    try:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Dữ liệu gửi lên phải ở định dạng JSON hợp lệ."}), 400
+
+        code = str(data.get("code") or "").strip()
+        name_vi = str(data.get("name_vi") or "").strip()
+        if len(code) < 2 or len(code) > 40:
+            return jsonify({"error": "Mã nhóm (code) phải từ 2 đến 40 ký tự."}), 400
+        if len(name_vi) < 2 or len(name_vi) > 100:
+            return jsonify({"error": "Tên tiếng Việt (name_vi) phải từ 2 đến 100 ký tự."}), 400
+
+        created = create_category(code=code, name_vi=name_vi)
+        if created is None:
+            return jsonify({"error": "Mã nhóm (code) này đã tồn tại."}), 409
+
+        return jsonify({
+            "category": created,
+            "message": "Đã thêm nhóm lừa đảo mới thành công.",
+        }), 201
+    except Exception as e:
+        app.logger.error("Admin create category error: %s", e)
+        return jsonify({"error": "Lỗi máy chủ khi thêm nhóm lừa đảo."}), 500
+
+
+@app.route("/api/admin/categories/<int:cat_id>", methods=["PUT"])
+def admin_update_category(cat_id: int):
+    if not _is_admin_logged_in():
+        return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    try:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Dữ liệu gửi lên phải ở định dạng JSON hợp lệ."}), 400
+
+        name_vi = str(data.get("name_vi") or "").strip()
+        if len(name_vi) < 2 or len(name_vi) > 100:
+            return jsonify({"error": "Tên tiếng Việt (name_vi) phải từ 2 đến 100 ký tự."}), 400
+
+        updated = update_category_name(cat_id=cat_id, name_vi=name_vi)
+        if updated is None:
+            return jsonify({"error": "Không tìm thấy nhóm lừa đảo cần cập nhật."}), 404
+
+        return jsonify({
+            "category": updated,
+            "message": "Đã cập nhật tên nhóm lừa đảo thành công.",
+        }), 200
+    except Exception as e:
+        app.logger.error("Admin update category error: %s", e)
+        return jsonify({"error": "Lỗi máy chủ khi cập nhật nhóm lừa đảo."}), 500
 
 
 @app.route("/api/admin/reports/<int:report_id>/review", methods=["POST"])
@@ -570,32 +707,10 @@ def predict():
     methods=["POST"]
 )
 def scan_url():
-
     return jsonify({
-
-        "status":
-        "SAFE",
-
-        "safe":
-        True,
-
-        "risk_score":
-        10,
-
-        "category":
-        "URL Scanner (Coming Soon)",
-
-        "confidence":
-        "LOW",
-
-        "recommendation":
-        "Feature đang phát triển.",
-
-        "risk_level":
-        "LOW",
-
-        "risks": []
-    })
+        "error": "Tính năng đang phát triển, chưa hỗ trợ trong phiên bản hiện tại.",
+        "status": "NOT_IMPLEMENTED",
+    }), 501
 
 
 @app.route(
@@ -603,32 +718,10 @@ def scan_url():
     methods=["POST"]
 )
 def scan_file():
-
     return jsonify({
-
-        "status":
-        "SAFE",
-
-        "safe":
-        True,
-
-        "risk_score":
-        10,
-
-        "category":
-        "File Scanner (Coming Soon)",
-
-        "confidence":
-        "LOW",
-
-        "recommendation":
-        "Feature đang phát triển.",
-
-        "risk_level":
-        "LOW",
-
-        "risks": []
-    })
+        "error": "Tính năng đang phát triển, chưa hỗ trợ trong phiên bản hiện tại.",
+        "status": "NOT_IMPLEMENTED",
+    }), 501
 
 
 # ======================================

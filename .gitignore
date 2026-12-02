@@ -8,3 +8,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+exports/
+static/uploads/*
+!static/uploads/.gitkeep

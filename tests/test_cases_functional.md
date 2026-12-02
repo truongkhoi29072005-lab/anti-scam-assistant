@@ -34,8 +34,8 @@
 
 ---
 
-## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-12`)
-- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-12` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`).
+## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-16`)
+- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-16` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`, `scam_categories`).
 
 | ID | Mô tả | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đạt/Không đạt |
 |---|---|---|---|---|---|
@@ -43,9 +43,13 @@
 | `TC-07` | Gửi báo cáo rỗng hoặc sai `category_id` (Input Validation) | (a) `{"message": "   ", "category_id": 1}`; (b) `{"message": "Tin nhắn hợp lệ có đủ 5 ký tự", "category_id": 999}` | `HTTP 400` kèm thông báo lỗi tiếng Việt cho cả 2 ca | (a) `HTTP 400` (`Vui lòng nhập nội dung tin nhắn cần báo cáo.`); (b) `HTTP 400` (`Nhóm lừa đảo đã chọn không tồn tại.`) | **Đạt** |
 | `TC-08` | Tra cứu SĐT khi báo cáo còn `pending` (`POST /lookup-phone`) | `{"phone": "+84 901.234.567"}` (cùng SĐT của `TC-06` khi chưa duyệt) | `HTTP 200`, `approved_count = 0` | `HTTP 200`, `approved_count=0`, `categories=[]` | **Đạt** |
 | `TC-09` | Truy cập API quản trị khi chưa đăng nhập (`GET /api/admin/reports`) | Request `GET /api/admin/reports` không có session admin | `HTTP 401` (Auth Protection) | `HTTP 401`, `error='Chưa đăng nhập quản trị viên.'` | **Đạt** |
-| `TC-10` | Admin đăng nhập bằng mật khẩu băm và duyệt báo cáo | `POST /admin/login` (email + mật khẩu đúng) → `POST /api/admin/reports/<id>/review` với `{"action": "approve"}` | `HTTP 200`, `status = approved`, có `reviewed_at` | `login=HTTP 200`, `review=HTTP 200`, `status=approved`, `reviewed_at='2026-12-03T00:21:57.976616+07:00'` | **Đạt** |
+| `TC-10` | Admin đăng nhập bằng mật khẩu băm và duyệt báo cáo | `POST /admin/login` (email + mật khẩu đúng) → `POST /api/admin/reports/<id>/review` với `{"action": "approve"}` | `HTTP 200`, `status = approved`, có `reviewed_at` | `login=HTTP 200`, `review=HTTP 200`, `status=approved`, `reviewed_at='2026-12-03T00:43:50.978308+07:00'` | **Đạt** |
 | `TC-11` | Tra cứu lại SĐT sau khi admin duyệt (`POST /lookup-phone`) | `{"phone": "0901234567"}` (sau `TC-10`) | `HTTP 200`, `approved_count >= 1` kèm nhóm lừa đảo đã duyệt | `HTTP 200`, `approved_count=1`, `categories=['Lừa đảo ngân hàng']` | **Đạt** |
 | `TC-12` | Kiểm tra HTTP Security Headers, Cookie flags & `app.debug` mặc định | `GET /` và kiểm tra cấu hình `app` | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `app.debug = False`, `HttpOnly = True`, `SameSite = Lax` | `X-Content-Type-Options=nosniff`, `X-Frame-Options=DENY`, `Referrer-Policy=strict-origin-when-cross-origin`, `app.debug=False`, `HttpOnly=True`, `SameSite=Lax` | **Đạt** |
+| `TC-13` | Chống báo cáo trùng `text_hash` (`POST /report`) | Gửi lại tin nhắn giống `TC-06` (thêm khoảng trắng đầu/cuối) khi đã có bản ghi `pending`/`approved` | `HTTP 409` kèm thông báo tiếng Việt | `HTTP 409`, `error='Nội dung tin nhắn này đã được báo cáo trước đó và đang chờ duyệt/đã được xác nhận.'`, `existing_status=approved` | **Đạt** |
+| `TC-14` | Thống kê admin, lọc trạng thái & thêm/sửa nhóm lừa đảo | `GET /api/admin/stats`, `GET /api/admin/reports?status=approved`, `POST /api/admin/categories` (mới & trùng `code`), `PUT /api/admin/categories/<id>` | Stats `200`, lọc đúng `approved`, thêm mới `201`, trùng `code` `409`, sửa `name_vi` `200` | `stats=HTTP 200 (checks=9, approved=2)`, `filter_approved=HTTP 200 (all_approved=True)`, `cat_add=HTTP 201`, `cat_dup=HTTP 409`, `cat_upd=HTTP 200` | **Đạt** |
+| `TC-15` | Rate limiting theo IP vượt ngưỡng 10 yêu cầu/phút (`POST /report`) | Gửi liên tiếp 11 request `POST /report` trong 1 phút (bật `FORCE_RATE_LIMIT=True`) | 10 request đầu qua limiter, request thứ 11 trả `HTTP 429` tiếng Việt | 10 request đầu `HTTP 400`, request thứ 11 `HTTP 429` (`'Bạn gửi báo cáo quá nhanh (tối đa 10 lượt/phút). Vui lòng thử lại sau ít phút.'`) | **Đạt** |
+| `TC-16` | Route chưa triển khai (`POST /scan-url` và `POST /scan-file`) | `POST /scan-url` và `POST /scan-file` | Cả 2 trả `HTTP 501` với `status = NOT_IMPLEMENTED` | `scan-url=HTTP 501 (NOT_IMPLEMENTED)`; `scan-file=HTTP 501 (NOT_IMPLEMENTED)` | **Đạt** |
 
-- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-12`)**: **12 / 12 Đạt**, **0 / 12 Không đạt** (đã dọn sạch 5 dòng `checks`, 1 dòng `reports`, 1 dòng `admins` test sau khi chạy).
+- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-16`)**: **16 / 16 Đạt**, **0 / 16 Không đạt** (đã dọn sạch 5 dòng `checks`, 1 dòng `reports`, 1 dòng `admins`, 1 dòng `scam_categories` test sau khi chạy).
 

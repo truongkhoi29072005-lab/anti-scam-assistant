@@ -17,21 +17,21 @@
         }
         .admin-input {
             width: 100%;
-            padding: 12px 14px;
+            padding: 10px 14px;
             border-radius: 10px;
             border: 1px solid rgba(255,255,255,0.2);
             background: rgba(15,23,42,0.85);
             color: #f8fafc;
-            font-size: 15px;
-            margin-bottom: 12px;
+            font-size: 14px;
+            margin-bottom: 10px;
         }
         .admin-btn {
-            padding: 10px 18px;
+            padding: 9px 16px;
             border: none;
             border-radius: 10px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
             color: #fff;
             background: #2563eb;
         }
@@ -39,9 +39,52 @@
         .btn-approve { background: #16a34a; margin-right: 6px; }
         .btn-reject { background: #dc2626; }
         .btn-secondary { background: #475569; }
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(15,23,42,0.7);
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .filter-btn.active {
+            background: #2563eb;
+            color: #fff;
+            border-color: #3b82f6;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .stat-card {
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(15,23,42,0.75);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
         .reports-table-wrap {
             overflow-x: auto;
-            margin-top: 14px;
+            margin-top: 12px;
         }
         .reports-table {
             width: 100%;
@@ -76,6 +119,21 @@
             background: rgba(15,23,42,0.8);
             border: 1px solid rgba(255,255,255,0.15);
         }
+        .section-divider {
+            margin: 28px 0 18px;
+            border: 0;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+        .cat-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr auto;
+            gap: 10px;
+            align-items: start;
+            margin-top: 12px;
+        }
+        @media (max-width: 720px) {
+            .cat-form-row { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 
@@ -88,7 +146,7 @@
                     <div class="shield">🛡</div>
                     <div>
                         <h1>Quản trị Anti-Scam Assistant</h1>
-                        <p>Duyệt / Từ chối báo cáo tin nhắn lừa đảo</p>
+                        <p>Thống kê, duyệt báo cáo và quản lý nhóm lừa đảo</p>
                     </div>
                 </div>
                 <div>
@@ -108,13 +166,41 @@
                 <div id="loginFeedback" class="msg-feedback hidden"></div>
             </div>
 
-            <!-- REPORTS PANEL -->
+            <!-- ADMIN DASHBOARD PANEL -->
             <div id="reportsPanel" class="{% if not admin_email %}hidden{% endif %}">
-                <div class="admin-header-bar" style="margin-bottom:10px;">
+                <div class="admin-header-bar" style="margin-bottom:12px;">
                     <div>
                         <strong>Tài khoản:</strong> <span id="adminEmailLabel">{{ admin_email or '' }}</span>
                     </div>
-                    <button type="button" class="admin-btn" onclick="loadAdminReports()">↻ Tải lại danh sách</button>
+                    <button type="button" class="admin-btn" onclick="refreshAllAdmin()">↻ Tải lại dữ liệu</button>
+                </div>
+
+                <!-- QUICK STATS BAR -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng lượt kiểm tra (checks)</div>
+                        <div class="stat-value" id="statTotalChecks">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Báo cáo chờ duyệt (pending)</div>
+                        <div class="stat-value" style="color:#facc15;" id="statPending">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Báo cáo đã duyệt (approved)</div>
+                        <div class="stat-value" style="color:#4ade80;" id="statApproved">—</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Báo cáo từ chối (rejected)</div>
+                        <div class="stat-value" style="color:#f87171;" id="statRejected">—</div>
+                    </div>
+                </div>
+
+                <!-- STATUS FILTER -->
+                <div class="filter-bar">
+                    <button type="button" class="filter-btn active" id="filter-all" onclick="setStatusFilter('all')">Tất cả</button>
+                    <button type="button" class="filter-btn" id="filter-pending" onclick="setStatusFilter('pending')">Chờ duyệt</button>
+                    <button type="button" class="filter-btn" id="filter-approved" onclick="setStatusFilter('approved')">Đã duyệt</button>
+                    <button type="button" class="filter-btn" id="filter-rejected" onclick="setStatusFilter('rejected')">Từ chối</button>
                 </div>
 
                 <div id="adminFeedback" class="msg-feedback hidden"></div>
@@ -137,11 +223,42 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- CATEGORY MANAGEMENT -->
+                <hr class="section-divider">
+                <h3>Quản lý nhóm lừa đảo</h3>
+                <p style="font-size:13px;color:#94a3b8;margin-top:4px;">Xem, thêm mới hoặc cập nhật tên tiếng Việt (không xóa để giữ toàn vẹn dữ liệu lịch sử).</p>
+
+                <div class="cat-form-row">
+                    <input id="newCatCode" class="admin-input" style="margin-bottom:0;" type="text" placeholder="Mã nhóm (VD: Impersonation Scam)">
+                    <input id="newCatNameVi" class="admin-input" style="margin-bottom:0;" type="text" placeholder="Tên tiếng Việt (VD: Giả mạo người thân)">
+                    <button type="button" class="admin-btn btn-approve" style="margin-right:0;" onclick="addCategory()">+ Thêm nhóm</button>
+                </div>
+
+                <div id="catFeedback" class="msg-feedback hidden"></div>
+
+                <div class="reports-table-wrap">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Mã nhóm (code)</th>
+                                <th>Tên tiếng Việt (name_vi)</th>
+                                <th>Lưu thay đổi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <tr><td colspan="4">Đang tải danh sách nhóm...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
+        let currentStatusFilter = "all";
+
         function escapeHtml(str) {
             return String(str ?? "")
                 .replace(/&/g, "&amp;")
@@ -181,7 +298,7 @@
                 document.getElementById("adminEmailLabel").textContent = data.admin?.email || email;
                 document.getElementById("adminPassword").value = "";
                 document.getElementById("loginFeedback").classList.add("hidden");
-                loadAdminReports();
+                refreshAllAdmin();
             } catch (err) {
                 showFeedback("loginFeedback", "Lỗi kết nối máy chủ.", true);
             }
@@ -195,13 +312,38 @@
             document.getElementById("adminEmailLabel").textContent = "";
         }
 
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+            ["all", "pending", "approved", "rejected"].forEach((s) => {
+                const btn = document.getElementById(`filter-${s}`);
+                if (btn) btn.classList.toggle("active", s === status);
+            });
+            loadAdminReports();
+        }
+
+        async function loadAdminStats() {
+            try {
+                const resp = await fetch("/api/admin/stats", { cache: "no-store" });
+                if (resp.status === 401) return;
+                const data = await resp.json();
+                if (!resp.ok) return;
+                document.getElementById("statTotalChecks").textContent = data.total_checks ?? 0;
+                document.getElementById("statPending").textContent = data.reports?.pending ?? 0;
+                document.getElementById("statApproved").textContent = data.reports?.approved ?? 0;
+                document.getElementById("statRejected").textContent = data.reports?.rejected ?? 0;
+            } catch (err) {
+                console.error("Failed to load stats:", err);
+            }
+        }
+
         async function loadAdminReports() {
             const tbody = document.getElementById("reportsTableBody");
             if (!tbody) return;
             tbody.innerHTML = '<tr><td colspan="7">Đang tải...</td></tr>';
 
             try {
-                const resp = await fetch("/api/admin/reports", { cache: "no-store" });
+                const url = `/api/admin/reports?status=${encodeURIComponent(currentStatusFilter)}`;
+                const resp = await fetch(url, { cache: "no-store" });
                 const data = await resp.json();
                 if (resp.status === 401) {
                     adminLogout();
@@ -214,7 +356,7 @@
                 }
                 const reports = data.reports || [];
                 if (reports.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7">Chưa có báo cáo nào.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="7">Không có báo cáo nào phù hợp bộ lọc.</td></tr>';
                     return;
                 }
                 tbody.innerHTML = reports.map((r) => {
@@ -264,16 +406,104 @@
                     `Đã cập nhật báo cáo #${data.report_id} sang trạng thái: ${data.status}.`,
                     false
                 );
+                loadAdminStats();
                 loadAdminReports();
             } catch (err) {
                 showFeedback("adminFeedback", "Lỗi kết nối máy chủ khi duyệt báo cáo.", true);
             }
         }
 
+        async function loadAdminCategories() {
+            const tbody = document.getElementById("categoriesTableBody");
+            if (!tbody) return;
+            try {
+                const resp = await fetch("/categories", { cache: "no-store" });
+                const data = await resp.json();
+                const cats = data.categories || [];
+                if (cats.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">Chưa có nhóm nào.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = cats.map((c) => `
+                    <tr>
+                        <td>#${escapeHtml(c.id)}</td>
+                        <td><code>${escapeHtml(c.code)}</code></td>
+                        <td>
+                            <input
+                                type="text"
+                                class="admin-input"
+                                style="margin-bottom:0;"
+                                id="cat-name-${escapeHtml(c.id)}"
+                                value="${escapeHtml(c.name_vi)}"
+                            >
+                        </td>
+                        <td>
+                            <button type="button" class="admin-btn" onclick="saveCategory(${c.id})">Lưu</button>
+                        </td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="4">Lỗi tải danh sách nhóm.</td></tr>';
+            }
+        }
+
+        async function addCategory() {
+            const codeEl = document.getElementById("newCatCode");
+            const nameEl = document.getElementById("newCatNameVi");
+            const code = codeEl ? codeEl.value.trim() : "";
+            const name_vi = nameEl ? nameEl.value.trim() : "";
+
+            try {
+                const resp = await fetch("/api/admin/categories", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code, name_vi })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showFeedback("catFeedback", data.error || "Không thể thêm nhóm mới.", true);
+                    return;
+                }
+                showFeedback("catFeedback", data.message || "Đã thêm nhóm mới.", false);
+                if (codeEl) codeEl.value = "";
+                if (nameEl) nameEl.value = "";
+                loadAdminCategories();
+            } catch (err) {
+                showFeedback("catFeedback", "Lỗi kết nối máy chủ khi thêm nhóm.", true);
+            }
+        }
+
+        async function saveCategory(catId) {
+            const input = document.getElementById(`cat-name-${catId}`);
+            const name_vi = input ? input.value.trim() : "";
+            try {
+                const resp = await fetch(`/api/admin/categories/${catId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name_vi })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showFeedback("catFeedback", data.error || "Không thể cập nhật tên nhóm.", true);
+                    return;
+                }
+                showFeedback("catFeedback", `Đã cập nhật nhóm #${catId}: ${data.category?.name_vi || name_vi}.`, false);
+                loadAdminReports();
+            } catch (err) {
+                showFeedback("catFeedback", "Lỗi kết nối máy chủ khi cập nhật nhóm.", true);
+            }
+        }
+
+        function refreshAllAdmin() {
+            loadAdminStats();
+            loadAdminReports();
+            loadAdminCategories();
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             const panel = document.getElementById("reportsPanel");
             if (panel && !panel.classList.contains("hidden")) {
-                loadAdminReports();
+                refreshAllAdmin();
             }
         });
     </script>
