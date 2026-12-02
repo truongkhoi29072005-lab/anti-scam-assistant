@@ -2,468 +2,170 @@
 // LOADING
 // ==========================
 function showLoading() {
-
-    const loading =
-        document.getElementById(
-            "loadingOverlay"
-        );
-
+    const loading = document.getElementById("loadingOverlay");
     if (!loading) return;
 
-    loading.classList.remove(
-        "hidden"
-    );
+    loading.classList.remove("hidden");
 
     const messages = [
-        "Đang phân tích nội dung Facebook...",
-        "Kiểm tra dấu hiệu lừa đảo...",
-        "AI đang đánh giá bài viết...",
-        "Phân tích comment đáng ngờ...",
-        "Kiểm tra liên kết độc hại..."
+        "Đang kiểm tra dấu hiệu lừa đảo...",
+        "Đang đối chiếu bộ luật nhận diện...",
+        "AI v1 đang đánh giá nội dung tin nhắn..."
     ];
 
     let index = 0;
+    const textEl = document.getElementById("loadingText");
+    if (textEl) {
+        textEl.innerText = messages[0];
+    }
 
-    window.loadingInterval =
-        setInterval(() => {
-
-            const text =
-                document.getElementById(
-                    "loadingText"
-                );
-
-            if (text) {
-                text.innerText =
-                    messages[index];
-            }
-
-            index =
-                (index + 1)
-                % messages.length;
-
-        }, 1200);
+    window.loadingInterval = setInterval(() => {
+        index = (index + 1) % messages.length;
+        if (textEl) {
+            textEl.innerText = messages[index];
+        }
+    }, 1000);
 }
 
 function hideLoading() {
-
-    const loading =
-        document.getElementById(
-            "loadingOverlay"
-        );
-
+    const loading = document.getElementById("loadingOverlay");
     if (loading) {
-        loading.classList.add(
-            "hidden"
-        );
+        loading.classList.add("hidden");
     }
-
-    clearInterval(
-        window.loadingInterval
-    );
+    if (window.loadingInterval) {
+        clearInterval(window.loadingInterval);
+        window.loadingInterval = null;
+    }
 }
-
 
 // ==========================
 // HISTORY
 // ==========================
 const historyList = [];
 
-function addHistory(content) {
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-    const time =
-        new Date()
-        .toLocaleTimeString();
+function addHistory(summaryText) {
+    const time = new Date().toLocaleTimeString("vi-VN");
+    historyList.unshift(
+        `<div class="history-item">[${escapeHtml(time)}] ${escapeHtml(summaryText)}</div>`
+    );
 
-    historyList.unshift(`
-        <div class="history-item">
-            [${time}] ${content}
-        </div>
-    `);
-
-    const history =
-        document.getElementById(
-            "scanHistory"
-        );
-
+    const history = document.getElementById("scanHistory");
     if (history) {
-        history.innerHTML =
-            historyList.join("");
+        history.innerHTML = historyList.join("");
     }
 }
-
-
-// ==========================
-// TAB SWITCH
-// ==========================
-function switchTab(type) {
-
-    const sections = [
-        "urlScanner",
-        "messageScanner",
-        "fileScanner"
-    ];
-
-    const tabs = [
-        "urlTab",
-        "messageTab",
-        "fileTab"
-    ];
-
-    sections.forEach(id => {
-        document
-            .getElementById(id)
-            ?.classList.add(
-                "hidden"
-            );
-    });
-
-    tabs.forEach(id => {
-        document
-            .getElementById(id)
-            ?.classList.remove(
-                "active"
-            );
-    });
-
-    if (type === "url") {
-
-        document
-            .getElementById(
-                "urlScanner"
-            )
-            ?.classList.remove(
-                "hidden"
-            );
-
-        document
-            .getElementById(
-                "urlTab"
-            )
-            ?.classList.add(
-                "active"
-            );
-    }
-
-    else if (
-        type === "message"
-    ) {
-
-        document
-            .getElementById(
-                "messageScanner"
-            )
-            ?.classList.remove(
-                "hidden"
-            );
-
-        document
-            .getElementById(
-                "messageTab"
-            )
-            ?.classList.add(
-                "active"
-            );
-    }
-
-    else {
-
-        document
-            .getElementById(
-                "fileScanner"
-            )
-            ?.classList.remove(
-                "hidden"
-            );
-
-        document
-            .getElementById(
-                "fileTab"
-            )
-            ?.classList.add(
-                "active"
-            );
-    }
-}
-
 
 // ==========================
 // RESULT UI
 // ==========================
-function updateResultUI(
-    data,
-    type = "url"
-) {
+function updateResultUI(data) {
+    const resultCard = document.getElementById("resultCard");
+    const resultText = document.getElementById("resultText");
+    const statusIcon = document.getElementById("statusIcon");
+    const threatLevel = document.getElementById("threatLevel");
+    const meterFill = document.getElementById("meterFill");
+    const riskPercent = document.getElementById("riskPercent");
+    const riskLevelValue = document.getElementById("riskLevelValue");
+    const riskScoreValue = document.getElementById("riskScoreValue");
+    const categoryValue = document.getElementById("categoryValue");
+    const statusValue = document.getElementById("statusValue");
+    const recommendationBox = document.getElementById("recommendationBox");
+    const risksEl = document.getElementById("risks");
 
-    const resultCard =
-        document.getElementById(
-            "resultCard"
-        );
+    resultCard.classList.remove("hidden");
 
-    const resultText =
-        document.getElementById(
-            "resultText"
-        );
+    const riskScore = Math.max(0, Math.min(100, parseInt(data.risk_score, 10) || 0));
+    const riskLevel = data.risk_level || "UNKNOWN";
+    const category = data.category || "Không xác định";
+    const status = data.status || (data.safe ? "SAFE" : "WARNING");
+    const recommendation = data.recommendation || "Không có khuyến nghị.";
+    const isScam = data.safe === false || status === "DANGER" || status === "WARNING";
 
-    const statusIcon =
-        document.getElementById(
-            "statusIcon"
-        );
+    meterFill.style.width = `${riskScore}%`;
+    riskPercent.textContent = `${riskScore}/100`;
 
-    const score =
-        document.getElementById(
-            "score"
-        );
+    riskLevelValue.textContent = riskLevel;
+    riskScoreValue.textContent = `${riskScore}/100`;
+    categoryValue.textContent = category;
+    statusValue.textContent = status;
 
-    const risks =
-        document.getElementById(
-            "risks"
-        );
-
-    const threatLevel =
-        document.getElementById(
-            "threatLevel"
-        );
-
-    const meterFill =
-        document.getElementById(
-            "meterFill"
-        );
-
-    const riskPercent =
-        document.getElementById(
-            "riskPercent"
-        );
-
-    resultCard.classList.remove(
-        "hidden"
-    );
-
-    // =====================
-    // AI RESULT
-    // =====================
-
-    const isScam =
-    data.prediction === "scam" ||
-    data.prediction === 1 ||
-    data.category?.toLowerCase().includes("scam") ||
-    data.risk_score >= 50;
-
-    const riskScore =
-        parseInt(
-            data.risk_score
-        ) || 0;
-
-    meterFill.style.width =
-        `${riskScore}%`;
-
-    riskPercent.innerHTML =
-        `${riskScore}%`;
-
-    // =====================
-    // THREAT LEVEL
-    // =====================
-
-    let level =
-        "LOW SUSPICION";
-
-    if (riskScore >= 60) {
-    level = "HIGH RISK";
-}
-else if (riskScore >= 30) {
-    level = "MEDIUM RISK";
-}
-else {
-    level = "LOW RISK";
-}
-
-    threatLevel.innerHTML =
-        level;
-
-    // =====================
-    // STATUS FIX
-    // =====================
+    const levelViMap = {
+        CRITICAL: "NGUY HIỂM NGHIÊM TRỌNG (CRITICAL)",
+        HIGH: "RỦI RO CAO (HIGH)",
+        MEDIUM: "RỦI RO TRUNG BÌNH (MEDIUM)",
+        LOW: "RỦI RO THẤP (LOW)"
+    };
+    threatLevel.textContent = levelViMap[riskLevel] || riskLevel;
 
     if (isScam) {
-
-        statusIcon.innerHTML =
-            "⚠️";
-
-        resultText.innerHTML =
-            "SUSPICIOUS CONTENT";
-
-        resultText.className =
-            "warning";
+        statusIcon.textContent = "⚠️";
+        resultText.textContent =
+            status === "DANGER"
+                ? "CẢNH BÁO: PHÁT HIỆN DẤU HIỆU LỪA ĐẢO"
+                : "CẢNH BÁO: NỘI DUNG ĐÁNG NGỜ";
+        resultText.className = "warning";
+    } else {
+        statusIcon.textContent = "✅";
+        resultText.textContent = "NỘI DUNG AN TOÀN";
+        resultText.className = "safe";
     }
 
-    else {
+    recommendationBox.innerHTML = `<p><strong>${escapeHtml(recommendation)}</strong></p>`;
 
-        statusIcon.innerHTML =
-            "✅";
-
-        resultText.innerHTML =
-            "SAFE CONTENT";
-
-        resultText.className =
-            "safe";
+    const risksArr = Array.isArray(data.risks) ? data.risks : [];
+    if (risksArr.length > 0) {
+        risksEl.innerHTML = risksArr
+            .map((item) => `<p>⚠ ${escapeHtml(item)}</p>`)
+            .join("");
+    } else if (isScam) {
+        risksEl.innerHTML = `<p>⚠ Phát hiện dấu hiệu đáng ngờ thuộc nhóm: ${escapeHtml(category)}</p>`;
+    } else {
+        risksEl.innerHTML = `<p>Không phát hiện dấu hiệu rủi ro đáng kể.</p>`;
     }
-
-    // =====================
-    // SCORE
-    // =====================
-
-    score.innerHTML =
-        `
-        Risk Score:
-        <strong>
-            ${riskScore}%
-        </strong>
-
-        <br>
-
-        Category:
-        <strong>
-            ${data.category || "Unknown"}
-        </strong>
-
-        <br>
-
-        AI Confidence:
-        <strong>
-            ${data.confidence || 0}%
-        </strong>
-
-        <br>
-
-        Recommendation:
-        <strong>
-            ${data.recommendation ||
-            "Không có"}
-        </strong>
-        `;
-
-    document
-        .getElementById(
-            "httpsStatus"
-        )
-        .innerHTML =
-        type === "message"
-            ? "Facebook Content Analysis"
-            : type === "file"
-            ? "Attachment Analysis"
-            : "Link Analysis";
-
-    document
-        .getElementById(
-            "domainType"
-        )
-        .innerHTML =
-        data.category ||
-        "General Scan";
-
-    document
-        .getElementById(
-            "reputation"
-        )
-        .innerHTML =
-        `${data.confidence || 0}%`;
-
-    document
-        .getElementById(
-            "riskBadge"
-        )
-        .innerHTML =
-        level;
-
-    // =====================
-    // RISKS
-    // =====================
-
-    risks.innerHTML =
-        isScam
-            ? `
-            <p>
-            ⚠ AI phát hiện dấu hiệu scam
-            </p>
-
-            <p>
-            ⚠ Nội dung có pattern đáng ngờ
-            </p>
-            `
-            : `
-            <p>
-            Không phát hiện nguy cơ đáng kể
-            </p>
-            `;
 }
 
 // ==========================
-// MESSAGE SCAN (AI MODEL)
+// MESSAGE SCAN (/analyze-content)
 // ==========================
 async function scanMessage() {
-
-    const message =
-        document
-        .getElementById(
-            "messageInput"
-        )
-        ?.value.trim();
+    const messageInput = document.getElementById("messageInput");
+    const message = messageInput ? messageInput.value.trim() : "";
 
     if (!message) {
-
-        alert(
-            "Vui lòng nhập nội dung Facebook!"
-        );
-
+        alert("Vui lòng nhập nội dung tin nhắn cần kiểm tra!");
         return;
     }
 
     try {
-
         showLoading();
 
-        const response =
-            await fetch(
-                "/analyze-content",
-                {
-                    method: "POST",
+        const response = await fetch("/analyze-content", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+        });
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-                         message: message
-                        })
-                }
-            );
-
-        const data =
-            await response.json();
-
+        const data = await response.json();
         hideLoading();
 
-        updateResultUI(
-            data,
-            "message"
+        updateResultUI(data);
+        addHistory(
+            `Kiểm tra tin nhắn → ${data.category || "Unknown"} (${data.risk_level || "N/A"}, điểm ${data.risk_score ?? 0}/100)`
         );
-
-        addHistory(`
-            📘 Facebook Scan →
-            ${data.category}
-            (${data.confidence}%)
-        `);
-    }
-
-    catch (error) {
-
+    } catch (error) {
         hideLoading();
-
         console.error(error);
-
-        alert(
-            "Lỗi server!"
-        );
+        alert("Lỗi kết nối máy chủ! Vui lòng thử lại.");
     }
 }

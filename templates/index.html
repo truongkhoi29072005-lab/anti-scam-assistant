@@ -3,14 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0">
 
-    <title>
-        AI-based Social Media Scam Detection System
-    </title>
+    <title>Anti-Scam Assistant — Trợ lý Chống lừa đảo</title>
 
     <link
         rel="stylesheet"
@@ -28,9 +25,7 @@
 
             <div class="top-status">
                 <div class="status-dot"></div>
-                <span>
-                    AI SCAM DETECTION ACTIVE
-                </span>
+                <span>HỆ THỐNG PHÁT HIỆN LỪA ĐẢO ĐANG HOẠT ĐỘNG</span>
             </div>
 
             <div class="logo-box">
@@ -40,130 +35,38 @@
                 </div>
 
                 <div>
-
-                    <h1>
-    Social Media Scam Detector
-</h1>
-
-<p>
-    AI-based Social Media Scam Detection System
-</p>
-
+                    <h1>Anti-Scam Assistant — Trợ lý Chống lừa đảo</h1>
+                    <p>Kiểm tra tin nhắn lừa đảo tiếng Việt (Luật kết hợp AI v1)</p>
                 </div>
 
             </div>
 
             <div class="tabs">
-
                 <button
+                    type="button"
                     class="tab-btn active"
-                    onclick="switchTab('url')"
-                    id="urlTab"
-                >
-                    🌐 Post Scanner
-                </button>
-
-                <button
-                    class="tab-btn"
-                    onclick="switchTab('message')"
                     id="messageTab"
                 >
-                    💬 Comment Scanner
+                    💬 Kiểm tra tin nhắn
                 </button>
-
-                <button
-                    class="tab-btn"
-                    onclick="switchTab('file')"
-                    id="fileTab"
-                >
-                    📁 Link Scanner
-                </button>
-
-            </div>
-
-            <!-- URL SCANNER -->
-            <div id="urlScanner">
-
-                <div class="scanner-box">
-
-                    <input
-                        type="text"
-                        id="urlInput"
-                        placeholder="Nhập link Facebook hoặc URL nghi ngờ..."
-                    >
-
-                    <button onclick="scanURL()">
-                        Quét URL
-                    </button>
-
-                </div>
-
             </div>
 
             <!-- MESSAGE SCANNER -->
-            <div
-                id="messageScanner"
-                class="hidden"
-            >
+            <div id="messageScanner">
 
                 <div class="message-box">
 
                     <textarea
                         id="messageInput"
-                        placeholder="Dán nội dung bài viết hoặc bình luận Facebook cần kiểm tra...
+                        placeholder="Dán nội dung tin nhắn SMS, Zalo, Messenger hoặc Facebook cần kiểm tra...
 
 Ví dụ:
-'Chúc mừng bạn nhận iPhone miễn phí.
-Nhấn vào link để nhận thưởng ngay!'"
+'MB Bank tài khoản của bạn bị khóa nhập OTP để mở lại'"
                     ></textarea>
 
-                    <button onclick="scanMessage()">
-                        Phân tích nội dung Facebook
+                    <button type="button" onclick="scanMessage()">
+                        Phân tích tin nhắn
                     </button>
-
-                </div>
-
-            </div>
-
-            <!-- FILE SCANNER -->
-            <div
-                id="fileScanner"
-                class="hidden"
-            >
-
-                <div class="file-box">
-
-                    <input
-                        type="file"
-                        id="fileInput"
-                        accept=".txt,.pdf,.docx"
-                    >
-
-                    <button onclick="scanFile()">
-                        Phân tích nội dung đính kèm
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- LOADING -->
-            <div
-                id="loading"
-                class="loading hidden"
-            >
-
-                <div class="spinner"></div>
-
-                <div>
-
-                    <h3>
-                        AI Scam Detection Engine
-                    </h3>
-
-                    <p id="scanStep">
-                        Đang khởi động...
-                    </p>
 
                 </div>
 
@@ -179,8 +82,6 @@ Nhấn vào link để nhận thưởng ngay!'"
 
                 <div id="resultText"></div>
 
-                <div id="score"></div>
-
                 <div
                     id="threatLevel"
                     class="threat-level"
@@ -189,24 +90,15 @@ Nhấn vào link để nhận thưởng ngay!'"
                 <div class="meter-box">
 
                     <div class="meter-header">
-
-                        <span>
-                            Mức độ nguy hiểm
-                        </span>
-
-                        <span id="riskPercent">
-                            0%
-                        </span>
-
+                        <span>Điểm rủi ro (risk_score)</span>
+                        <span id="riskPercent">0/100</span>
                     </div>
 
                     <div class="meter-bg">
-
                         <div
                             id="meterFill"
                             class="meter-fill"
                         ></div>
-
                     </div>
 
                 </div>
@@ -214,77 +106,58 @@ Nhấn vào link để nhận thưởng ngay!'"
                 <div class="intel-grid">
 
                     <div class="intel-card">
-                        HTTPS:
-                        <span id="httpsStatus">
-                            Unknown
-                        </span>
+                        Mức rủi ro (risk_level):
+                        <span id="riskLevelValue">—</span>
                     </div>
 
                     <div class="intel-card">
-                        Domain:
-                        <span id="domainType">
-                            Unknown
-                        </span>
+                        Điểm rủi ro (risk_score):
+                        <span id="riskScoreValue">—</span>
                     </div>
 
                     <div class="intel-card">
-                        Reputation:
-                        <span id="reputation">
-                            Unknown
-                        </span>
+                        Nhóm lừa đảo (category):
+                        <span id="categoryValue">—</span>
                     </div>
 
                     <div class="intel-card">
-                        Risk:
-                        <span id="riskBadge">
-                            Unknown
-                        </span>
+                        Trạng thái (status):
+                        <span id="statusValue">—</span>
                     </div>
 
                 </div>
 
                 <div class="risk-box">
+                    <h3>Khuyến nghị</h3>
+                    <div id="recommendationBox"></div>
+                </div>
 
-                    <h3>
-                        Scam Analysis Result
-                    </h3>
-
+                <div class="risk-box">
+                    <h3>Chi tiết phân tích</h3>
                     <div id="risks"></div>
-
                 </div>
 
             </div>
 
             <!-- HISTORY -->
             <div class="history-box">
-
-                <h3>
-                    Lịch sử phân tích nội dung
-                </h3>
-
-                <div id="scanHistory">
-                    Chưa có dữ liệu
-                </div>
-
+                <h3>Lịch sử kiểm tra tin nhắn</h3>
+                <div id="scanHistory">Chưa có dữ liệu</div>
             </div>
 
         </div>
 
     </div>
 
-    <script
-        src="{{ url_for('static', filename='main.js') }}"
-    ></script>
-<div id="loadingOverlay" class="loading-overlay hidden">
-    <div class="loading-box">
-        <div class="loader"></div>
-
-        <h2>AI Security Analysis</h2>
-
-        <p id="loadingText">
-            Đang phân tích dữ liệu...
-        </p>
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-box">
+            <div class="loader"></div>
+            <h2>Đang phân tích tin nhắn</h2>
+            <p id="loadingText">Đang kiểm tra dấu hiệu lừa đảo...</p>
+        </div>
     </div>
-</div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+
 </body>
 </html>
