@@ -46,8 +46,18 @@
                     type="button"
                     class="tab-btn active"
                     id="messageTab"
+                    onclick="switchTab('message')"
                 >
                     💬 Kiểm tra tin nhắn
+                </button>
+
+                <button
+                    type="button"
+                    class="tab-btn"
+                    id="reportTab"
+                    onclick="switchTab('report')"
+                >
+                    🚩 Báo cáo lừa đảo
                 </button>
             </div>
 
@@ -70,72 +80,109 @@ Ví dụ:
 
                 </div>
 
+                <!-- RESULT -->
+                <div
+                    id="resultCard"
+                    class="result-card hidden"
+                >
+
+                    <div id="statusIcon"></div>
+
+                    <div id="resultText"></div>
+
+                    <div
+                        id="threatLevel"
+                        class="threat-level"
+                    ></div>
+
+                    <div class="meter-box">
+
+                        <div class="meter-header">
+                            <span>Điểm rủi ro (risk_score)</span>
+                            <span id="riskPercent">0/100</span>
+                        </div>
+
+                        <div class="meter-bg">
+                            <div
+                                id="meterFill"
+                                class="meter-fill"
+                            ></div>
+                        </div>
+
+                    </div>
+
+                    <div class="intel-grid">
+
+                        <div class="intel-card">
+                            Mức rủi ro (risk_level):
+                            <span id="riskLevelValue">—</span>
+                        </div>
+
+                        <div class="intel-card">
+                            Điểm rủi ro (risk_score):
+                            <span id="riskScoreValue">—</span>
+                        </div>
+
+                        <div class="intel-card">
+                            Nhóm lừa đảo (category):
+                            <span id="categoryValue">—</span>
+                        </div>
+
+                        <div class="intel-card">
+                            Trạng thái (status):
+                            <span id="statusValue">—</span>
+                        </div>
+
+                    </div>
+
+                    <div class="risk-box">
+                        <h3>Khuyến nghị</h3>
+                        <div id="recommendationBox"></div>
+                    </div>
+
+                    <div class="risk-box">
+                        <h3>Chi tiết phân tích</h3>
+                        <div id="risks"></div>
+                    </div>
+
+                </div>
+
             </div>
 
-            <!-- RESULT -->
-            <div
-                id="resultCard"
-                class="result-card hidden"
-            >
+            <!-- REPORT SCAM FORM -->
+            <div id="reportSection" class="hidden">
 
-                <div id="statusIcon"></div>
+                <div class="message-box">
 
-                <div id="resultText"></div>
+                    <textarea
+                        id="reportMessageInput"
+                        placeholder="Dán nội dung tin nhắn nghi ngờ lừa đảo (tối thiểu 5 ký tự, tối đa 2000 ký tự). Số điện thoại Việt Nam sẽ tự động được che thành <PHONE> trước khi lưu..."
+                    ></textarea>
+
+                    <select
+                        id="reportCategorySelect"
+                        style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(15,23,42,0.85);color:#f8fafc;font-size:15px;margin:10px 0;"
+                    >
+                        <option value="">-- Chọn nhóm lừa đảo --</option>
+                    </select>
+
+                    <textarea
+                        id="reportCommentInput"
+                        rows="2"
+                        style="min-height:70px;"
+                        placeholder="Ghi chú thêm (tùy chọn, tối đa 500 ký tự)..."
+                    ></textarea>
+
+                    <button type="button" onclick="submitReport()">
+                        Gửi báo cáo
+                    </button>
+
+                </div>
 
                 <div
-                    id="threatLevel"
-                    class="threat-level"
+                    id="reportFeedback"
+                    class="result-card hidden"
                 ></div>
-
-                <div class="meter-box">
-
-                    <div class="meter-header">
-                        <span>Điểm rủi ro (risk_score)</span>
-                        <span id="riskPercent">0/100</span>
-                    </div>
-
-                    <div class="meter-bg">
-                        <div
-                            id="meterFill"
-                            class="meter-fill"
-                        ></div>
-                    </div>
-
-                </div>
-
-                <div class="intel-grid">
-
-                    <div class="intel-card">
-                        Mức rủi ro (risk_level):
-                        <span id="riskLevelValue">—</span>
-                    </div>
-
-                    <div class="intel-card">
-                        Điểm rủi ro (risk_score):
-                        <span id="riskScoreValue">—</span>
-                    </div>
-
-                    <div class="intel-card">
-                        Nhóm lừa đảo (category):
-                        <span id="categoryValue">—</span>
-                    </div>
-
-                    <div class="intel-card">
-                        Trạng thái (status):
-                        <span id="statusValue">—</span>
-                    </div>
-
-                </div>
-
-                <div class="risk-box">
-                    <h3>Khuyến nghị</h3>
-                    <div id="recommendationBox"></div>
-                </div>
-
-                <div class="risk-box">
-                    <h3>Chi tiết phân tích</h3>
-                    <div id="risks"></div>
-                </div>
 
             </div>
 
@@ -152,12 +199,12 @@ Ví dụ:
     <div id="loadingOverlay" class="loading-overlay hidden">
         <div class="loading-box">
             <div class="loader"></div>
-            <h2>Đang phân tích tin nhắn</h2>
+            <h2>Đang xử lý yêu cầu</h2>
             <p id="loadingText">Đang kiểm tra dấu hiệu lừa đảo...</p>
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='main.js') }}"></script>
+    <script src="{{ url_for('static', filename='main.js', v='2') }}"></script>
 
 </body>
 </html>

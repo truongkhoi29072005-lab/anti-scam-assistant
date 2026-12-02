@@ -1,17 +1,19 @@
 // ==========================
 // LOADING
 // ==========================
-function showLoading() {
+function showLoading(customMessage) {
     const loading = document.getElementById("loadingOverlay");
     if (!loading) return;
 
     loading.classList.remove("hidden");
 
-    const messages = [
-        "Đang kiểm tra dấu hiệu lừa đảo...",
-        "Đang đối chiếu bộ luật nhận diện...",
-        "AI v1 đang đánh giá nội dung tin nhắn..."
-    ];
+    const messages = customMessage
+        ? [customMessage]
+        : [
+            "Đang kiểm tra dấu hiệu lừa đảo...",
+            "Đang đối chiếu bộ luật nhận diện...",
+            "AI v1 đang đánh giá nội dung tin nhắn..."
+        ];
 
     let index = 0;
     const textEl = document.getElementById("loadingText");
@@ -19,12 +21,18 @@ function showLoading() {
         textEl.innerText = messages[0];
     }
 
-    window.loadingInterval = setInterval(() => {
-        index = (index + 1) % messages.length;
-        if (textEl) {
-            textEl.innerText = messages[index];
-        }
-    }, 1000);
+    if (window.loadingInterval) {
+        clearInterval(window.loadingInterval);
+    }
+
+    if (messages.length > 1) {
+        window.loadingInterval = setInterval(() => {
+            index = (index + 1) % messages.length;
+            if (textEl) {
+                textEl.innerText = messages[index];
+            }
+        }, 1000);
+    }
 }
 
 function hideLoading() {
@@ -39,7 +47,33 @@ function hideLoading() {
 }
 
 // ==========================
-// HISTORY
+// TABS
+// ==========================
+function switchTab(tab) {
+    const messageScanner = document.getElementById("messageScanner");
+    const reportSection = document.getElementById("reportSection");
+    const messageTab = document.getElementById("messageTab");
+    const reportTab = document.getElementById("reportTab");
+
+    if (tab === "report") {
+        messageScanner?.classList.add("hidden");
+        reportSection?.classList.remove("hidden");
+        messageTab?.classList.remove("active");
+        reportTab?.classList.add("active");
+        const select = document.getElementById("reportCategorySelect");
+        if (select && select.options.length <= 1) {
+            loadCategories();
+        }
+    } else {
+        reportSection?.classList.add("hidden");
+        messageScanner?.classList.remove("hidden");
+        reportTab?.classList.remove("active");
+        messageTab?.classList.add("active");
+    }
+}
+
+// ==========================
+// HISTORY & ESCAPING
 // ==========================
 const historyList = [];
 
@@ -65,7 +99,7 @@ function addHistory(summaryText) {
 }
 
 // ==========================
-// RESULT UI
+// RESULT UI (MESSAGE CHECK)
 // ==========================
 function updateResultUI(data) {
     const resultCard = document.getElementById("resultCard");
@@ -168,4 +202,126 @@ async function scanMessage() {
         console.error(error);
         alert("Lỗi kết nối máy chủ! Vui lòng thử lại.");
     }
+}
+
+// ==========================
+// REPORT SCAM (/categories & /report)
+// ==========================
+async function loadCategories() {
+    const select = document.getElementById("reportCategorySelect");
+    if (!select) return;
+
+    try {
+        const response = await fetch("/categories", { cache: "no-store" });
+        const data = await response.json();
+        const categories = Array.isArray(data)
+            ? data
+            : (Array.isArray(data?.categories) ? data.categories : null);
+
+        if (!response.ok || !categories) {
+            console.error("Invalid /categories response:", response.status, data);
+            return;
+        }
+
+        const prevValue = select.value;
+        select.innerHTML = '<option value="" style="background:#0f172a;color:#f8fafc;">-- Chọn nhóm lừa đảo --</option>';
+        categories.forEach((cat) => {
+            const opt = document.createElement("option");
+            opt.value = cat.id;
+            opt.textContent = `${cat.name_vi} (${cat.code})`;
+            opt.style.backgroundColor = "#0f172a";
+            opt.style.color = "#f8fafc";
+            select.appendChild(opt);
+        });
+        if (prevValue) {
+            select.value = prevValue;
+        }
+    } catch (error) {
+        console.error("Failed to load categories:", error);
+    }
+}
+
+function showReportFeedback(isSuccess, htmlContent) {
+    const box = document.getElementById("reportFeedback");
+    if (!box) return;
+    box.classList.remove("hidden");
+    box.innerHTML = htmlContent;
+    box.style.borderColor = isSuccess ? "#22c55e" : "#ef4444";
+}
+
+async function submitReport() {
+    const msgEl = document.getElementById("reportMessageInput");
+    const catEl = document.getElementById("reportCategorySelect");
+    const commentEl = document.getElementById("reportCommentInput");
+
+    const message = msgEl ? msgEl.value.trim() : "";
+    const categoryIdRaw = catEl ? catEl.value : "";
+    const comment = commentEl ? commentEl.value.trim() : "";
+
+    if (!message) {
+        showReportFeedback(false, `<p class="warning">⚠ Vui lòng nhập nội dung tin nhắn cần báo cáo.</p>`);
+        return;
+    }
+
+    if (!categoryIdRaw) {
+        showReportFeedback(false, `<p class="warning">⚠ Vui lòng chọn nhóm lừa đảo.</p>`);
+        return;
+    }
+
+    try {
+        showLoading("Đang ẩn danh số điện thoại và gửi báo cáo...");
+
+        const response = await fetch("/report", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                category_id: parseInt(categoryIdRaw, 10),
+                comment: comment
+            })
+        });
+
+        const data = await response.json();
+        hideLoading();
+
+        if (!response.ok) {
+            showReportFeedback(
+                false,
+                `<p class="warning">⚠ ${escapeHtml(data.error || "Không thể gửi báo cáo.")}</p>`
+            );
+            return;
+        }
+
+        showReportFeedback(
+            true,
+            `
+            <div class="safe">✅ ${escapeHtml(data.message || "Đã gửi báo cáo thành công.")}</div>
+            <div class="risk-box" style="margin-top:12px;">
+                <p><strong>Mã báo cáo (report_id):</strong> #${escapeHtml(data.report_id)}</p>
+                <p><strong>Trạng thái:</strong> ${escapeHtml(data.status)}</p>
+                <p><strong>Nội dung đã che SĐT (masked_text):</strong></p>
+                <p style="margin-top:6px;padding:10px;border-radius:8px;background:rgba(15,23,42,0.6);">${escapeHtml(data.masked_text)}</p>
+            </div>
+            `
+        );
+
+        // Clear form on success
+        if (msgEl) msgEl.value = "";
+        if (catEl) catEl.value = "";
+        if (commentEl) commentEl.value = "";
+
+        addHistory(`Gửi báo cáo #${data.report_id} (${data.status})`);
+    } catch (error) {
+        hideLoading();
+        console.error(error);
+        showReportFeedback(false, `<p class="warning">⚠ Lỗi kết nối máy chủ khi gửi báo cáo.</p>`);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCategories);
+} else {
+    loadCategories();
 }
