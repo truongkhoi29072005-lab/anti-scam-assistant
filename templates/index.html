@@ -59,6 +59,15 @@
                 >
                     🚩 Báo cáo lừa đảo
                 </button>
+
+                <button
+                    type="button"
+                    class="tab-btn"
+                    id="lookupTab"
+                    onclick="switchTab('lookup')"
+                >
+                    🔍 Tra cứu SĐT
+                </button>
             </div>
 
             <!-- MESSAGE SCANNER -->
@@ -186,6 +195,31 @@ Ví dụ:
 
             </div>
 
+            <!-- PHONE LOOKUP SECTION -->
+            <div id="lookupSection" class="hidden">
+
+                <div class="message-box">
+
+                    <input
+                        type="text"
+                        id="lookupPhoneInput"
+                        placeholder="Nhập số điện thoại Việt Nam cần tra cứu (VD: 0901234567 hoặc +84901234567)..."
+                        style="width:100%;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(15,23,42,0.85);color:#f8fafc;font-size:15px;margin-bottom:12px;"
+                    >
+
+                    <button type="button" onclick="lookupPhone()">
+                        Tra cứu số điện thoại
+                    </button>
+
+                </div>
+
+                <div
+                    id="lookupResult"
+                    class="result-card hidden"
+                ></div>
+
+            </div>
+
             <!-- HISTORY -->
             <div class="history-box">
                 <h3>Lịch sử kiểm tra tin nhắn</h3>
@@ -204,7 +238,7 @@ Ví dụ:
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='main.js', v='2') }}"></script>
+    <script src="{{ url_for('static', filename='main.js', v='3') }}"></script>
 
 </body>
 </html>

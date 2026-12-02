@@ -52,22 +52,30 @@ function hideLoading() {
 function switchTab(tab) {
     const messageScanner = document.getElementById("messageScanner");
     const reportSection = document.getElementById("reportSection");
+    const lookupSection = document.getElementById("lookupSection");
     const messageTab = document.getElementById("messageTab");
     const reportTab = document.getElementById("reportTab");
+    const lookupTab = document.getElementById("lookupTab");
+
+    messageScanner?.classList.add("hidden");
+    reportSection?.classList.add("hidden");
+    lookupSection?.classList.add("hidden");
+    messageTab?.classList.remove("active");
+    reportTab?.classList.remove("active");
+    lookupTab?.classList.remove("active");
 
     if (tab === "report") {
-        messageScanner?.classList.add("hidden");
         reportSection?.classList.remove("hidden");
-        messageTab?.classList.remove("active");
         reportTab?.classList.add("active");
         const select = document.getElementById("reportCategorySelect");
         if (select && select.options.length <= 1) {
             loadCategories();
         }
+    } else if (tab === "lookup") {
+        lookupSection?.classList.remove("hidden");
+        lookupTab?.classList.add("active");
     } else {
-        reportSection?.classList.add("hidden");
         messageScanner?.classList.remove("hidden");
-        reportTab?.classList.remove("active");
         messageTab?.classList.add("active");
     }
 }
@@ -317,6 +325,85 @@ async function submitReport() {
         hideLoading();
         console.error(error);
         showReportFeedback(false, `<p class="warning">⚠ Lỗi kết nối máy chủ khi gửi báo cáo.</p>`);
+    }
+}
+
+// ==========================
+// PHONE LOOKUP (/lookup-phone)
+// ==========================
+async function lookupPhone() {
+    const input = document.getElementById("lookupPhoneInput");
+    const box = document.getElementById("lookupResult");
+    const phone = input ? input.value.trim() : "";
+
+    if (!phone) {
+        if (box) {
+            box.classList.remove("hidden");
+            box.style.borderColor = "#ef4444";
+            box.innerHTML = `<p class="warning">⚠ Vui lòng nhập số điện thoại cần tra cứu.</p>`;
+        }
+        return;
+    }
+
+    try {
+        showLoading("Đang tra cứu số điện thoại đã duyệt (HMAC-SHA256)...");
+
+        const response = await fetch("/lookup-phone", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone: phone })
+        });
+
+        const data = await response.json();
+        hideLoading();
+
+        if (!box) return;
+        box.classList.remove("hidden");
+
+        if (!response.ok) {
+            box.style.borderColor = "#ef4444";
+            box.innerHTML = `<p class="warning">⚠ ${escapeHtml(data.error || "Không thể tra cứu số điện thoại.")}</p>`;
+            return;
+        }
+
+        const count = parseInt(data.approved_count, 10) || 0;
+        const cats = Array.isArray(data.categories) ? data.categories : [];
+        const catsHtml = cats.length > 0
+            ? cats.map((c) => `<p>• ${escapeHtml(c.name_vi)} (${escapeHtml(c.code)}): <strong>${escapeHtml(c.count)}</strong> báo cáo</p>`).join("")
+            : "<p>Không có nhóm lừa đảo nào được ghi nhận.</p>";
+
+        if (count > 0) {
+            box.style.borderColor = "#ef4444";
+            box.innerHTML = `
+                <div class="warning">⚠️ CẢNH BÁO: PHÁT HIỆN ${escapeHtml(count)} BÁO CÁO LỪA ĐẢO ĐÃ DUYỆT</div>
+                <div class="risk-box" style="margin-top:12px;">
+                    <h3>Cảnh báo</h3>
+                    <p><strong>${escapeHtml(data.warning || "")}</strong></p>
+                </div>
+                <div class="risk-box" style="margin-top:12px;">
+                    <h3>Nhóm lừa đảo đã duyệt</h3>
+                    ${catsHtml}
+                </div>
+            `;
+        } else {
+            box.style.borderColor = "#22c55e";
+            box.innerHTML = `
+                <div class="safe">✅ CHƯA CÓ BÁO CÁO LỪA ĐẢO ĐƯỢC DUYỆT (0 báo cáo)</div>
+                <div class="risk-box" style="margin-top:12px;">
+                    <p>${escapeHtml(data.warning || "")}</p>
+                </div>
+            `;
+        }
+
+        addHistory(`Tra cứu SĐT → ${count} báo cáo đã duyệt`);
+    } catch (error) {
+        hideLoading();
+        console.error(error);
+        if (box) {
+            box.classList.remove("hidden");
+            box.style.borderColor = "#ef4444";
+            box.innerHTML = `<p class="warning">⚠ Lỗi kết nối máy chủ khi tra cứu số điện thoại.</p>`;
+        }
     }
 }
 
