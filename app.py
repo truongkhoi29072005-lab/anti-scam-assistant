@@ -42,8 +42,17 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+app.debug = os.environ.get("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 # ======================================
@@ -627,12 +636,12 @@ def scan_file():
 # ======================================
 
 if __name__ == "__main__":
+    flask_debug = os.environ.get("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes")
+    flask_host = os.environ.get("FLASK_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    flask_port = int(os.environ.get("FLASK_PORT", "5000"))
 
     app.run(
-
-        debug=True,
-
-        host="0.0.0.0",
-
-        port=5000
+        debug=flask_debug,
+        host=flask_host,
+        port=flask_port,
     )

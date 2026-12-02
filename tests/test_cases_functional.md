@@ -32,3 +32,20 @@
 
 - **Tổng hợp qua endpoint**: **5 / 5 Đạt**, **0 / 5 Không đạt**.
 
+---
+
+## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-12`)
+- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-12` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`).
+
+| ID | Mô tả | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đạt/Không đạt |
+|---|---|---|---|---|---|
+| `TC-06` | Gửi báo cáo hợp lệ có SĐT Việt Nam (`POST /report`) | `{"message": "MB Bank thông báo khóa tài khoản, gọi ngay 0901234567 để xác minh", "category_id": 1, "comment": "auto test tc-06"}` | `HTTP 201`, `status = pending`, SĐT bị che thành `<PHONE>` trong `masked_text` | `HTTP 201`, `status=pending`, `masked_text='MB Bank thông báo khóa tài khoản, gọi ngay <PHONE> để xác minh'` (không còn `0901234567`) | **Đạt** |
+| `TC-07` | Gửi báo cáo rỗng hoặc sai `category_id` (Input Validation) | (a) `{"message": "   ", "category_id": 1}`; (b) `{"message": "Tin nhắn hợp lệ có đủ 5 ký tự", "category_id": 999}` | `HTTP 400` kèm thông báo lỗi tiếng Việt cho cả 2 ca | (a) `HTTP 400` (`Vui lòng nhập nội dung tin nhắn cần báo cáo.`); (b) `HTTP 400` (`Nhóm lừa đảo đã chọn không tồn tại.`) | **Đạt** |
+| `TC-08` | Tra cứu SĐT khi báo cáo còn `pending` (`POST /lookup-phone`) | `{"phone": "+84 901.234.567"}` (cùng SĐT của `TC-06` khi chưa duyệt) | `HTTP 200`, `approved_count = 0` | `HTTP 200`, `approved_count=0`, `categories=[]` | **Đạt** |
+| `TC-09` | Truy cập API quản trị khi chưa đăng nhập (`GET /api/admin/reports`) | Request `GET /api/admin/reports` không có session admin | `HTTP 401` (Auth Protection) | `HTTP 401`, `error='Chưa đăng nhập quản trị viên.'` | **Đạt** |
+| `TC-10` | Admin đăng nhập bằng mật khẩu băm và duyệt báo cáo | `POST /admin/login` (email + mật khẩu đúng) → `POST /api/admin/reports/<id>/review` với `{"action": "approve"}` | `HTTP 200`, `status = approved`, có `reviewed_at` | `login=HTTP 200`, `review=HTTP 200`, `status=approved`, `reviewed_at='2026-12-03T00:21:57.976616+07:00'` | **Đạt** |
+| `TC-11` | Tra cứu lại SĐT sau khi admin duyệt (`POST /lookup-phone`) | `{"phone": "0901234567"}` (sau `TC-10`) | `HTTP 200`, `approved_count >= 1` kèm nhóm lừa đảo đã duyệt | `HTTP 200`, `approved_count=1`, `categories=['Lừa đảo ngân hàng']` | **Đạt** |
+| `TC-12` | Kiểm tra HTTP Security Headers, Cookie flags & `app.debug` mặc định | `GET /` và kiểm tra cấu hình `app` | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `app.debug = False`, `HttpOnly = True`, `SameSite = Lax` | `X-Content-Type-Options=nosniff`, `X-Frame-Options=DENY`, `Referrer-Policy=strict-origin-when-cross-origin`, `app.debug=False`, `HttpOnly=True`, `SameSite=Lax` | **Đạt** |
+
+- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-12`)**: **12 / 12 Đạt**, **0 / 12 Không đạt** (đã dọn sạch 5 dòng `checks`, 1 dòng `reports`, 1 dòng `admins` test sau khi chạy).
+
