@@ -1,21 +1,32 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="ocean">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản trị — Anti-Scam Assistant</title>
 
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("antiScamTheme");
+                if (saved === "ocean" || saved === "cyber" || saved === "circuit") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
 </head>
 
 <body class="admin-body">
 
-    <!-- STICKY WHITE NAVBAR -->
+    <!-- STICKY GLASSMORPHISM NAVBAR -->
     <header class="navbar">
         <div class="navbar-inner">
             <a href="/admin" class="brand">
@@ -33,6 +44,12 @@
             </a>
 
             <div class="nav-actions">
+                <div class="theme-switcher" role="group" aria-label="Chọn giao diện phông nền">
+                    <button type="button" class="theme-btn active" data-theme-opt="ocean" onclick="setTheme('ocean')" title="Trắng Xanh Aurora">Ocean</button>
+                    <button type="button" class="theme-btn" data-theme-opt="cyber" onclick="setTheme('cyber')" title="Xanh Đêm Cyber">Cyber</button>
+                    <button type="button" class="theme-btn" data-theme-opt="circuit" onclick="setTheme('circuit')" title="Indigo Mạch Số">Circuit</button>
+                </div>
+
                 <a href="/" class="btn btn-outline">← Về trang chính</a>
                 <button
                     id="logoutBtn"
@@ -51,8 +68,8 @@
         <!-- LOGIN CARD -->
         <div id="loginPanel" class="admin-card {% if admin_email %}hidden{% endif %}" style="max-width:460px;margin:48px auto;">
             <div class="section-eyebrow">Cổng quản trị hệ thống</div>
-            <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">Đăng nhập quản trị viên</h1>
-            <p style="font-size:14px;color:#64748b;margin-bottom:20px;">
+            <h1 style="font-size:24px;font-weight:800;color:var(--text-main);margin-bottom:6px;">Đăng nhập quản trị viên</h1>
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">
                 Xác thực bằng tài khoản quản trị đã mã hóa trong PostgreSQL.
             </p>
 
@@ -77,9 +94,9 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
                 <div>
                     <div class="section-eyebrow">Bảng điều khiển</div>
-                    <h1 style="font-size:26px;font-weight:800;color:#0f172a;">Quản lý báo cáo & nhóm lừa đảo</h1>
-                    <p style="font-size:13.5px;color:#64748b;">
-                        Đang đăng nhập: <strong id="adminEmailLabel" style="color:#1e3a8a;">{{ admin_email or '' }}</strong>
+                    <h1 style="font-size:26px;font-weight:800;color:var(--text-main);">Quản lý báo cáo & nhóm lừa đảo</h1>
+                    <p style="font-size:13.5px;color:var(--text-muted);">
+                        Đang đăng nhập: <strong id="adminEmailLabel" style="color:var(--primary);">{{ admin_email or '' }}</strong>
                     </p>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="refreshAllAdmin()">↻ Tải lại dữ liệu</button>
@@ -89,26 +106,26 @@
             <div class="admin-stats-grid">
                 <div class="admin-stat-card">
                     <div class="admin-stat-label">Tổng lượt kiểm tra (checks)</div>
-                    <div class="admin-stat-val" style="color:#2563eb;" id="statTotalChecks">—</div>
+                    <div class="admin-stat-val" style="color:var(--primary);" id="statTotalChecks">—</div>
                 </div>
                 <div class="admin-stat-card">
                     <div class="admin-stat-label">Báo cáo chờ duyệt (pending)</div>
-                    <div class="admin-stat-val" style="color:#d97706;" id="statPending">—</div>
+                    <div class="admin-stat-val" style="color:var(--warn);" id="statPending">—</div>
                 </div>
                 <div class="admin-stat-card">
                     <div class="admin-stat-label">Báo cáo đã duyệt (approved)</div>
-                    <div class="admin-stat-val" style="color:#059669;" id="statApproved">—</div>
+                    <div class="admin-stat-val" style="color:var(--safe);" id="statApproved">—</div>
                 </div>
                 <div class="admin-stat-card">
                     <div class="admin-stat-label">Báo cáo từ chối (rejected)</div>
-                    <div class="admin-stat-val" style="color:#dc2626;" id="statRejected">—</div>
+                    <div class="admin-stat-val" style="color:var(--danger);" id="statRejected">—</div>
                 </div>
             </div>
 
             <!-- REPORTS MANAGEMENT CARD -->
             <div class="admin-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
-                    <h2 style="font-size:18px;font-weight:700;color:#0f172a;">Danh sách báo cáo lừa đảo</h2>
+                    <h2 style="font-size:18px;font-weight:700;color:var(--text-main);">Danh sách báo cáo lừa đảo</h2>
                     <div class="filter-pills">
                         <button type="button" class="filter-pill active" id="filter-all" onclick="setStatusFilter('all')">Tất cả</button>
                         <button type="button" class="filter-pill" id="filter-pending" onclick="setStatusFilter('pending')">Chờ duyệt</button>
@@ -133,7 +150,7 @@
                             </tr>
                         </thead>
                         <tbody id="reportsTableBody">
-                            <tr><td colspan="7" style="color:#64748b;">Đang tải dữ liệu...</td></tr>
+                            <tr><td colspan="7" style="color:var(--text-muted);">Đang tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -141,8 +158,8 @@
 
             <!-- CATEGORY MANAGEMENT CARD -->
             <div class="admin-card">
-                <h2 style="font-size:18px;font-weight:700;color:#0f172a;margin-bottom:4px;">Quản lý nhóm lừa đảo</h2>
-                <p style="font-size:13.5px;color:#64748b;">
+                <h2 style="font-size:18px;font-weight:700;color:var(--text-main);margin-bottom:4px;">Quản lý nhóm lừa đảo</h2>
+                <p style="font-size:13.5px;color:var(--text-muted);">
                     Xem, thêm nhóm mới hoặc cập nhật tên hiển thị tiếng Việt (không xóa để giữ toàn vẹn dữ liệu khóa ngoại).
                 </p>
 
@@ -165,7 +182,7 @@
                             </tr>
                         </thead>
                         <tbody id="categoriesTableBody">
-                            <tr><td colspan="4" style="color:#64748b;">Đang tải danh sách nhóm...</td></tr>
+                            <tr><td colspan="4" style="color:var(--text-muted);">Đang tải danh sách nhóm...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -175,6 +192,34 @@
     </main>
 
     <script>
+        const THEME_STORAGE_KEY = "antiScamTheme";
+        const VALID_THEMES = ["ocean", "cyber", "circuit"];
+
+        function syncThemeButtons(theme) {
+            document.querySelectorAll(".theme-btn[data-theme-opt]").forEach((btn) => {
+                const isActive = btn.getAttribute("data-theme-opt") === theme;
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+        }
+
+        function setTheme(theme) {
+            const next = VALID_THEMES.includes(theme) ? theme : "ocean";
+            document.documentElement.setAttribute("data-theme", next);
+            try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+            syncThemeButtons(next);
+        }
+
+        function initTheme() {
+            let saved = "ocean";
+            try {
+                const stored = localStorage.getItem(THEME_STORAGE_KEY);
+                if (VALID_THEMES.includes(stored)) saved = stored;
+            } catch (e) {}
+            document.documentElement.setAttribute("data-theme", saved);
+            syncThemeButtons(saved);
+        }
+
         let currentStatusFilter = "all";
 
         function escapeHtml(str) {
@@ -190,9 +235,9 @@
             const el = document.getElementById(elId);
             if (!el) return;
             el.classList.remove("hidden");
-            el.style.background = isError ? "#fef2f2" : "#ecfdf5";
-            el.style.borderColor = isError ? "#fecaca" : "#a7f3d0";
-            el.style.color = isError ? "#991b1b" : "#065f46";
+            el.style.background = isError ? "var(--danger-soft)" : "var(--safe-soft)";
+            el.style.borderColor = isError ? "var(--danger-border)" : "var(--safe-border)";
+            el.style.color = isError ? "var(--danger-text)" : "var(--safe-text)";
             el.textContent = text;
         }
 
@@ -288,7 +333,7 @@
                         ? `${r.category_name_vi} (${r.category_code || ""})`
                         : (r.category_code || "—");
                     const phoneTag = r.has_phone
-                        ? " <span style='display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:11.5px;font-weight:600;'>Có SĐT HMAC</span>"
+                        ? " <span style='display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:600;'>Có SĐT HMAC</span>"
                         : "";
                     const created = r.created_at ? new Date(r.created_at).toLocaleString("vi-VN") : "—";
                     return `
@@ -349,7 +394,7 @@
                 tbody.innerHTML = cats.map((c) => `
                     <tr>
                         <td><strong>#${escapeHtml(c.id)}</strong></td>
-                        <td><code style="background:#f1f5f9;padding:3px 7px;border-radius:6px;color:#1e3a8a;">${escapeHtml(c.code)}</code></td>
+                        <td><code style="background:var(--bg-muted);padding:3px 7px;border-radius:6px;color:var(--primary);">${escapeHtml(c.code)}</code></td>
                         <td>
                             <input
                                 type="text"
@@ -423,6 +468,7 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
+            initTheme();
             const panel = document.getElementById("reportsPanel");
             if (panel && !panel.classList.contains("hidden")) {
                 refreshAllAdmin();

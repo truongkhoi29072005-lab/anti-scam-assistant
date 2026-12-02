@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="ocean">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anti-Scam Assistant — Trợ lý Chống lừa đảo</title>
 
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("antiScamTheme");
+                if (saved === "ocean" || saved === "cyber" || saved === "circuit") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
 </head>
 
 <body>
@@ -34,15 +45,22 @@
 
             <nav class="nav-links" aria-label="Điều hướng chính">
                 <a href="#hero">Kiểm tra</a>
+                <a href="#how-it-works">Quy trình</a>
                 <a href="#articles">Cảnh báo mới</a>
-                <a href="#banner">Dấu hiệu</a>
+                <a href="#faq">FAQ</a>
                 <a href="#privacy">Bảo mật</a>
             </nav>
 
             <div class="nav-actions">
+                <div class="theme-switcher" role="group" aria-label="Chọn giao diện phông nền">
+                    <button type="button" class="theme-btn active" data-theme-opt="ocean" onclick="setTheme('ocean')" title="Trắng Xanh Aurora">Ocean</button>
+                    <button type="button" class="theme-btn" data-theme-opt="cyber" onclick="setTheme('cyber')" title="Xanh Đêm Cyber">Cyber</button>
+                    <button type="button" class="theme-btn" data-theme-opt="circuit" onclick="setTheme('circuit')" title="Indigo Mạch Số">Circuit</button>
+                </div>
+
                 <span class="status-pill">
                     <span class="status-dot"></span>
-                    Hệ thống hoạt động
+                    Hoạt động
                 </span>
                 <a href="/admin" class="btn btn-outline">Quản trị</a>
                 <button type="button" class="btn btn-primary" onclick="openToolTab('report')">Báo cáo ngay</button>
@@ -60,35 +78,48 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                         </svg>
-                        Trợ lý phát hiện tin nhắn lừa đảo tiếng Việt — Luật kết hợp AI v1
+                        Phát hiện tin nhắn lừa đảo tiếng Việt — Luật kết hợp AI v1
                     </div>
                     <h1 class="hero-title">
-                        BẠN CÓ ĐANG NHẬN TIN NHẮN<br>
-                        <span class="hero-title-gradient">AN TOÀN?</span>
+                        <span class="hero-title-line">BẠN CÓ ĐANG NHẬN</span>
+                        <span class="hero-title-line">TIN NHẮN <span class="hero-title-gradient">AN TOÀN?</span></span>
                     </h1>
                     <p class="hero-desc">
                         Dán nội dung tin nhắn SMS, Zalo, Messenger hoặc tra cứu số điện thoại đã được cộng đồng và quản trị viên xác nhận. Toàn bộ dữ liệu được băm ẩn danh, không lưu văn bản gốc.
                     </p>
                 </div>
 
-                <div class="hero-art" aria-hidden="true">
-                    <svg viewBox="0 0 260 220" fill="none">
-                        <circle cx="130" cy="110" r="96" stroke="#DBEAFE" stroke-width="2" stroke-dasharray="6 6"/>
-                        <circle cx="130" cy="110" r="68" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
-                        <circle cx="130" cy="110" r="42" fill="#DBEAFE"/>
-                        <defs>
-                            <linearGradient id="heroShield" x1="90" y1="55" x2="170" y2="165" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#2563EB"/>
-                                <stop offset="100%" stop-color="#0284C7"/>
-                            </linearGradient>
-                        </defs>
-                        <path d="M130 58L90 73V109C90 135 107.4 157.5 130 164C152.6 157.5 170 135 170 109V73L130 58Z" fill="url(#heroShield)"/>
-                        <path d="M115 111L125.5 121.5L146.5 99.5" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="204" cy="56" r="10" fill="#10B981" fill-opacity="0.2"/>
-                        <circle cx="204" cy="56" r="4.5" fill="#10B981"/>
-                        <circle cx="52" cy="156" r="12" fill="#2563EB" fill-opacity="0.15"/>
-                        <circle cx="52" cy="156" r="5" fill="#2563EB"/>
-                    </svg>
+                <!-- MULTI-LAYER RADAR / SHIELD SECURITY VISUAL -->
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="radar-stage">
+                        <div class="radar-ring"></div>
+                        <div class="radar-ring ring-2"></div>
+                        <div class="radar-pulse"></div>
+                        <div class="radar-sweep"></div>
+                        <svg class="radar-shield-svg" viewBox="0 0 96 96" fill="none">
+                            <defs>
+                                <linearGradient id="heroShieldGrad" x1="16" y1="8" x2="80" y2="88" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#2563EB"/>
+                                    <stop offset="100%" stop-color="#0284C7"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M48 8L16 20V47C16 68.5 29.8 86.2 48 91C66.2 86.2 80 68.5 80 47V20L48 8Z" fill="url(#heroShieldGrad)"/>
+                            <path d="M35 49L44 58L62 39" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+
+                    <div class="float-badge fb-1">
+                        <span class="fb-dot"></span>
+                        Luật + AI v1
+                    </div>
+                    <div class="float-badge fb-2">
+                        <span class="fb-dot" style="background:var(--safe);"></span>
+                        Ẩn danh SHA-256
+                    </div>
+                    <div class="float-badge fb-3">
+                        <span class="fb-dot" style="background:var(--accent-cyan);"></span>
+                        Tự động che &lt;PHONE&gt;
+                    </div>
                 </div>
             </div>
 
@@ -147,11 +178,32 @@
                     ></textarea>
 
                     <div class="tool-footer-row">
-                        <div class="sample-chips">
-                            <span class="sample-label">Thử tin mẫu:</span>
-                            <button type="button" class="chip-btn" onclick="fillSampleMessage('safe')">An toàn</button>
-                            <button type="button" class="chip-btn" onclick="fillSampleMessage('bank')">Ngân hàng giả</button>
-                            <button type="button" class="chip-btn" onclick="fillSampleMessage('delivery')">Giao hàng giả</button>
+                        <div class="sample-chips" aria-label="Khay tin nhắn mẫu 6 loại">
+                            <span class="sample-label">Thử 6 mẫu:</span>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('safe')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+                                An toàn
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('bank')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 3l10 7H2l10-7z"/></svg>
+                                Ngân hàng
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('job')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                                Việc làm
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('delivery')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                Giao hàng
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('phishing')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                Phishing
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('prize')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+                                Trúng thưởng
+                            </button>
                         </div>
 
                         <button type="button" class="btn btn-primary btn-lg" onclick="scanMessage()">
@@ -167,7 +219,7 @@
                                 <span id="statusBadge" class="status-badge badge-safe">AN TOÀN</span>
                                 <span id="resultText" class="result-heading">NỘI DUNG AN TOÀN</span>
                             </div>
-                            <span id="threatLevel" style="font-size:13px;font-weight:700;color:#475569;"></span>
+                            <span id="threatLevel" style="font-size:13px;font-weight:700;color:var(--text-muted);"></span>
                         </div>
 
                         <div class="meter-box">
@@ -298,10 +350,65 @@
         </div>
     </section>
 
-    <!-- HIGHLIGHT BANNER: BẢO VỆ BẢN THÂN NGAY HÔM NAY -->
+    <!-- WAVE DIVIDER: main -> subtle -->
+    <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+            <path d="M0,18 C360,52 1080,-10 1440,26 L1440,48 L0,48 Z" fill="var(--wave-fill)"/>
+        </svg>
+    </div>
+
+    <!-- TEMPLATE 1: HOW IT WORKS (3-STEP PROCESS) -->
+    <section id="how-it-works" class="steps-section">
+        <div class="page-wrap">
+            <div class="section-header" style="margin-bottom:0;">
+                <div>
+                    <div class="section-eyebrow">Quy trình hoạt động</div>
+                    <h2 class="section-title">3 bước kiểm tra & bảo vệ an toàn</h2>
+                </div>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card reveal">
+                    <span class="step-watermark">01</span>
+                    <div class="step-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </div>
+                    <h3>Nhập tin nhắn hoặc số điện thoại</h3>
+                    <p>Dán nội dung tin nhắn SMS, Zalo, Facebook nghi ngờ vào ô phân tích, hoặc nhập số điện thoại cần tra cứu lịch sử báo cáo.</p>
+                </div>
+
+                <div class="step-card reveal">
+                    <span class="step-watermark">02</span>
+                    <div class="step-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </div>
+                    <h3>Phân tích lai Luật + AI & Kiểm tra HMAC</h3>
+                    <p>Hệ thống đối chiếu đồng thời bộ luật nhận diện, mô hình AI v1 (ngưỡng 0.35) và cơ sở dữ liệu SĐT đã duyệt qua mã băm HMAC-SHA256.</p>
+                </div>
+
+                <div class="step-card reveal">
+                    <span class="step-watermark">03</span>
+                    <div class="step-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </div>
+                    <h3>Nhận cảnh báo & Đóng góp cộng đồng</h3>
+                    <p>Xem điểm rủi ro, nhóm lừa đảo, khuyến nghị xử lý tức thì và gửi báo cáo đã tự động che &lt;PHONE&gt; để quản trị viên xác minh.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WAVE DIVIDER: subtle -> main -->
+    <div class="wave-divider to-main" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+            <path d="M0,26 C420,-8 1020,52 1440,16 L1440,48 L0,48 Z" fill="var(--wave-fill-alt)"/>
+        </svg>
+    </div>
+
+    <!-- TEMPLATE 2: HIGHLIGHT CTA BANNER -->
     <section id="banner" class="banner-section">
         <div class="page-wrap">
-            <div class="cta-banner">
+            <div class="cta-banner reveal">
                 <div>
                     <h2 class="cta-title">
                         BẢO VỆ BẢN THÂN
@@ -352,7 +459,14 @@
         </div>
     </section>
 
-    <!-- SCAM ALERT ARTICLES SECTION -->
+    <!-- WAVE DIVIDER: main -> subtle -->
+    <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+            <path d="M0,18 C360,52 1080,-10 1440,26 L1440,48 L0,48 Z" fill="var(--wave-fill)"/>
+        </svg>
+    </div>
+
+    <!-- TEMPLATE 3: SCAM ALERT ARTICLES SECTION -->
     <section id="articles" class="articles-section">
         <div class="page-wrap">
             <div class="section-header">
@@ -375,6 +489,82 @@
         </div>
     </section>
 
+    <!-- WAVE DIVIDER: subtle -> main -->
+    <div class="wave-divider to-main" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+            <path d="M0,26 C420,-8 1020,52 1440,16 L1440,48 L0,48 Z" fill="var(--wave-fill-alt)"/>
+        </svg>
+    </div>
+
+    <!-- TEMPLATE 4: FAQ ACCORDION -->
+    <section id="faq" class="faq-section">
+        <div class="page-wrap">
+            <div class="section-header" style="margin-bottom:0;">
+                <div>
+                    <div class="section-eyebrow">Giải đáp thắc mắc</div>
+                    <h2 class="section-title">Câu hỏi thường gặp (FAQ)</h2>
+                </div>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item open reveal">
+                    <button type="button" class="faq-question" aria-expanded="true" onclick="toggleFaq(this)">
+                        <span>Hệ thống có lưu tin nhắn cá nhân của tôi không?</span>
+                        <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            Không. Khi bạn kiểm tra tin nhắn ở mục <strong>Kiểm tra tin nhắn</strong>, hệ thống chỉ băm nội dung đã chuẩn hóa bằng <strong>SHA-256</strong> cùng điểm rủi ro và độ trễ để lưu vào bảng <code>checks</code>, tuyệt đối không lưu văn bản gốc. Khi bạn chủ động gửi báo cáo, mọi số điện thoại Việt Nam trong nội dung đều được che tự động thành <code>&lt;PHONE&gt;</code> trước khi ghi vào cơ sở dữ liệu.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+                        <span>Vì sao số điện thoại vừa báo cáo chưa hiển thị ngay khi tra cứu?</span>
+                        <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            Mọi báo cáo mới gửi lên đều nằm ở trạng thái chờ duyệt (<code>pending</code>) để chống vu khống hoặc báo cáo rác. Tính năng <strong>Tra cứu SĐT</strong> chỉ thống kê các báo cáo đã được quản trị viên xác minh và phê duyệt (<code>approved</code>), đối chiếu ẩn danh qua khóa <strong>HMAC-SHA256</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+                        <span>Bộ luật kết hợp AI v1 phát hiện những nhóm lừa đảo nào?</span>
+                        <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            Hệ thống hiện tập trung nhận diện 5 nhóm thủ đoạn phổ biến tại Việt Nam: <strong>Lừa đảo giả mạo ngân hàng</strong> (Bank Scam), <strong>Lừa đảo việc làm online</strong> (Job Scam), <strong>Lừa đảo giao hàng giả</strong> (Fake Delivery), <strong>Giả mạo đánh cắp thông tin / OTP</strong> (Phishing Scam) và <strong>Lừa đảo trúng thưởng</strong> (Prize Scam).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+                        <span>Độ chính xác và giới hạn của hệ thống là gì?</span>
+                        <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            Anti-Scam Assistant sử dụng bộ luật nhận diện kết hợp mô hình học máy <code>model_v1</code> (ngưỡng cảnh báo <code>0.35</code>) nhằm hỗ trợ người dùng cảnh giác sớm. Kết quả mang tính tham khảo hỗ trợ quyết định — bạn vẫn nên xác minh trực tiếp qua tổng đài chính thức của ngân hàng, sàn thương mại điện tử hoặc cơ quan chức năng trước khi chuyển tiền hay cung cấp OTP.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WAVE DIVIDER: main -> subtle -->
+    <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+            <path d="M0,18 C360,52 1080,-10 1440,26 L1440,48 L0,48 Z" fill="var(--wave-fill)"/>
+        </svg>
+    </div>
+
     <!-- PRIVACY & SECURITY COMMITMENT -->
     <section id="privacy" class="privacy-section">
         <div class="page-wrap">
@@ -386,7 +576,7 @@
             </div>
 
             <div class="privacy-grid">
-                <div class="privacy-card">
+                <div class="privacy-card reveal">
                     <div class="privacy-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
@@ -394,7 +584,7 @@
                     <p>Mỗi lượt kiểm tra chỉ lưu mã băm SHA-256 của văn bản đã chuẩn hóa cùng điểm rủi ro và độ trễ, không lưu nội dung nguyên văn của người dùng.</p>
                 </div>
 
-                <div class="privacy-card">
+                <div class="privacy-card reveal">
                     <div class="privacy-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     </div>
@@ -402,7 +592,7 @@
                     <p>Khi người dùng gửi báo cáo, mọi số điện thoại Việt Nam trong nội dung đều được che tự động thành <code>&lt;PHONE&gt;</code> trước khi ghi vào cơ sở dữ liệu.</p>
                 </div>
 
-                <div class="privacy-card">
+                <div class="privacy-card reveal">
                     <div class="privacy-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
                     </div>
@@ -422,12 +612,19 @@
             </div>
             <div class="footer-links">
                 <a href="#hero">Kiểm tra</a>
+                <a href="#how-it-works">Quy trình</a>
                 <a href="#articles">Cảnh báo mới</a>
+                <a href="#faq">FAQ</a>
                 <a href="#privacy">Bảo mật</a>
                 <a href="/admin">Cổng quản trị</a>
             </div>
         </div>
     </footer>
+
+    <!-- BACK TO TOP BUTTON -->
+    <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Cuộn lên đầu trang" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
 
     <!-- ARTICLE DETAIL MODAL -->
     <div id="articleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleModalBackdropClick(event)">
@@ -435,7 +632,7 @@
             <div class="modal-head">
                 <div>
                     <div id="modalMeta" class="article-meta" style="margin-bottom:6px;"></div>
-                    <h3 id="modalTitle" style="font-size:20px;font-weight:800;color:#0f172a;line-height:1.35;"></h3>
+                    <h3 id="modalTitle" style="font-size:20px;font-weight:800;color:var(--text-main);line-height:1.35;"></h3>
                 </div>
                 <button type="button" class="modal-close" aria-label="Đóng bài viết" onclick="closeArticleModal()">&times;</button>
             </div>
@@ -452,6 +649,6 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='main.js', v='4') }}"></script>
+    <script src="{{ url_for('static', filename='main.js', v='5') }}"></script>
 </body>
 </html>

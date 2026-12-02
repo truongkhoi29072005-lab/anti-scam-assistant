@@ -1,10 +1,48 @@
 // ==========================
-// STATIC DATA: SAMPLE MESSAGES & SCAM ALERT ARTICLES
+// THEME SWITCHER (ocean / cyber / circuit)
+// ==========================
+const THEME_STORAGE_KEY = "antiScamTheme";
+const VALID_THEMES = ["ocean", "cyber", "circuit"];
+
+function syncThemeButtons(theme) {
+    document.querySelectorAll(".theme-btn[data-theme-opt]").forEach((btn) => {
+        const isActive = btn.getAttribute("data-theme-opt") === theme;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+}
+
+function setTheme(theme) {
+    const next = VALID_THEMES.includes(theme) ? theme : "ocean";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch (e) {}
+    syncThemeButtons(next);
+}
+
+function initTheme() {
+    let saved = "ocean";
+    try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (VALID_THEMES.includes(stored)) {
+            saved = stored;
+        }
+    } catch (e) {}
+    document.documentElement.setAttribute("data-theme", saved);
+    syncThemeButtons(saved);
+}
+
+// ==========================
+// STATIC DATA: 6 SAMPLE MESSAGES & SCAM ALERT ARTICLES
 // ==========================
 const SAMPLE_MESSAGES = {
     safe: "Mai đi học lúc 7 giờ nhé, nhớ mang theo tài liệu nhóm.",
     bank: "MB Bank tài khoản của bạn bị khóa nhập OTP để mở lại ngay trong 2 giờ.",
-    delivery: "Đơn hàng của bạn chưa thanh toán phí ship, vui lòng chuyển khoản ngay để shipper giao hàng."
+    job: "Tuyển cộng tác viên làm việc online tại nhà, không cần kinh nghiệm, thu nhập 500k-1 triệu/ngày, nhắn Zalo nhận nhiệm vụ chốt đơn.",
+    delivery: "Đơn hàng của bạn chưa thanh toán phí ship và đang bị giữ tại bưu điện, vui lòng chuyển khoản ngay để shipper giao hàng.",
+    phishing: "Cảnh báo tài khoản Facebook bị khóa do vi phạm, bấm vào http://xacminh-taikhoan.xyz đăng nhập và nhập mã OTP ngay.",
+    prize: "Chúc mừng bạn đã trúng thưởng giải đặc biệt iPhone và phiếu quà tặng 150 triệu tri ân khách hàng, bấm link đóng phí hồ sơ để nhận quà!"
 };
 
 const SCAM_ARTICLES = [
@@ -697,12 +735,61 @@ function trySampleFromArticle(articleId) {
 }
 
 // ==========================
+// FAQ ACCORDION, SCROLL REVEAL & BACK-TO-TOP
+// ==========================
+function toggleFaq(btn) {
+    const item = btn?.closest(".faq-item");
+    if (!item) return;
+    const isOpen = item.classList.toggle("open");
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+function initScrollReveal() {
+    const els = document.querySelectorAll(".reveal");
+    if (!els.length) return;
+
+    const prefersReduced =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+        els.forEach((el) => el.classList.add("is-visible"));
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    els.forEach((el) => observer.observe(el));
+}
+
+function initBackToTop() {
+    const btn = document.getElementById("backToTopBtn");
+    if (!btn) return;
+    const onScroll = () => {
+        btn.classList.toggle("show", window.scrollY > 420);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+}
+
+// ==========================
 // INIT
 // ==========================
 function initPage() {
+    initTheme();
     loadCategories();
     renderArticles();
     updateCharCounts();
+    initScrollReveal();
+    initBackToTop();
 
     document.getElementById("messageInput")?.addEventListener("input", updateCharCounts);
     document.getElementById("reportMessageInput")?.addEventListener("input", updateCharCounts);
