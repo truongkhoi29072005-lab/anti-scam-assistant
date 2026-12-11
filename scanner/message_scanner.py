@@ -10,18 +10,23 @@ if BASE_DIR not in sys.path:
 
 from scripts.text_normalize import norm
 
-model_path = os.path.join(BASE_DIR, "model", "v1", "model_v1.joblib")
-threshold_path = os.path.join(BASE_DIR, "reports", "threshold_cv_v1_final.json")
+model_path = os.path.join(BASE_DIR, "model", "v2", "model_v2.joblib")
+threshold_path = os.path.join(BASE_DIR, "model", "v2", "model_v2_info.json")
 
-with open(threshold_path, "r", encoding="utf-8") as _tf:
-    AI_THRESHOLD = float(json.load(_tf)["chosen_threshold"])
+AI_THRESHOLD = 0.45
+try:
+    if os.path.exists(threshold_path):
+        with open(threshold_path, "r", encoding="utf-8") as _tf:
+            AI_THRESHOLD = float(json.load(_tf).get("chosen_threshold", 0.45))
+except Exception as e:
+    print("Threshold load warning (using fallback 0.45):", e)
 
 model = None
 
 try:
     if os.path.exists(model_path):
         model = joblib.load(model_path)
-        print("✅ Message AI v1 loaded")
+        print(f"✅ Message AI v2 loaded (threshold={AI_THRESHOLD:.2f})")
 
 except Exception as e:
     print("Load error:", e)
@@ -188,9 +193,9 @@ def scan_message(message):
         )
 
         # ==================================
-        # QUY TẮC KẾT HỢP (OR) MỚI — CHƯA ĐÁNH GIÁ TRƯỚC ĐÓ:
+        # QUY TẮC KẾT HỢP (OR):
         # Tin nhắn được gắn cờ (safe=False) nếu luật khớp (matched_category hoặc risk_score >= 60)
-        # HOẶC học máy v1 cho xác suất lớp lừa đảo >= AI_THRESHOLD (đọc từ reports/threshold_cv_v1_final.json).
+        # HOẶC học máy v2 cho xác suất lớp lừa đảo >= AI_THRESHOLD (đọc từ model/v2/model_v2_info.json, fallback 0.45).
         # ==================================
 
         # ==================================
@@ -240,7 +245,7 @@ def scan_message(message):
             }
 
         # ==================================
-        # AI MODEL (v1, threshold from threshold_cv_v1_final.json)
+        # AI MODEL (v2, threshold from model/v2/model_v2_info.json, fallback 0.45)
         # ==================================
         if (
             model is not None

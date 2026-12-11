@@ -1,0 +1,122 @@
+{
+  "sklearn_version": "1.8.0",
+  "model_version": "v2",
+  "pipeline": "Pipeline(steps=[('tfidf',\n                 TfidfVectorizer(analyzer='char_wb', min_df=2,\n                                 ngram_range=(2, 5), sublinear_tf=True)),\n                ('clf',\n                 CalibratedClassifierCV(cv=3,\n                                        estimator=LinearSVC(class_weight='balanced',\n                                                            random_state=42)))])",
+  "train_size": 2289,
+  "train_scam": 480,
+  "train_normal": 1809,
+  "val_size": 384,
+  "chosen_threshold": 0.35,
+  "val_f1_at_chosen_threshold": 0.9652,
+  "val_precision": 0.9898,
+  "val_recall": 0.9417,
+  "threshold_table_val": [
+    {
+      "threshold": 0.1,
+      "precision": 0.8609,
+      "recall": 0.9612,
+      "f1": 0.9083
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.9083,
+      "recall": 0.9612,
+      "f1": 0.934
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.9327,
+      "recall": 0.9417,
+      "f1": 0.9372
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.9798,
+      "recall": 0.9417,
+      "f1": 0.9604
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.9898,
+      "recall": 0.9417,
+      "f1": 0.9652
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.9898,
+      "recall": 0.9417,
+      "f1": 0.9652
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.9897,
+      "recall": 0.932,
+      "f1": 0.96
+    },
+    {
+      "threshold": 0.45,
+      "precision": 1.0,
+      "recall": 0.9223,
+      "f1": 0.9596
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.9126,
+      "f1": 0.9543
+    },
+    {
+      "threshold": 0.55,
+      "precision": 1.0,
+      "recall": 0.8738,
+      "f1": 0.9326
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 0.835,
+      "f1": 0.9101
+    },
+    {
+      "threshold": 0.65,
+      "precision": 1.0,
+      "recall": 0.835,
+      "f1": 0.9101
+    },
+    {
+      "threshold": 0.7,
+      "precision": 1.0,
+      "recall": 0.7767,
+      "f1": 0.8743
+    },
+    {
+      "threshold": 0.75,
+      "precision": 1.0,
+      "recall": 0.7087,
+      "f1": 0.8295
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 0.6602,
+      "f1": 0.7953
+    },
+    {
+      "threshold": 0.85,
+      "precision": 1.0,
+      "recall": 0.5825,
+      "f1": 0.7362
+    },
+    {
+      "threshold": 0.9,
+      "precision": 1.0,
+      "recall": 0.4854,
+      "f1": 0.6536
+    }
+  ],
+  "training_date": "2026-12-11T11:17:54.636888",
+  "train_v2_sha256": "a0848144a0a1935b054427884b46366e293078f606fe16d6265aa537a7312038",
+  "val_v2_sha256": "a5162e913ef12df81764e61c4359e6b798eb4755a55c2f4adcb1c41250807d18",
+  "test_v2_sha256": "86afbf615a5b70719172d3ff72903435fde7763685da6a7c1bea112ca9aec7a5",
+  "random_state": 42
+}

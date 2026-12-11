@@ -9,5 +9,8 @@ Thumbs.db
 .env.*
 !.env.example
 exports/
+dataset_candidate/
 static/uploads/*
 !static/uploads/.gitkeep
+
+slides/*.pptx

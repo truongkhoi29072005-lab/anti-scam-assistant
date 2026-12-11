@@ -1,0 +1,51 @@
+{
+  "raw_total": 7099,
+  "dropped_kaggle": 4479,
+  "kept_vn_sources": 2620,
+  "dropped_quang_cao_rac": 14,
+  "dropped_pure_promo_ad": 1,
+  "crawled_loaded": 0,
+  "dropped_internal_dups": 0,
+  "dropped_label_conflicts": 0,
+  "dropped_test_c_overlap": 48,
+  "final_total": 3057,
+  "final_scam": 686,
+  "final_normal": 2371,
+  "added_casual_normal_train_only": 500,
+  "splits": {
+    "train_v2": {
+      "total": 2289,
+      "scam": 480,
+      "normal": 1809,
+      "sources": {
+        "hf_vietnamese_sms_dataset": 1772,
+        "web_canh_bao": 17,
+        "splits_train_casual_normal": 500
+      }
+    },
+    "val_v2": {
+      "total": 384,
+      "scam": 103,
+      "normal": 281,
+      "sources": {
+        "hf_vietnamese_sms_dataset": 382,
+        "web_canh_bao": 2
+      }
+    },
+    "test_v2": {
+      "total": 384,
+      "scam": 103,
+      "normal": 281,
+      "sources": {
+        "hf_vietnamese_sms_dataset": 379,
+        "web_canh_bao": 5
+      }
+    }
+  },
+  "overlap_check": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0,
+    "all_v2_vs_test_c": 0
+  }
+}
