@@ -1,4 +1,4 @@
-"""Full-system automated functional & security test suite (TC-01 through TC-19).
+"""Full-system automated functional & security test suite (TC-01 through TC-23).
 
 Runs against Flask app.test_client() and cleans up all temporary DB records
 (checks, reports, admins, test categories) created during the test run so no dummy rows remain.
@@ -384,6 +384,110 @@ def main() -> None:
             f"risk_score={d19.get('risk_score')}, category={d19.get('category')}",
         )
 
+        # TC-20: Biến thể lách luật — tin lừa đảo viết không dấu hoàn toàn -> DANGER (Banking Scam)
+        r20 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "Thong bao ngan hang tai khoan cua ban bi khoa tam thoi, "
+                    "vui long nhap ma OTP de mo lai ngay trong 2 gio."
+                )
+            },
+        )
+        d20 = r20.get_json() or {}
+        ok20 = (
+            r20.status_code == 200
+            and d20.get("status") == "DANGER"
+            and d20.get("safe") is False
+            and d20.get("category") == "Banking Scam"
+        )
+        record(
+            "TC-20",
+            "Lách luật viết không dấu hoàn toàn (Banking Scam)",
+            ok20,
+            f"HTTP {r20.status_code}, status={d20.get('status')}, category={d20.get('category')}, "
+            f"risk_score={d20.get('risk_score')}",
+        )
+
+        # TC-21: Biến thể lách luật — chèn ký tự tách rời (O.T.P, o-t-p, v_c_b, n g a n   h a n g)
+        r21 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "Thong bao tu n g a n   h a n g v_c_b: tai khoan bi kh0a, "
+                    "nhap O.T.P hoac o-t-p ngay de tranh mat tai san."
+                )
+            },
+        )
+        d21 = r21.get_json() or {}
+        ok21 = (
+            r21.status_code == 200
+            and d21.get("status") == "DANGER"
+            and d21.get("safe") is False
+            and d21.get("category") == "Banking Scam"
+        )
+        record(
+            "TC-21",
+            "Lách luật chèn ký tự tách rời (O.T.P, v_c_b, n g a n   h a n g)",
+            ok21,
+            f"HTTP {r21.status_code}, status={d21.get('status')}, category={d21.get('category')}, "
+            f"risk_score={d21.get('risk_score')}",
+        )
+
+        # TC-22: Biến thể tên miền không http:// ([.]) + giả danh tách chữ -> DANGER (Authority Scam)
+        r22 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "Thong bao tu b o   c o n g   a n: cap nhat v.n.e.i.d tai "
+                    "vneid-xacminh[.]xyz neu khong se bi khoi to."
+                )
+            },
+        )
+        d22 = r22.get_json() or {}
+        domains22 = d22.get("suspicious_domains")
+        ok22 = (
+            r22.status_code == 200
+            and d22.get("status") == "DANGER"
+            and d22.get("safe") is False
+            and d22.get("category") == "Authority Scam"
+            and isinstance(domains22, list)
+            and "vneid-xacminh.xyz" in domains22
+        )
+        record(
+            "TC-22",
+            "Tên miền biến thể không http:// (vneid-xacminh[.]xyz) + tách chữ",
+            ok22,
+            f"HTTP {r22.status_code}, status={d22.get('status')}, category={d22.get('category')}, "
+            f"suspicious_domains={domains22}",
+        )
+
+        # TC-23: Tin cảnh báo an toàn chính thống (không link lừa đảo, không yêu cầu chuyển tiền/OTP) -> SAFE
+        r23 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "[TB] Cong an TP.HCM khuyen cao nguoi dan canh giac phong chong lua dao, "
+                    "tuyet doi khong bam link la, khong cung cap OTP hay chuyen tien cho nguoi la."
+                )
+            },
+        )
+        d23 = r23.get_json() or {}
+        ok23 = (
+            r23.status_code == 200
+            and d23.get("status") == "SAFE"
+            and d23.get("safe") is True
+            and d23.get("category") == "Normal Message"
+            and d23.get("suspicious_domains") == []
+        )
+        record(
+            "TC-23",
+            "Tin khuyến cáo an toàn chính thống (không link lạ/không đòi OTP) -> SAFE",
+            ok23,
+            f"HTTP {r23.status_code}, status={d23.get('status')}, safe={d23.get('safe')}, "
+            f"risk_score={d23.get('risk_score')}, category={d23.get('category')}",
+        )
+
     finally:
         # Clean up ALL test records inserted into checks, reports, admins, scam_categories
         conn = get_conn()
@@ -406,7 +510,7 @@ def main() -> None:
             conn.close()
 
     # Print summary table
-    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-19) ===")
+    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-23) ===")
     passed_cnt = sum(1 for r in results if r[2] == "Đạt")
     for tc_id, desc, status, detail in results:
         print(f"{tc_id} | {status:9s} | {desc} | {detail}")

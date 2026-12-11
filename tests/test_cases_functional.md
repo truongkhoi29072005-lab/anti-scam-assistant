@@ -34,8 +34,8 @@
 
 ---
 
-## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-19`)
-- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-19` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`, `scam_categories`).
+## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-23`)
+- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-23` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`, `scam_categories`).
 
 | ID | Mô tả | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đạt/Không đạt |
 |---|---|---|---|---|---|
@@ -53,6 +53,10 @@
 | `TC-17` | Tin giả danh Bộ Công an / VNeID (`POST /analyze-content`) | `Thông báo từ Bộ Công an: thuê bao của bạn liên quan đến vụ án rửa tiền, yêu cầu cập nhật định danh VNeID ngay nếu không sẽ bị khởi tố.` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, có danh sách `scam_tactics` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, `risk_score=85`, `scam_tactics=['Giả danh cơ quan nhà nước / lực lượng chức năng', 'Đe dọa pháp lý hoặc dọa khóa tài khoản để gây hoảng loạn']` | **Đạt** |
 | `TC-18` | Tin chứa tên miền giả mạo không kèm `http://` (`POST /analyze-content`) | `Tài khoản của bạn đăng nhập trên thiết bị lạ, vui lòng vào vietcombank.vn-ms.top để đổi mật khẩu tránh mất tài sản.` | `HTTP 200`, `status=DANGER`, phát hiện `vietcombank.vn-ms.top` trong `suspicious_domains` | `HTTP 200`, `status=DANGER`, `category=Banking Scam`, `suspicious_domains=['vietcombank.vn-ms.top']` | **Đạt** |
 | `TC-19` | Tin OTP ngân hàng thật có khuyến cáo `"Không gửi OTP cho ai"` (không link lạ) | `QK dang GD tren ApplePay. Ma xac thuc OTP la 482910 hieu luc 2 phut. Khong gui OTP cho ai ke ca Ngan hang.` | `HTTP 200`, `status=SAFE`, `safe=True`, `category=Normal Message` | `HTTP 200`, `status=SAFE`, `safe=True`, `risk_score=10`, `category=Normal Message`, `suspicious_domains=[]` | **Đạt** |
+| `TC-20` | Biến thể lách luật viết không dấu hoàn toàn (`POST /analyze-content`) | `Thong bao ngan hang tai khoan cua ban bi khoa tam thoi, vui long nhap ma OTP de mo lai ngay trong 2 gio.` | `HTTP 200`, `status=DANGER`, `safe=False`, `category=Banking Scam` | `HTTP 200`, `status=DANGER`, `safe=False`, `risk_score=90`, `category=Banking Scam` | **Đạt** |
+| `TC-21` | Biến thể lách luật chèn ký tự tách rời (`O.T.P`, `o-t-p`, `v_c_b`, `n g a n   h a n g`) | `Thong bao tu n g a n   h a n g v_c_b: tai khoan bi kh0a, nhap O.T.P hoac o-t-p ngay de tranh mat tai san.` | `HTTP 200`, `status=DANGER`, `safe=False`, `category=Banking Scam` | `HTTP 200`, `status=DANGER`, `safe=False`, `risk_score=95`, `category=Banking Scam` | **Đạt** |
+| `TC-22` | Tên miền biến thể không `http://` (`vneid-xacminh[.]xyz`) + tách chữ giả danh Công an | `Thong bao tu b o   c o n g   a n: cap nhat v.n.e.i.d tai vneid-xacminh[.]xyz neu khong se bi khoi to.` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, phát hiện `vneid-xacminh.xyz` trong `suspicious_domains` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, `suspicious_domains=['vneid-xacminh.xyz']` | **Đạt** |
+| `TC-23` | Tin khuyến cáo an toàn chính thống (không link lạ, không yêu cầu chuyển tiền/OTP) | `[TB] Cong an TP.HCM khuyen cao nguoi dan canh giac phong chong lua dao, tuyet doi khong bam link la, khong cung cap OTP hay chuyen tien cho nguoi la.` | `HTTP 200`, `status=SAFE`, `safe=True`, `category=Normal Message`, `suspicious_domains=[]` | `HTTP 200`, `status=SAFE`, `safe=True`, `risk_score=10`, `category=Normal Message`, `suspicious_domains=[]` | **Đạt** |
 
-- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-19`)**: **19 / 19 Đạt**, **0 / 19 Không đạt** (đã dọn sạch 8 dòng `checks`, 1 dòng `reports`, 1 dòng `admins`, 1 dòng `scam_categories` test sau khi chạy).
+- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-23`)**: **23 / 23 Đạt**, **0 / 23 Không đạt** (đã dọn sạch 12 dòng `checks`, 1 dòng `reports`, 1 dòng `admins`, 1 dòng `scam_categories` test sau khi chạy).
 
