@@ -169,8 +169,8 @@ function showLoading(customMessage) {
         ? [customMessage]
         : [
             "Đang kiểm tra dấu hiệu lừa đảo...",
-            "Đang đối chiếu bộ luật nhận diện...",
-            "AI v1 đang đánh giá nội dung tin nhắn..."
+            "Đang phân tích hành vi và tên miền đáng ngờ...",
+            "Hệ thống AI đang đánh giá nội dung tin nhắn..."
         ];
 
     let index = 0;
@@ -370,7 +370,7 @@ function updateResultUI(data) {
 
     recommendationBox.innerHTML = `<p><strong>${escapeHtml(recommendation)}</strong></p>`;
 
-    // Hybrid v2.1: Suspicious / Typosquatting domains
+    // Suspicious / Typosquatting domains
     const domainsBox = document.getElementById("domainsBox");
     const domainsList = document.getElementById("suspiciousDomainsList");
     const domainsArr = Array.isArray(data.suspicious_domains) ? data.suspicious_domains : [];
@@ -389,7 +389,7 @@ function updateResultUI(data) {
         }
     }
 
-    // Hybrid v2.1: Psychological manipulation tactics
+    // Psychological manipulation tactics
     const tacticsBox = document.getElementById("tacticsBox");
     const tacticsList = document.getElementById("scamTacticsList");
     const tacticsArr = Array.isArray(data.scam_tactics) ? data.scam_tactics : [];
@@ -557,8 +557,8 @@ async function submitReport() {
                 <span class="result-heading">${escapeHtml(data.message || "Đã gửi báo cáo thành công.")}</span>
             </div>
             <div class="rec-box">
-                <p><strong>Mã báo cáo (report_id):</strong> #${escapeHtml(data.report_id)} &nbsp;|&nbsp; <strong>Trạng thái:</strong> ${escapeHtml(data.status)}</p>
-                <p style="margin-top:8px;"><strong>Nội dung đã che SĐT (masked_text):</strong></p>
+                <p><strong>Mã báo cáo:</strong> #${escapeHtml(data.report_id)} &nbsp;|&nbsp; <strong>Trạng thái:</strong> ${escapeHtml(data.status)}</p>
+                <p style="margin-top:8px;"><strong>Nội dung đã che số điện thoại:</strong></p>
                 <div class="masked-preview">${escapeHtml(data.masked_text)}</div>
             </div>
             `
@@ -595,7 +595,7 @@ async function lookupPhone() {
     }
 
     try {
-        showLoading("Đang tra cứu số điện thoại đã duyệt (HMAC-SHA256)...");
+        showLoading("Đang tra cứu số điện thoại đã xác minh...");
 
         const response = await fetch("/lookup-phone", {
             method: "POST",

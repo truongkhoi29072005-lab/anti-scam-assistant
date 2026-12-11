@@ -70,7 +70,7 @@
             <div class="section-eyebrow">Cổng quản trị hệ thống</div>
             <h1 style="font-size:24px;font-weight:800;color:var(--text-main);margin-bottom:6px;">Đăng nhập quản trị viên</h1>
             <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">
-                Xác thực bằng tài khoản quản trị đã mã hóa trong PostgreSQL.
+                Đăng nhập bằng tài khoản quản trị viên được cấp quyền.
             </p>
 
             <form onsubmit="adminLogin(event)">
@@ -105,19 +105,19 @@
             <!-- QUICK STATS -->
             <div class="admin-stats-grid">
                 <div class="admin-stat-card">
-                    <div class="admin-stat-label">Tổng lượt kiểm tra (checks)</div>
+                    <div class="admin-stat-label">Tổng lượt kiểm tra</div>
                     <div class="admin-stat-val" style="color:var(--primary);" id="statTotalChecks">—</div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-label">Báo cáo chờ duyệt (pending)</div>
+                    <div class="admin-stat-label">Báo cáo chờ duyệt</div>
                     <div class="admin-stat-val" style="color:var(--warn);" id="statPending">—</div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-label">Báo cáo đã duyệt (approved)</div>
+                    <div class="admin-stat-label">Báo cáo đã duyệt</div>
                     <div class="admin-stat-val" style="color:var(--safe);" id="statApproved">—</div>
                 </div>
                 <div class="admin-stat-card">
-                    <div class="admin-stat-label">Báo cáo từ chối (rejected)</div>
+                    <div class="admin-stat-label">Báo cáo từ chối</div>
                     <div class="admin-stat-val" style="color:var(--danger);" id="statRejected">—</div>
                 </div>
             </div>
@@ -160,7 +160,7 @@
             <div class="admin-card">
                 <h2 style="font-size:18px;font-weight:700;color:var(--text-main);margin-bottom:4px;">Quản lý nhóm lừa đảo</h2>
                 <p style="font-size:13.5px;color:var(--text-muted);">
-                    Xem, thêm nhóm mới hoặc cập nhật tên hiển thị tiếng Việt (không xóa để giữ toàn vẹn dữ liệu khóa ngoại).
+                    Xem, thêm nhóm mới hoặc cập nhật tên hiển thị tiếng Việt (giữ cố định các nhóm hiện có để đảm bảo toàn vẹn dữ liệu).
                 </p>
 
                 <div class="cat-form-row">
@@ -176,8 +176,8 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Mã nhóm (code)</th>
-                                <th>Tên tiếng Việt (name_vi)</th>
+                                <th>Mã nhóm</th>
+                                <th>Tên hiển thị tiếng Việt</th>
                                 <th>Thao tác</th>
                             </tr>
                         </thead>
