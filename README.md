@@ -1,88 +1,104 @@
-# Trợ lý Chống lừa đảo (Anti-Scam Assistant)
+# Anti-Scam Assistant — Trợ lý Chống Lừa Đảo Tiếng Việt
 
-Ứng dụng web Flask hỗ trợ phát hiện tin nhắn lừa đảo tiếng Việt (kết hợp bộ luật heuristic và mô hình học máy `model/v1/model_v1.joblib`, ngưỡng CV `0.35`), lưu trữ ẩn danh trên PostgreSQL (không lưu văn bản gốc hay số điện thoại gốc), kèm cổng quản trị duyệt báo cáo và tra cứu số điện thoại đã được xác nhận bằng `HMAC-SHA256`.
+Ứng dụng web **Python Flask + PostgreSQL** hỗ trợ phát hiện tin nhắn lừa đảo tiếng Việt theo cơ chế **Lai (Luật hành vi + Chống lách luật + Học máy)**, tự động bảo vệ quyền riêng tư người dùng (không lưu tin nhắn gốc hay số điện thoại gốc), đi kèm quy trình gửi báo cáo ẩn danh, tra cứu số điện thoại đã xác minh và cổng quản trị kiểm duyệt.
 
 ---
 
 ## 1. Tính năng chính
-1. **Kiểm tra tin nhắn lừa đảo (`POST /analyze-content`)**:
-   - Phân tích tin nhắn tiếng Việt theo quy tắc kết hợp (OR): bộ luật trong `scanner/message_scanner.py` hoặc xác suất lớp lừa đảo từ `model_v1.joblib` >= `0.35` (đọc từ `reports/threshold_cv_v1_final.json`).
-   - Trả về mức rủi ro (`risk_level`), điểm rủi ro (`risk_score`), nhóm lừa đảo (`category`), khuyến nghị tiếng Việt (`recommendation`), và ghi ẩn danh `SHA-256(norm(message))` vào bảng `checks`.
-2. **Gửi báo cáo tin nhắn lừa đảo (`GET /categories`, `POST /report`)**:
-   - Tự động che số điện thoại Việt Nam (`0xxxxxxxxx`, `+84xxxxxxxxx`, `84xxxxxxxxx`) thành `<PHONE>` trong `masked_text`, băm SĐT bằng `HMAC-SHA256` (`phone_hmac`) và chống gửi trùng theo `text_hash` (`HTTP 409`).
-   - Lưu báo cáo với trạng thái `pending` chờ quản trị viên duyệt.
-3. **Tra cứu số điện thoại đã duyệt (`POST /lookup-phone`)**:
-   - Chuẩn hóa và băm `HMAC-SHA256`, chỉ đếm các báo cáo có `status = 'approved'` (không tính `pending`/`rejected`) kèm danh sách nhóm lừa đảo và cảnh báo tiếng Việt.
-4. **Trang quản trị (`/admin`)**:
-   - Đăng nhập bằng mật khẩu băm (`werkzeug.security`), cookie phiên `HttpOnly` + `SameSite=Lax`.
-   - Thanh thống kê nhanh (`GET /api/admin/stats`: tổng lượt `checks` và số báo cáo theo trạng thái), lọc danh sách báo cáo (`GET /api/admin/reports?status=all|pending|approved|rejected`), duyệt/từ chối (`POST /api/admin/reports/<id>/review`), và quản lý nhóm lừa đảo (`POST /api/admin/categories`, `PUT /api/admin/categories/<id>`).
-5. **Bảo vệ & giới hạn tần suất**:
-   - Rate Limiting theo IP trong bộ nhớ (`30 yêu cầu/phút` cho `/analyze-content`, `10 yêu cầu/phút` cho `/report`, vượt ngưỡng trả `HTTP 429`).
-   - HTTP Security Headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`).
-   - Hai route chưa triển khai (`POST /scan-url`, `POST /scan-file`) trả rõ `HTTP 501 Not Implemented`.
+
+- **Kiểm tra tin nhắn lừa đảo (`POST /analyze-content`):**
+  - Chuẩn hóa chống lách luật (Unicode NFC, khử ký tự ẩn/tách rời như `O.T.P`, `v_c_b`, `n g a n   h a n g`, đối chiếu song song bản không dấu).
+  - Phát hiện tên miền giả mạo kể cả khi không kèm `http(s)://` (`suspicious_domains`), phân tích 4 cụm hành vi cho **6 nhóm lừa đảo** (Ngân hàng, Việc làm, Giao hàng giả, Giả mạo/Phishing, Trúng thưởng, Giả danh Cơ quan nhà nước/Công an/VNeID), giải thích chiêu thức thao túng tâm lý (`scam_tactics`) và bảo vệ tin OTP/khuyến cáo an toàn chính thống.
+  - Kết hợp mô hình học máy `model/v2/model_v2.joblib` (`TF-IDF + Calibrated LinearSVC`); ghi ẩn danh `SHA-256` vào bảng `checks`.
+- **Gửi báo cáo lừa đảo ẩn danh (`GET /categories`, `POST /report`):**
+  - Tự động che mọi số điện thoại Việt Nam thành `<PHONE>` trong `masked_text`, băm SĐT bằng `HMAC-SHA256` (`phone_hmac`) và chống báo cáo trùng theo `text_hash` (`HTTP 409`).
+- **Tra cứu số điện thoại đã xác minh (`POST /lookup-phone`):**
+  - Chuẩn hóa và băm `HMAC-SHA256`; chỉ thống kê các báo cáo đã được quản trị viên duyệt (`status = 'approved'`).
+- **Cổng quản trị (`/admin`):**
+  - Xác thực bằng mật khẩu băm (`werkzeug.security`), phiên `HttpOnly` + `SameSite=Lax`.
+  - Xem thống kê tổng quan, lọc & duyệt/từ chối báo cáo, thêm/cập nhật danh mục nhóm lừa đảo.
+- **Bảo mật vận hành:**
+  - Truy vấn SQL tham số hóa (`%s`), chống XSS phía client (`escapeHtml`), Rate Limiting theo IP (`30` lượt/phút cho `/analyze-content`, `10` lượt/phút cho `/report`), HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), mặc định `debug=False` trên `127.0.0.1:5000`.
+  - Hai route mở rộng tương lai (`POST /scan-url`, `POST /scan-file`) trả rõ `HTTP 501 Not Implemented`.
 
 ---
 
 ## 2. Cấu trúc thư mục chính
+
 ```text
-D:\scam-project
-├── app.py                              # Ứng dụng Flask (Web UI + APIs + Admin)
-├── requirements.txt                    # Thư viện Python (phiên bản cố định)
+scam-project/
+├── app.py                              # Ứng dụng Flask (Web UI, Public APIs, Admin APIs, Security)
+├── requirements.txt                    # Danh sách thư viện Python
 ├── .env.example                        # Mẫu biến môi trường (không commit .env thật)
 ├── db/
-│   ├── schema.sql                      # Lược đồ 4 bảng PostgreSQL + 5 nhóm mặc định
-│   ├── migrate_v2_phone_hmac.sql       # Migration bổ sung cột phone_hmac & index
-│   └── db.py                           # Kết nối DB, che SĐT, HMAC-SHA256, truy vấn %s
+│   ├── schema.sql                      # Lược đồ 4 bảng PostgreSQL + 6 nhóm lừa đảo mặc định
+│   ├── migrate_v2_phone_hmac.sql       # Migration cột phone_hmac & chỉ mục tra cứu
+│   └── db.py                           # Kết nối PostgreSQL, che <PHONE>, băm HMAC-SHA256
 ├── scanner/
-│   └── message_scanner.py              # Bộ luật heuristic + tích hợp model_v1 (ngưỡng 0.35)
-├── model/v1/
-│   ├── model_v1.joblib                 # Mô hình phân loại v1 (đã cố định)
-│   └── model_v1_info.json              # Metadata mô hình v1
+│   └── message_scanner.py              # Engine phân tích lai (Luật hành vi, tên miền giả, ML v2)
+├── model/
+│   ├── v2/                             # Mô hình học máy hiện hành (model_v2.joblib + metadata)
+│   └── v1/                             # Mô hình v1 lưu đối chứng
 ├── scripts/
-│   ├── text_normalize.py               # Hàm chuẩn hóa văn bản norm() và norm_for_comp()
-│   ├── create_admin.py                 # CLI tạo/cập nhật tài khoản admin (getpass + hash)
-│   └── export_approved_reports.py      # CLI xuất báo cáo đã duyệt ra CSV UTF-8-SIG
+│   ├── text_normalize.py               # Chuẩn hóa NFC & khử biến thể lách luật
+│   ├── create_admin.py                 # CLI tạo/cập nhật tài khoản admin (mật khẩu băm)
+│   ├── export_approved_reports.py      # CLI xuất báo cáo đã duyệt ra CSV (UTF-8-SIG)
+│   └── generate_week6_diagrams.py      # Script sinh sơ đồ kiến trúc C4 & ERD
 ├── templates/
-│   ├── index.html                      # Giao diện 3 tab: Kiểm tra, Báo cáo, Tra cứu SĐT
+│   ├── index.html                      # Giao diện người dùng (3 tab + bài viết cảnh báo)
 │   └── admin.html                      # Giao diện quản trị /admin
 ├── static/
-│   ├── main.js                         # Xử lý gọi API phía client + escapeHtml
-│   └── style.css                       # Giao diện CSS
+│   ├── main.js                         # Xử lý tương tác phía client + escapeHtml
+│   └── style.css                       # Giao diện CSS (3 chủ đề Ocean / Cyber / Circuit)
 ├── tests/
-│   ├── test_full_system.py             # Bộ kiểm thử tự động toàn hệ thống (TC-01..TC-16)
-│   └── test_cases_functional.md        # Bảng kết quả kiểm thử chức năng & bảo mật
-└── reports/                            # Các báo cáo đánh giá mô hình, độ trễ & bảo mật
+│   ├── test_full_system.py             # Bộ kiểm thử tự động toàn hệ thống (TC-01..TC-23)
+│   └── test_cases_functional.md        # Bảng ghi nhận kết quả kiểm thử
+├── docs/
+│   ├── week6_diagrams/                 # Sơ đồ C1, C2 và ERD nộp bài Week 6
+│   └── week7_proof/                    # Ảnh bằng chứng chạy thực tế & kiểm thử Week 7
+└── reports/                            # Báo cáo đánh giá mô hình, độ trễ & bảo mật
 ```
 
 ---
 
-## 3. Cài đặt môi trường & Cơ sở dữ liệu
+## 3. Yêu cầu môi trường
 
-### Bước 1: Cài Python và thư viện
+- **Python:** 3.10 trở lên (khuyến nghị Python 3.11 – 3.14)
+- **PostgreSQL:** 14 trở lên (cơ sở dữ liệu tên `anti_scam`)
+- **Hệ điều hành:** Windows / Linux / macOS
+
+---
+
+## 4. Hướng dẫn cài đặt & chạy từ đầu (How to Run)
+
+### Bước 1: Clone repository & cài đặt thư viện
 ```powershell
+git clone <URL_REPOSITORY_CUA_BAN>
+cd scam-project
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### Bước 2: Tạo cơ sở dữ liệu PostgreSQL và chạy Schema
+### Bước 2: Tạo cơ sở dữ liệu PostgreSQL & khởi tạo bảng
 ```powershell
 psql -U postgres -c "CREATE DATABASE anti_scam;"
 psql -U postgres -d anti_scam -f db/schema.sql
+psql -U postgres -d anti_scam -f db/migrate_v2_phone_hmac.sql
 ```
-*(Nếu database đã tạo từ phiên bản cũ chưa có cột `phone_hmac`, chạy thêm: `psql -U postgres -d anti_scam -f db/migrate_v2_phone_hmac.sql`.)*
 
-### Bước 3: Cấu hình `.env` từ `.env.example`
+### Bước 3: Tạo tệp `.env` từ `.env.example`
 ```powershell
 Copy-Item .env.example .env
 ```
-Mở `.env` và điền các giá trị thực tế (tuyệt đối không commit `.env` lên Git):
+Mở `.env` và điền đầy đủ giá trị tương ứng (tuyệt đối **không commit `.env`** lên Git):
+
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/anti_scam
-FLASK_SECRET_KEY=<chuoi-bi-mat-ngau-nhien-dai>
-PHONE_HMAC_SECRET=<chuoi-bi-mat-hmac-ngau-nhien-dai>
+FLASK_SECRET_KEY=<chuoi-bi-mat-ngau-nhien-cho-session>
+PHONE_HMAC_SECRET=<chuoi-bi-mat-ngau-nhien-cho-hmac-sdt>
 
-# Cấu hình chạy server an toàn (mặc định)
+# Optional server runtime settings (safe defaults shown)
 FLASK_DEBUG=false
 FLASK_HOST=127.0.0.1
 FLASK_PORT=5000
@@ -90,36 +106,25 @@ FLASK_PORT=5000
 
 ### Bước 4: Tạo tài khoản quản trị viên
 ```powershell
-python scripts/create_admin.py --email admin@example.com
+python scripts/create_admin.py --email admin@antiscam.local
 ```
-*(Script sẽ yêu cầu nhập mật khẩu ẩn bằng `getpass` và lưu dạng băm `werkzeug.security` vào bảng `admins`.)*
+*(Nhập mật khẩu ẩn qua dòng lệnh; mật khẩu được băm an toàn bằng `werkzeug.security` trước khi lưu vào bảng `admins`.)*
 
----
-
-## 4. Chạy ứng dụng & Tiện ích dòng lệnh
-
-### Chạy server an toàn (mặc định `127.0.0.1:5000`, `debug=False`)
+### Bước 5: Chạy ứng dụng web
 ```powershell
 python app.py
 ```
-- Giao diện người dùng: `http://127.0.0.1:5000/`
-- Trang quản trị: `http://127.0.0.1:5000/admin`
-
-### Kiểm thử nhanh bằng `curl`
-```powershell
-curl.exe -X POST http://127.0.0.1:5000/analyze-content -H "Content-Type: application/json" -d "{\"message\":\"MB Bank tai khoan cua ban bi khoa nhap OTP de mo lai\"}"
-```
-
-### Xuất danh sách báo cáo đã duyệt ra CSV (UTF-8-SIG cho Excel Windows)
-```powershell
-python scripts/export_approved_reports.py --out exports/approved_reports.csv
-```
-*(Thư mục `exports/` đã được loại trừ trong `.gitignore`.)*
+Sau khi máy chủ khởi động (`Debug mode: off`), mở trình duyệt truy cập:
+- **Giao diện người dùng:** `http://127.0.0.1:5000`
+- **Cổng quản trị viên:** `http://127.0.0.1:5000/admin`
 
 ---
 
-## 5. Chạy bộ kiểm thử tự động toàn hệ thống (`TC-01` .. `TC-16`)
+## 5. Chạy bộ kiểm thử tự động
+
 ```powershell
 python -X utf8 tests/test_full_system.py
 ```
-Bộ kiểm thử tự động chạy qua `app.test_client()` cho đủ 16 ca (Tính năng 1, 2, 3, bảo mật, chống trùng 409, rate limit 429, và 501 cho route chưa triển khai) và tự động xóa toàn bộ bản ghi test khỏi DB sau khi hoàn tất.
+
+- Kết quả hiện tại: **23/23 Đạt, 0/23 Không đạt** (`TC-01` đến `TC-23`, bao phủ phân tích tin nhắn, biến thể lách luật, tên miền giả không `http://`, tin OTP/khuyến cáo chính thống, gửi báo cáo che `<PHONE>`, chống trùng `409`, tra cứu SĐT `HMAC-SHA256`, xác thực & quản trị `/admin`, Security Headers, Rate Limit `429`, và `501` cho route chưa triển khai).
+- Script tự động dọn sạch toàn bộ bản ghi kiểm thử khỏi PostgreSQL sau khi chạy xong.
