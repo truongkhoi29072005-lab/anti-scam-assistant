@@ -938,6 +938,92 @@ html[data-theme="cyber"] .chip-btn:hover {
     color: var(--text-body);
 }
 
+/* Hybrid v2.1: Suspicious Domains & Psychological Scam Tactics */
+.domains-alert-box {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    border-left: 4px solid var(--danger);
+}
+
+.domains-alert-box h4 {
+    color: var(--danger-text);
+}
+
+.domain-pills-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.domain-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.domain-pill span {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.tactics-box {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    border-left: 4px solid var(--warn);
+}
+
+.tactics-box h4 {
+    color: var(--warn-text);
+}
+
+.tactics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.tactic-card {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tactic-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tactic-desc {
+    font-size: 13.5px;
+    color: var(--text-body);
+    margin: 0;
+}
+
 .masked-preview {
     margin-top: 8px;
     padding: 12px 14px;

@@ -1,4 +1,4 @@
-"""Full-system automated functional & security test suite (TC-01 through TC-16).
+"""Full-system automated functional & security test suite (TC-01 through TC-19).
 
 Runs against Flask app.test_client() and cleans up all temporary DB records
 (checks, reports, admins, test categories) created during the test run so no dummy rows remain.
@@ -303,6 +303,87 @@ def main() -> None:
             f"scan-file=HTTP {r16_file.status_code} ({d16_file.get('status')})",
         )
 
+        # TC-17: Tin giả danh Bộ Công an / VNeID -> DANGER, category=Authority Scam, có scam_tactics
+        r17 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "Thông báo từ Bộ Công an: thuê bao của bạn liên quan đến vụ án rửa tiền, "
+                    "yêu cầu cập nhật định danh VNeID ngay nếu không sẽ bị khởi tố."
+                )
+            },
+        )
+        d17 = r17.get_json() or {}
+        tactics17 = d17.get("scam_tactics")
+        ok17 = (
+            r17.status_code == 200
+            and d17.get("status") == "DANGER"
+            and d17.get("safe") is False
+            and d17.get("category") == "Authority Scam"
+            and isinstance(tactics17, list)
+            and len(tactics17) > 0
+        )
+        record(
+            "TC-17",
+            "Tin giả danh Bộ Công an / VNeID (Authority Scam + scam_tactics)",
+            ok17,
+            f"HTTP {r17.status_code}, status={d17.get('status')}, category={d17.get('category')}, "
+            f"risk_score={d17.get('risk_score')}, scam_tactics={tactics17}",
+        )
+
+        # TC-18: Tin chứa tên miền giả mạo không kèm http:// (vietcombank.vn-ms.top) -> DANGER, suspicious_domains
+        r18 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "Tài khoản của bạn đăng nhập trên thiết bị lạ, vui lòng vào "
+                    "vietcombank.vn-ms.top để đổi mật khẩu tránh mất tài sản."
+                )
+            },
+        )
+        d18 = r18.get_json() or {}
+        domains18 = d18.get("suspicious_domains")
+        ok18 = (
+            r18.status_code == 200
+            and d18.get("status") == "DANGER"
+            and d18.get("safe") is False
+            and isinstance(domains18, list)
+            and "vietcombank.vn-ms.top" in domains18
+        )
+        record(
+            "TC-18",
+            "Tên miền giả mạo không có http:// (vietcombank.vn-ms.top)",
+            ok18,
+            f"HTTP {r18.status_code}, status={d18.get('status')}, category={d18.get('category')}, "
+            f"suspicious_domains={domains18}",
+        )
+
+        # TC-19: Tin OTP ngân hàng thật có khuyến cáo 'Không gửi OTP cho ai' (không link lạ) -> SAFE
+        r19 = client.post(
+            "/analyze-content",
+            json={
+                "message": (
+                    "QK dang GD tren ApplePay. Ma xac thuc OTP la 482910 hieu luc 2 phut. "
+                    "Khong gui OTP cho ai ke ca Ngan hang."
+                )
+            },
+        )
+        d19 = r19.get_json() or {}
+        ok19 = (
+            r19.status_code == 200
+            and d19.get("status") == "SAFE"
+            and d19.get("safe") is True
+            and d19.get("category") == "Normal Message"
+            and d19.get("suspicious_domains") == []
+        )
+        record(
+            "TC-19",
+            "Tin OTP ngân hàng thật có khuyến cáo 'Không gửi OTP cho ai' -> SAFE",
+            ok19,
+            f"HTTP {r19.status_code}, status={d19.get('status')}, safe={d19.get('safe')}, "
+            f"risk_score={d19.get('risk_score')}, category={d19.get('category')}",
+        )
+
     finally:
         # Clean up ALL test records inserted into checks, reports, admins, scam_categories
         conn = get_conn()
@@ -325,7 +406,7 @@ def main() -> None:
             conn.close()
 
     # Print summary table
-    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-16) ===")
+    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-19) ===")
     passed_cnt = sum(1 for r in results if r[2] == "Đạt")
     for tc_id, desc, status, detail in results:
         print(f"{tc_id} | {status:9s} | {desc} | {detail}")

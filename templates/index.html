@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='6') }}">
 </head>
 
 <body>
@@ -178,11 +178,15 @@
                     ></textarea>
 
                     <div class="tool-footer-row">
-                        <div class="sample-chips" aria-label="Khay tin nhắn mẫu 6 loại">
-                            <span class="sample-label">Thử 6 mẫu:</span>
+                        <div class="sample-chips" aria-label="Khay tin nhắn mẫu 7 loại">
+                            <span class="sample-label">Thử 7 mẫu:</span>
                             <button type="button" class="chip-btn" onclick="fillSampleMessage('safe')">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
                                 An toàn
+                            </button>
+                            <button type="button" class="chip-btn" onclick="fillSampleMessage('authority')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                Công an / VNeID
                             </button>
                             <button type="button" class="chip-btn" onclick="fillSampleMessage('bank')">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 3l10 7H2l10-7z"/></svg>
@@ -254,6 +258,16 @@
                         <div class="rec-box">
                             <h4>Khuyến nghị xử lý</h4>
                             <div id="recommendationBox"></div>
+                        </div>
+
+                        <div id="domainsBox" class="rec-box domains-alert-box hidden">
+                            <h4>⚠ Tên miền nghi vấn / giả mạo — Tuyệt đối không bấm vào</h4>
+                            <div id="suspiciousDomainsList" class="domain-pills-wrap"></div>
+                        </div>
+
+                        <div id="tacticsBox" class="rec-box tactics-box hidden">
+                            <h4>Chiêu thức thao túng tâm lý phát hiện được</h4>
+                            <div id="scamTacticsList" class="tactics-list"></div>
                         </div>
 
                         <div class="rec-box">
@@ -649,6 +663,6 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='main.js', v='5') }}"></script>
+    <script src="{{ url_for('static', filename='main.js', v='6') }}"></script>
 </body>
 </html>

@@ -166,6 +166,9 @@ def verify_and_load_metrics() -> dict:
         }
 
     sec_tc, sec_t2 = hybrid_v2_md.split("## 2. So sánh trên `dataset_v2/test_v2.csv`", 1)
+    hybrid_v21_md = (REPORTS_DIR / "eval_hybrid_v2_1.md").read_text(encoding="utf-8")
+    sec21_tc, sec21_t2 = hybrid_v21_md.split("## 2. Bảng so sánh 4 phiên bản trên `dataset_v2/test_v2.csv`", 1)
+
     metrics["v2"] = {
         "threshold": float(v2_info["chosen_threshold"]),
         "val_f1": float(v2_info["val_f1_at_chosen_threshold"]),
@@ -175,11 +178,13 @@ def verify_and_load_metrics() -> dict:
             "hv1": parse_hybrid_row(sec_tc, "Hybrid v1"),
             "ml2": parse_hybrid_row(sec_tc, "ML v2"),
             "hv2": parse_hybrid_row(sec_tc, "Hybrid v2"),
+            "hv21": parse_hybrid_row(sec21_tc, "Hybrid v2.1"),
         },
         "test_v2": {
             "hv1": parse_hybrid_row(sec_t2, "Hybrid v1"),
             "ml2": parse_hybrid_row(sec_t2, "ML v2"),
             "hv2": parse_hybrid_row(sec_t2, "Hybrid v2"),
+            "hv21": parse_hybrid_row(sec21_t2, "Hybrid v2.1"),
         },
     }
 
@@ -305,46 +310,53 @@ def build_v1_vs_v2_chart(metrics: dict) -> Path:
         v2["test_v2"]["hv2"]["f1"],
         v2["test_v2"]["hv2"]["acc"],
     ]
+    hv21_vals = [
+        v2["test_c"]["hv21"]["f1"],
+        v2["test_c"]["hv21"]["acc"],
+        v2["test_v2"]["hv21"]["f1"],
+        v2["test_v2"]["hv21"]["acc"],
+    ]
 
     x = np.arange(len(groups))
-    w = 0.25
+    w = 0.19
 
     plt.rcParams["font.sans-serif"] = ["Arial", "DejaVu Sans"]
-    fig, ax = plt.subplots(figsize=(7.2, 3.85), dpi=300)
+    fig, ax = plt.subplots(figsize=(7.5, 4.0), dpi=300)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#FFFFFF")
 
-    b1 = ax.bar(x - w, hv1_vals, w, label="Hybrid v1 (baseline)", color="#64748B", zorder=3)
-    b2 = ax.bar(x, ml2_vals, w, label="ML v2 đơn lẻ (dataset_v2)", color="#13315C", zorder=3)
-    b3 = ax.bar(x + w, hv2_vals, w, label="Hybrid v2 (Luật + v2)", color="#F0A500", zorder=3)
+    b1 = ax.bar(x - 1.5 * w, hv1_vals, w, label="Hybrid v1 (cũ)", color="#94A3B8", zorder=3)
+    b2 = ax.bar(x - 0.5 * w, ml2_vals, w, label="ML v2 đơn lẻ", color="#13315C", zorder=3)
+    b3 = ax.bar(x + 0.5 * w, hv2_vals, w, label="Hybrid v2 (OR cũ)", color="#2563EB", zorder=3)
+    b4 = ax.bar(x + 1.5 * w, hv21_vals, w, label="Hybrid v2.1 (Hành vi)", color="#F0A500", zorder=3)
 
-    for bars in (b1, b2, b3):
+    for bars in (b1, b2, b3, b4):
         for bar in bars:
             h = bar.get_height()
             ax.annotate(
-                f"{h:.1f}%",
+                f"{h:.1f}",
                 xy=(bar.get_x() + bar.get_width() / 2, h),
                 xytext=(0, 3),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=8.5,
+                fontsize=7.6,
                 fontweight="bold",
                 color="#222B3A",
             )
 
     ax.set_ylabel("Tỷ lệ (%)", fontsize=10.5, fontweight="bold", color="#13315C")
-    ax.set_title("Trước vs Sau nâng cấp: Hybrid v1 vs ML v2 vs Hybrid v2", fontsize=11.5, fontweight="bold", color="#13315C", pad=10)
+    ax.set_title("Tiến hóa 4 phiên bản: Hybrid v1 → ML v2 → Hybrid v2 → Hybrid v2.1", fontsize=11.2, fontweight="bold", color="#13315C", pad=10)
     ax.set_xticks(x)
     ax.set_xticklabels(groups, fontsize=9.2, fontweight="bold", color="#222B3A")
-    ax.set_ylim(0, 112)
+    ax.set_ylim(0, 113)
     ax.yaxis.grid(True, linestyle="--", alpha=0.45, color="#CBD5E1", zorder=0)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#94A3B8")
     ax.spines["bottom"].set_color("#94A3B8")
-    ax.legend(frameon=True, facecolor="#F5F7FB", edgecolor="#D6DEEB", fontsize=9, loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.18))
+    ax.legend(frameon=True, facecolor="#F5F7FB", edgecolor="#D6DEEB", fontsize=8.5, loc="upper center", ncol=4, bbox_to_anchor=(0.5, -0.18))
 
     plt.tight_layout()
     plt.savefig(CHART_V2_PATH, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
@@ -818,37 +830,35 @@ def build_slides(metrics: dict) -> tuple[Path, dict[str, bool]]:
     # SLIDE 6: NGUYÊN LÝ KẾT HỢP LUẬT + ML (CHI TIẾT TỪ message_scanner.py)
     # -------------------------------------------------------------------------
     s6 = prs.slides.add_slide(blank)
-    add_header_footer(s6, "Nguyên lý kết hợp Luật + ML (scanner/message_scanner.py)", 6, badge="Cơ chế Lai · OR")
+    add_header_footer(s6, "Nguyên lý Hybrid v2.1: Luật Hành vi + Typosquatting + ML v2", 6, badge="Hybrid v2.1")
 
     blocks = [
         (
-            "KHỐI 1 · TẦNG LUẬT",
+            "KHỐI 1 · LUẬT HÀNH VI & TYPOSQUATTING",
             NAVY,
             [
-                "Tiền xử lý clean_text: Đổi leetspeak (0→o, 1→i, 3→e, @→a...).",
-                "51 mẫu từ khóa / 5 nhóm: Banking (11), Job (9), Delivery (7), Phishing (11), Prize (13).",
-                "20 mẫu cộng điểm (+15..+35): Khởi tạo 10, trần 95.",
-                "Khớp nhóm → DANGER (≥85, CRITICAL); điểm ≥60 → DANGER (HIGH).",
+                "6 nhóm hành vi mạnh: Bổ sung `Authority Scam` (Công an/VNeID) cùng 5 nhóm cũ; từ ngữ cảnh yếu (`otp`, `tai khoan`) không tự báo động.",
+                "Bắt tên miền giả không cần `http://`: Đối chiếu Whitelist ngân hàng/nhà mạng/*.gov.vn để phát hiện `suspicious_domains`.",
+                "Safe-Context Guard: Nhận diện tin OTP/nhà mạng thật (`không gửi OTP`, `soạn TC`).",
             ],
         ),
         (
-            "KHỐI 2 · TẦNG HỌC MÁY (ML v1 → v2)",
+            "KHỐI 2 · TẦNG HỌC MÁY (ML v2)",
             BLUE,
             [
-                "Chuẩn hóa norm(text): Unicode NFC, gộp khoảng trắng.",
+                "Chuẩn hóa norm(text): Unicode NFC, đồng bộ thẻ ẩn danh `<PHONE>/<NUMBER>`.",
                 f"Pipeline lõi: {metrics['pipeline_short']}.",
-                f"Nâng cấp v2 (`dataset_v2`): Bỏ Kaggle dịch máy & spam, ngưỡng động `{metrics['v2']['threshold']:.2f}` (fallback `0.45`, Val F1 `{metrics['v2']['val_f1']*100:.2f}%`).",
-                f"Nếu P(scam) ≥ ngưỡng → WARNING (risk_score = 55, MEDIUM).",
+                f"Huấn luyện trên `dataset_v2` (sạch spam, bỏ Kaggle dịch máy), ngưỡng `{metrics['v2']['threshold']:.2f}` (Val F1 `{metrics['v2']['val_f1']*100:.2f}%`).",
+                "Nếu P(ML v2) ≥ ngưỡng → WARNING (55–80 điểm, MEDIUM).",
             ],
         ),
         (
-            "KHỐI 3 · QUY TẮC KẾT HỢP OR",
+            "KHỐI 3 · KẾT HỢP v2.1 & TÂM LÝ",
             GOLD,
             [
-                f"Công thức: Luật khớp (nhóm / điểm ≥60) HOẶC P(ML v2) ≥ {metrics['v2']['threshold']:.2f}.",
-                "Đầu ra chuẩn: risk_score (10–95), SAFE / WARNING / DANGER, category & khuyến nghị tiếng Việt.",
-                "Không khớp cả hai → SAFE (risk_score = 10, LOW).",
-                "Ưu điểm: Luật trả nhanh (0.025 ms) & phân nhóm rõ; ML v2 giảm mạnh FP trên tin nhà mạng/OTP.",
+                "Quy tắc v2.1: Báo động khi có `suspicious_domains` HOẶC Luật hành vi mạnh HOẶC P(ML v2) ≥ 0.35.",
+                "Giải thích tâm lý (`scam_tactics`): 5 nhóm chiêu thức (khẩn cấp, mạo danh, lòng tham, link giả, chiếm OTP).",
+                "Khuyến nghị chuyên biệt theo nhóm & tên miền giả.",
             ],
         ),
     ]
@@ -1115,57 +1125,59 @@ def build_slides(metrics: dict) -> tuple[Path, dict[str, bool]]:
     )
 
     # -------------------------------------------------------------------------
-    # SLIDE 11: NÂNG CẤP model/v2 — TRƯỚC VS SAU (Hybrid v1 vs ML v2 vs Hybrid v2)
+    # SLIDE 11: NÂNG CẤP HYBRID v2.1 — ĐỐI CHỨNG 4 PHIÊN BẢN
     # -------------------------------------------------------------------------
     s11_new = prs.slides.add_slide(blank)
-    add_header_footer(s11_new, "Nâng cấp model/v2: Trước vs Sau (v1 vs ML v2 vs Hybrid v2)", 11, badge="★ Nâng cấp · v2", star=True)
+    add_header_footer(s11_new, "Tiến hóa 4 phiên bản: Hybrid v1 → ML v2 → Hybrid v2 → Hybrid v2.1", 11, badge="★ Hybrid v2.1", star=True)
 
     v2 = metrics["v2"]
     v2_st = v2["stats"]
-    tc_hv1, tc_ml2, tc_hv2 = v2["test_c"]["hv1"], v2["test_c"]["ml2"], v2["test_c"]["hv2"]
-    t2_hv1, t2_ml2, t2_hv2 = v2["test_v2"]["hv1"], v2["test_v2"]["ml2"], v2["test_v2"]["hv2"]
+    tc_hv1, tc_ml2, tc_hv2, tc_hv21 = v2["test_c"]["hv1"], v2["test_c"]["ml2"], v2["test_c"]["hv2"], v2["test_c"]["hv21"]
+    t2_hv1, t2_ml2, t2_hv2, t2_hv21 = v2["test_v2"]["hv1"], v2["test_v2"]["ml2"], v2["test_v2"]["hv2"], v2["test_v2"]["hv21"]
 
-    # Trái trên: Bảng đối chiếu trực tiếp
+    # Trái trên: Bảng đối chiếu 4 phiên bản
     style_table(
         s11_new,
-        Inches(0.55), Inches(1.38), Inches(6.25), Inches(3.25),
-        headers=["Tập / Hệ thống", "Acc", "Prec", "Rec", "F1", "FP/FN"],
+        Inches(0.55), Inches(1.36), Inches(6.25), Inches(3.55),
+        headers=["Tập / Phiên bản", "Acc", "Prec", "Rec", "F1", "FP/FN"],
         rows=[
             ["TEST_C · Hybrid v1", f"{tc_hv1['acc']:.1f}%", f"{tc_hv1['prec']:.1f}%", f"{tc_hv1['rec']:.1f}%", f"{tc_hv1['f1']:.1f}%", f"{tc_hv1['fp']}/{tc_hv1['fn']}"],
             ["TEST_C · ML v2 đơn lẻ", f"{tc_ml2['acc']:.1f}%", f"{tc_ml2['prec']:.1f}%", f"{tc_ml2['rec']:.1f}%", f"{tc_ml2['f1']:.1f}%", f"{tc_ml2['fp']}/{tc_ml2['fn']}"],
-            ["TEST_C · Hybrid v2", f"{tc_hv2['acc']:.1f}%", f"{tc_hv2['prec']:.1f}%", f"{tc_hv2['rec']:.1f}%", f"{tc_hv2['f1']:.1f}%", f"{tc_hv2['fp']}/{tc_hv2['fn']}"],
+            ["TEST_C · Hybrid v2 (OR)", f"{tc_hv2['acc']:.1f}%", f"{tc_hv2['prec']:.1f}%", f"{tc_hv2['rec']:.1f}%", f"{tc_hv2['f1']:.1f}%", f"{tc_hv2['fp']}/{tc_hv2['fn']}"],
+            ["TEST_C · Hybrid v2.1", f"{tc_hv21['acc']:.1f}%", f"{tc_hv21['prec']:.1f}%", f"{tc_hv21['rec']:.1f}%", f"{tc_hv21['f1']:.1f}%", f"{tc_hv21['fp']}/{tc_hv21['fn']}"],
             ["test_v2 · Hybrid v1", f"{t2_hv1['acc']:.1f}%", f"{t2_hv1['prec']:.1f}%", f"{t2_hv1['rec']:.1f}%", f"{t2_hv1['f1']:.1f}%", f"{t2_hv1['fp']}/{t2_hv1['fn']}"],
             ["test_v2 · ML v2 đơn lẻ", f"{t2_ml2['acc']:.1f}%", f"{t2_ml2['prec']:.1f}%", f"{t2_ml2['rec']:.1f}%", f"{t2_ml2['f1']:.1f}%", f"{t2_ml2['fp']}/{t2_ml2['fn']}"],
-            ["test_v2 · Hybrid v2", f"{t2_hv2['acc']:.1f}%", f"{t2_hv2['prec']:.1f}%", f"{t2_hv2['rec']:.1f}%", f"{t2_hv2['f1']:.1f}%", f"{t2_hv2['fp']}/{t2_hv2['fn']}"],
+            ["test_v2 · Hybrid v2 (OR)", f"{t2_hv2['acc']:.1f}%", f"{t2_hv2['prec']:.1f}%", f"{t2_hv2['rec']:.1f}%", f"{t2_hv2['f1']:.1f}%", f"{t2_hv2['fp']}/{t2_hv2['fn']}"],
+            ["test_v2 · Hybrid v2.1", f"{t2_hv21['acc']:.1f}%", f"{t2_hv21['prec']:.1f}%", f"{t2_hv21['rec']:.1f}%", f"{t2_hv21['f1']:.1f}%", f"{t2_hv21['fp']}/{t2_hv21['fn']}"],
         ],
-        col_widths_in=[2.25, 0.80, 0.80, 0.80, 0.80, 0.80],
-        font_size=12,
-        header_size=12,
+        col_widths_in=[2.35, 0.78, 0.78, 0.78, 0.78, 0.78],
+        font_size=11,
+        header_size=11,
         align_cols=[PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT, PP_ALIGN.CENTER],
     )
 
-    # Trái dưới: Ghi chú khoa học minh bạch
-    add_rect(s11_new, Inches(0.55), Inches(4.78), Inches(6.25), Inches(2.12), fill_color=GOLD_SOFT, line_color=GOLD, line_width_pt=1.3, rounded=True)
-    add_textbox(s11_new, Inches(0.75), Inches(4.86), Inches(5.85), Inches(0.36), text="Ghi chú khoa học & minh bạch dữ liệu `dataset_v2`", font_size=15, bold=True, color=NAVY)
+    # Trái dưới: Điểm nhấn Hybrid v2.1 & ghi chú khoa học
+    add_rect(s11_new, Inches(0.55), Inches(5.02), Inches(6.25), Inches(1.88), fill_color=GOLD_SOFT, line_color=GOLD, line_width_pt=1.3, rounded=True)
+    add_textbox(s11_new, Inches(0.75), Inches(5.08), Inches(5.85), Inches(0.34), text="Đột phá Hybrid v2.1 (Luật hành vi + Typosquatting + Authority Scam)", font_size=14, bold=True, color=NAVY)
     add_bullets(
-        s11_new, Inches(0.75), Inches(5.22), Inches(5.85), Inches(1.62),
+        s11_new, Inches(0.75), Inches(5.42), Inches(5.85), Inches(1.42),
         [
-            f"Lọc sạch `dataset_v2` ({v2_st['final_total']:,} mẫu): Bỏ 4.479 Kaggle dịch máy, bỏ 15 spam quảng cáo & 48 dòng trùng TEST_C (0% rò rỉ); crawl báo mới lọc được +0 trích dẫn nguyên văn (không sinh giả).",
-            "Khách quan miền dữ liệu: TEST_C cùng họ SMS VN với nguồn HF; bổ sung 500 câu giao tiếp ngắn vào train_v2 để vượt qua TC-01 (16/16 Đạt).",
+            f"Giảm mạnh báo động giả (FP): test_v2 giảm {t2_hv2['fp']} → {t2_hv21['fp']} FP (-85%, F1 {t2_hv21['f1']:.2f}%); TEST_C giảm {tc_hv2['fp']} → {tc_hv21['fp']} FP (F1 {tc_hv21['f1']:.2f}%, Acc {tc_hv21['acc']:.2f}%).",
+            f"Minh bạch dữ liệu ({v2_st['final_total']:,} mẫu, 0% trùng TEST_C, crawl +0 mẫu giả): Vượt qua 19/19 ca kiểm thử (gồm Authority Scam, domain trần & OTP thật).",
         ],
-        font_size=13, space_after_pt=4,
+        font_size=12.5 if False else 13, space_after_pt=4,
     )
 
-    # Phải: Biểu đồ so sánh v1 vs v2
+    # Phải: Biểu đồ so sánh 4 phiên bản
     assets_status["chart_v1_vs_v2.png"] = add_image_contain(
-        s11_new, CHART_V2_PATH, Inches(6.98), Inches(1.38), Inches(5.80), Inches(5.52), "Biểu đồ so sánh v1 vs v2"
+        s11_new, CHART_V2_PATH, Inches(6.98), Inches(1.36), Inches(5.80), Inches(5.54), "Biểu đồ so sánh 4 phiên bản"
     )
     set_notes(
         s11_new,
-        "Slide 11 chứng minh hiệu quả của vòng lặp cải tiến dữ liệu khi giữ nguyên hoàn toàn kiến trúc mô hình lõi. "
-        "Sau khi xây dựng dataset_v2 loại bỏ dữ liệu dịch máy Kaggle, loại spam quảng cáo, lọc sạch 48 mẫu trùng TEST_C và bổ sung 500 câu giao tiếp ngắn để tránh lệch miền tin nhà mạng, "
-        "trên TEST_C hệ Hybrid v2 tăng Accuracy từ 44% lên 84% và F1 từ 61.1% lên 88.9% (Recall 91.4%, độ trễ 0.84 ms), đồng thời vẫn đạt 16/16 ca kiểm thử hệ thống. "
-        "Em cũng ghi rõ bước crawl báo chí chỉ lọc được 0 trích dẫn nguyên văn đạt chuẩn và không sinh dữ liệu giả. (35 giây)",
+        "Slide 11 trình bày trọn vẹn lộ trình tiến hóa 4 phiên bản từ Hybrid v1 đến Hybrid v2.1. "
+        "Sau khi xây dựng dataset_v2 sạch spam và nâng cấp tầng luật sang Luật hành vi mạnh kết hợp phát hiện tên miền giả mạo không cần http://, "
+        "trên test_v2 số báo động giả giảm sâu từ 107 xuống chỉ còn 16 ca (giảm 85%), đẩy F1 từ 64.1% lên 90.8%. "
+        "Đặc biệt trên TEST_C, Hybrid v2.1 đạt Accuracy 96%, Precision 100%, Recall 94.3%, F1 97.1% với 0 báo động giả và vượt qua toàn bộ 19/19 ca kiểm thử. (35 giây)",
     )
 
     # -------------------------------------------------------------------------
@@ -1240,10 +1252,9 @@ def build_slides(metrics: dict) -> tuple[Path, dict[str, bool]]:
             "eval_v1_final.md & eval_combined_or_v1.md: Baseline v1 & OR.",
             "external_dedup_primary_v1.md: Bootstrap 95% & lát cắt TEST_D.",
             "eval_test_c.md: Baseline Hybrid v1 trên 50 mẫu TEST_C.",
-            "eval_v2_comparison.md: Đối chứng ML v1 vs ML v2 (dataset_v2).",
-            "eval_hybrid_v2.md: Đối chứng Hybrid v1 vs ML v2 vs Hybrid v2.",
-            "test_latency_v1.md & test_latency_endpoint_v1.md: Độ trễ.",
-            "security_evidence_week6.md: Bằng chứng bảo mật & 16/16 test.",
+            "eval_v2_comparison.md & eval_hybrid_v2.md: Đối chứng v1 vs v2.",
+            "eval_hybrid_v2_1.md: Đối chứng 4 phiên bản & Hybrid v2.1.",
+            "security_evidence_week6.md: Bảo mật & 19/19 ca kiểm thử.",
         ],
         font_size=14, space_after_pt=8,
     )

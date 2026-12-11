@@ -12,7 +12,8 @@ INSERT INTO scam_categories (id, code, name_vi) VALUES
     (2, 'Job Scam', 'Lừa đảo việc làm'),
     (3, 'Fake Delivery Scam', 'Lừa đảo giao hàng giả'),
     (4, 'Phishing Scam', 'Lừa đảo giả mạo / phishing'),
-    (5, 'Prize Scam', 'Lừa đảo trúng thưởng')
+    (5, 'Prize Scam', 'Lừa đảo trúng thưởng'),
+    (6, 'Authority Scam', 'Giả danh cơ quan nhà nước / Công an')
 ON CONFLICT (code) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS checks (

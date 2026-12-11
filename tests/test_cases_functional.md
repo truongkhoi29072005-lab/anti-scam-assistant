@@ -34,8 +34,8 @@
 
 ---
 
-## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-16`)
-- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-16` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`, `scam_categories`).
+## Bộ kiểm thử mở rộng Toàn hệ thống & Bảo mật (`TC-06` đến `TC-19`)
+- **Script chạy tự động**: [`tests/test_full_system.py`](file:///D:/scam-project/tests/test_full_system.py) (chạy toàn bộ `TC-01` đến `TC-19` qua `app.test_client()`, tự động dọn sạch bản ghi test trong `checks`, `reports`, `admins`, `scam_categories`).
 
 | ID | Mô tả | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đạt/Không đạt |
 |---|---|---|---|---|---|
@@ -50,6 +50,9 @@
 | `TC-14` | Thống kê admin, lọc trạng thái & thêm/sửa nhóm lừa đảo | `GET /api/admin/stats`, `GET /api/admin/reports?status=approved`, `POST /api/admin/categories` (mới & trùng `code`), `PUT /api/admin/categories/<id>` | Stats `200`, lọc đúng `approved`, thêm mới `201`, trùng `code` `409`, sửa `name_vi` `200` | `stats=HTTP 200 (checks=9, approved=2)`, `filter_approved=HTTP 200 (all_approved=True)`, `cat_add=HTTP 201`, `cat_dup=HTTP 409`, `cat_upd=HTTP 200` | **Đạt** |
 | `TC-15` | Rate limiting theo IP vượt ngưỡng 10 yêu cầu/phút (`POST /report`) | Gửi liên tiếp 11 request `POST /report` trong 1 phút (bật `FORCE_RATE_LIMIT=True`) | 10 request đầu qua limiter, request thứ 11 trả `HTTP 429` tiếng Việt | 10 request đầu `HTTP 400`, request thứ 11 `HTTP 429` (`'Bạn gửi báo cáo quá nhanh (tối đa 10 lượt/phút). Vui lòng thử lại sau ít phút.'`) | **Đạt** |
 | `TC-16` | Route chưa triển khai (`POST /scan-url` và `POST /scan-file`) | `POST /scan-url` và `POST /scan-file` | Cả 2 trả `HTTP 501` với `status = NOT_IMPLEMENTED` | `scan-url=HTTP 501 (NOT_IMPLEMENTED)`; `scan-file=HTTP 501 (NOT_IMPLEMENTED)` | **Đạt** |
+| `TC-17` | Tin giả danh Bộ Công an / VNeID (`POST /analyze-content`) | `Thông báo từ Bộ Công an: thuê bao của bạn liên quan đến vụ án rửa tiền, yêu cầu cập nhật định danh VNeID ngay nếu không sẽ bị khởi tố.` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, có danh sách `scam_tactics` | `HTTP 200`, `status=DANGER`, `category=Authority Scam`, `risk_score=85`, `scam_tactics=['Giả danh cơ quan nhà nước / lực lượng chức năng', 'Đe dọa pháp lý hoặc dọa khóa tài khoản để gây hoảng loạn']` | **Đạt** |
+| `TC-18` | Tin chứa tên miền giả mạo không kèm `http://` (`POST /analyze-content`) | `Tài khoản của bạn đăng nhập trên thiết bị lạ, vui lòng vào vietcombank.vn-ms.top để đổi mật khẩu tránh mất tài sản.` | `HTTP 200`, `status=DANGER`, phát hiện `vietcombank.vn-ms.top` trong `suspicious_domains` | `HTTP 200`, `status=DANGER`, `category=Banking Scam`, `suspicious_domains=['vietcombank.vn-ms.top']` | **Đạt** |
+| `TC-19` | Tin OTP ngân hàng thật có khuyến cáo `"Không gửi OTP cho ai"` (không link lạ) | `QK dang GD tren ApplePay. Ma xac thuc OTP la 482910 hieu luc 2 phut. Khong gui OTP cho ai ke ca Ngan hang.` | `HTTP 200`, `status=SAFE`, `safe=True`, `category=Normal Message` | `HTTP 200`, `status=SAFE`, `safe=True`, `risk_score=10`, `category=Normal Message`, `suspicious_domains=[]` | **Đạt** |
 
-- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-16`)**: **16 / 16 Đạt**, **0 / 16 Không đạt** (đã dọn sạch 5 dòng `checks`, 1 dòng `reports`, 1 dòng `admins`, 1 dòng `scam_categories` test sau khi chạy).
+- **Tổng hợp toàn hệ thống (`TC-01` đến `TC-19`)**: **19 / 19 Đạt**, **0 / 19 Không đạt** (đã dọn sạch 8 dòng `checks`, 1 dòng `reports`, 1 dòng `admins`, 1 dòng `scam_categories` test sau khi chạy).
 

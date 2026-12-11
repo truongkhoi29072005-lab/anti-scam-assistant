@@ -38,6 +38,7 @@ function initTheme() {
 // ==========================
 const SAMPLE_MESSAGES = {
     safe: "Mai đi học lúc 7 giờ nhé, nhớ mang theo tài liệu nhóm.",
+    authority: "Thông báo từ Bộ Công an: thuê bao của bạn liên quan đến vụ án rửa tiền, yêu cầu cập nhật định danh VNeID ngay tại vneid-xacminh.xyz nếu không sẽ bị khởi tố.",
     bank: "MB Bank tài khoản của bạn bị khóa nhập OTP để mở lại ngay trong 2 giờ.",
     job: "Tuyển cộng tác viên làm việc online tại nhà, không cần kinh nghiệm, thu nhập 500k-1 triệu/ngày, nhắn Zalo nhận nhiệm vụ chốt đơn.",
     delivery: "Đơn hàng của bạn chưa thanh toán phí ship và đang bị giữ tại bưu điện, vui lòng chuyển khoản ngay để shipper giao hàng.",
@@ -368,6 +369,50 @@ function updateResultUI(data) {
     }
 
     recommendationBox.innerHTML = `<p><strong>${escapeHtml(recommendation)}</strong></p>`;
+
+    // Hybrid v2.1: Suspicious / Typosquatting domains
+    const domainsBox = document.getElementById("domainsBox");
+    const domainsList = document.getElementById("suspiciousDomainsList");
+    const domainsArr = Array.isArray(data.suspicious_domains) ? data.suspicious_domains : [];
+    if (domainsBox && domainsList) {
+        if (domainsArr.length > 0) {
+            domainsList.innerHTML = domainsArr
+                .map(
+                    (dom) =>
+                        `<span class="domain-pill"><strong>${escapeHtml(dom)}</strong><span>Không truy cập</span></span>`
+                )
+                .join("");
+            domainsBox.classList.remove("hidden");
+        } else {
+            domainsList.innerHTML = "";
+            domainsBox.classList.add("hidden");
+        }
+    }
+
+    // Hybrid v2.1: Psychological manipulation tactics
+    const tacticsBox = document.getElementById("tacticsBox");
+    const tacticsList = document.getElementById("scamTacticsList");
+    const tacticsArr = Array.isArray(data.scam_tactics) ? data.scam_tactics : [];
+    if (tacticsBox && tacticsList) {
+        if (tacticsArr.length > 0) {
+            tacticsList.innerHTML = tacticsArr
+                .map((item) => {
+                    const str = String(item || "");
+                    const sepIdx = str.indexOf(":");
+                    if (sepIdx > 0) {
+                        const title = str.slice(0, sepIdx).trim();
+                        const desc = str.slice(sepIdx + 1).trim();
+                        return `<div class="tactic-card"><span class="tactic-badge">${escapeHtml(title)}</span><p class="tactic-desc">${escapeHtml(desc)}</p></div>`;
+                    }
+                    return `<div class="tactic-card"><span class="tactic-badge">${escapeHtml(str)}</span></div>`;
+                })
+                .join("");
+            tacticsBox.classList.remove("hidden");
+        } else {
+            tacticsList.innerHTML = "";
+            tacticsBox.classList.add("hidden");
+        }
+    }
 
     const risksArr = Array.isArray(data.risks) ? data.risks : [];
     if (risksArr.length > 0) {
