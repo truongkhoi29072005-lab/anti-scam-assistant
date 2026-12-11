@@ -1,10 +1,12 @@
-"""Generate minimalist, publication-grade Week 6 diagrams (C1, C2, ERD) in English
-for Anti-Scam Assistant in PNG (300 DPI) inside `docs/week6_diagrams/`.
+"""Generate ultra-clean, minimalist Week 6 architecture diagrams (C1, C2, ERD)
+in English at 300 DPI inside `docs/week6_diagrams/`.
 
-Design goals:
-- Strict C4 Model simplicity (no file names, function names, routes, or nested sub-boxes)
-- Large, crisp sans-serif typography legible even at 50% zoom
-- Generous whitespace, balanced composition, zero overlapping elements
+Design principles:
+- Crisp white background (#FFFFFF) with ~35-40% open whitespace
+- Modern Navy (#13315C) / Royal Blue (#2563EB) / Neutral Slate (#64748B) palette
+- Large, high-contrast typography readable even at 40% zoom
+- Strictly C4-compliant: no filenames, endpoint lists, HTTP error codes,
+  nested sub-boxes, or crossing arrows
 """
 
 from pathlib import Path
@@ -19,38 +21,22 @@ OUT_DIR = PROJECT_ROOT / "docs" / "week6_diagrams"
 
 FONT_SANS = "Segoe UI"
 FONT_MONO = "Consolas"
-
 plt.rcParams["font.family"] = FONT_SANS
 
-# Clean C4 + HUTECH Navy/Blue Palette
-NAVY = "#0F294D"
-GOLD = "#F0A500"
+# Core Palette
+NAVY = "#13315C"
+NAVY_BORDER = "#0B203F"
+BLUE = "#2563EB"
+BLUE_BORDER = "#1D4ED8"
+BLUE_TOP = "#60A5FA"
+SLATE = "#64748B"
+SLATE_DARK = "#334155"
 TEXT_DARK = "#0F172A"
 TEXT_MUTED = "#475569"
 BORDER_LIGHT = "#CBD5E1"
 BG_WHITE = "#FFFFFF"
-BG_SUBTLE = "#F8FAFC"
-
-ACTOR_FILL = "#08427B"
-ACTOR_BORDER = "#052C52"
-
-SYS_FILL = "#1168BD"
-SYS_BORDER = "#0B4A8B"
-
-WEB_FILL = "#1D4ED8"
-WEB_BORDER = "#1E3A8A"
-
-API_FILL = "#0F4C81"
-API_BORDER = "#0A3256"
-
-ENGINE_FILL = "#0E7490"
-ENGINE_BORDER = "#155E75"
-
-DB_FILL = "#1E40AF"
-DB_TOP = "#3B82F6"
-DB_BORDER = "#1E3A8A"
-
-ARROW_COLOR = "#334155"
+BG_SOFT = "#F8FAFC"
+GOLD = "#F0A500"
 
 
 def setup_canvas(width: float, height: float, title: str, subtitle: str):
@@ -61,13 +47,11 @@ def setup_canvas(width: float, height: float, title: str, subtitle: str):
     ax.set_ylim(0, height)
     ax.axis("off")
 
-    header_h = 0.92
-    ax.add_patch(Rectangle((0, height - header_h), width, header_h, facecolor=NAVY, edgecolor="none", zorder=1))
-    ax.add_patch(Rectangle((0, height - header_h - 0.07), width, 0.07, facecolor=GOLD, edgecolor="none", zorder=2))
-
-    ax.text(0.50, height - 0.34, title, color="#FFFFFF", fontsize=17.5, fontweight="bold", va="center", ha="left", zorder=3)
-    ax.text(0.50, height - 0.69, subtitle, color="#CBD5E1", fontsize=10.5, va="center", ha="left", zorder=3)
-    ax.text(width - 0.50, height - 0.48, "Anti-Scam Assistant · Week 6", color="#FDE68A", fontsize=10.5, fontweight="bold", va="center", ha="right", zorder=3)
+    # Minimalist airy white header with subtle Navy + Gold accent bar
+    ax.text(0.60, height - 0.44, title, color=NAVY, fontsize=21.5, fontweight="bold", va="center", ha="left", zorder=5)
+    ax.text(width - 0.60, height - 0.46, subtitle, color=SLATE, fontsize=12.0, fontweight="semibold", va="center", ha="right", zorder=5)
+    ax.plot([0.60, width - 0.60], [height - 0.80, height - 0.80], color="#E2E8F0", linewidth=1.4, zorder=4)
+    ax.plot([0.60, 2.35], [height - 0.80, height - 0.80], color=GOLD, linewidth=3.2, solid_capstyle="round", zorder=5)
     return fig, ax
 
 
@@ -81,19 +65,19 @@ def draw_card(
     edgecolor: str,
     linewidth: float = 1.8,
     linestyle: str = "-",
-    rounding: float = 0.18,
+    rounding: float = 0.22,
     shadow: bool = True,
     zorder: int = 4,
 ):
     if shadow:
         ax.add_patch(
             FancyBboxPatch(
-                (x + 0.06, y - 0.06),
+                (x + 0.05, y - 0.06),
                 w,
                 h,
                 boxstyle=f"round,pad=0.0,rounding_size={rounding}",
                 facecolor="#0F172A",
-                alpha=0.08,
+                alpha=0.07,
                 edgecolor="none",
                 zorder=zorder - 1,
             )
@@ -113,19 +97,20 @@ def draw_card(
     )
 
 
-def draw_person(ax, x: float, y: float, w: float, h: float, title: str, tag: str, desc: str):
-    draw_card(ax, x, y, w, h, ACTOR_FILL, ACTOR_BORDER, linewidth=1.8, rounding=0.22, zorder=5)
+def draw_person(ax, x: float, y: float, w: float, h: float, title: str):
+    draw_card(ax, x, y, w, h, NAVY, NAVY_BORDER, linewidth=1.8, rounding=0.22, zorder=5)
     cx = x + w / 2.0
-    compact = h < 2.0
+    compact = h < 1.55
 
-    iy = y + h - (0.34 if compact else 0.48)
-    r = 0.14 if compact else 0.18
-    sw = 0.46 if compact else 0.58
-    sh = 0.18 if compact else 0.23
+    # Minimalist white person glyph
+    iy = y + h - (0.36 if compact else 0.48)
+    r = 0.13 if compact else 0.16
+    sw = 0.44 if compact else 0.54
+    sh = 0.17 if compact else 0.21
     ax.add_patch(Circle((cx, iy + (0.09 if compact else 0.12)), r, facecolor="#FFFFFF", edgecolor="none", zorder=6))
     ax.add_patch(
         FancyBboxPatch(
-            (cx - sw / 2.0, iy - (0.16 if compact else 0.21)),
+            (cx - sw / 2.0, iy - (0.14 if compact else 0.18)),
             sw,
             sh,
             boxstyle="round,pad=0.0,rounding_size=0.09",
@@ -137,10 +122,10 @@ def draw_person(ax, x: float, y: float, w: float, h: float, title: str, tag: str
 
     ax.text(
         cx,
-        y + h - (0.72 if compact else 1.00),
+        y + (0.52 if compact else 0.72),
         title,
         color="#FFFFFF",
-        fontsize=12.8 if compact else 14.0,
+        fontsize=15.0 if compact else 16.5,
         fontweight="bold",
         ha="center",
         va="center",
@@ -148,91 +133,77 @@ def draw_person(ax, x: float, y: float, w: float, h: float, title: str, tag: str
     )
     ax.text(
         cx,
-        y + h - (1.02 if compact else 1.32),
-        tag,
-        color="#BAE6FD",
-        fontsize=9.2 if compact else 10.0,
+        y + (0.22 if compact else 0.34),
+        "[Person]",
+        color="#BFDBFE",
+        fontsize=10.8 if compact else 11.5,
         fontfamily=FONT_MONO,
         ha="center",
         va="center",
         zorder=6,
     )
-    ax.text(
-        cx,
-        y + (0.34 if compact else 0.54),
-        desc,
-        color="#E2E8F0",
-        fontsize=9.2 if compact else 10.4,
-        ha="center",
-        va="center",
-        linespacing=1.35,
-        zorder=6,
-    )
 
 
-def draw_container_box(ax, x: float, y: float, w: float, h: float, fc: str, ec: str, title: str, tech: str, desc: str):
-    draw_card(ax, x, y, w, h, fc, ec, linewidth=1.8, rounding=0.18, zorder=5)
+def draw_container(ax, x: float, y: float, w: float, h: float, title: str, tech: str, desc: str):
+    draw_card(ax, x, y, w, h, BLUE, BLUE_BORDER, linewidth=1.8, rounding=0.20, zorder=5)
     cx = x + w / 2.0
-    ax.text(cx, y + h - 0.44, title, color="#FFFFFF", fontsize=13.5, fontweight="bold", ha="center", va="center", zorder=6)
-    ax.text(cx, y + h - 0.80, tech, color="#DBEAFE", fontsize=10.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
-    ax.text(cx, y + (h - 1.04) / 2.0, desc, color="#F1F5F9", fontsize=10.2, ha="center", va="center", linespacing=1.38, zorder=6)
+    ax.text(cx, y + h - 0.36, title, color="#FFFFFF", fontsize=15.0, fontweight="bold", ha="center", va="center", zorder=6)
+    ax.text(cx, y + h - 0.72, tech, color="#DBEAFE", fontsize=11.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
+    ax.text(cx, y + 0.30, desc, color="#F8FAFC", fontsize=11.6, ha="center", va="center", zorder=6)
 
 
-def draw_db_cylinder(ax, x: float, y: float, w: float, h: float, title: str, tech: str, desc: str):
-    ell_h = 0.40
+def draw_database(ax, x: float, y: float, w: float, h: float, title: str, tech: str, desc: str):
+    ell_h = 0.36
     by = y + ell_h / 2.0
     bh = h - ell_h
 
+    # Subtle drop shadow
     ax.add_patch(
         FancyBboxPatch(
-            (x + 0.06, y - 0.06),
+            (x + 0.05, y - 0.05),
             w,
-            h - 0.08,
+            h - 0.06,
             boxstyle="round,pad=0.0,rounding_size=0.20",
             facecolor="#0F172A",
-            alpha=0.09,
+            alpha=0.08,
             edgecolor="none",
             zorder=4,
         )
     )
-    ax.add_patch(Ellipse((x + w / 2.0, by), w, ell_h, facecolor=DB_FILL, edgecolor=DB_BORDER, linewidth=1.8, zorder=5))
-    ax.add_patch(Rectangle((x, by), w, bh, facecolor=DB_FILL, edgecolor="none", zorder=5))
-    ax.plot([x, x], [by, by + bh], color=DB_BORDER, linewidth=1.8, zorder=6)
-    ax.plot([x + w, x + w], [by, by + bh], color=DB_BORDER, linewidth=1.8, zorder=6)
-    ax.add_patch(Ellipse((x + w / 2.0, by + bh), w, ell_h, facecolor=DB_TOP, edgecolor=DB_BORDER, linewidth=1.8, zorder=7))
+    ax.add_patch(Ellipse((x + w / 2.0, by), w, ell_h, facecolor=BLUE, edgecolor=BLUE_BORDER, linewidth=1.8, zorder=5))
+    ax.add_patch(Rectangle((x, by), w, bh, facecolor=BLUE, edgecolor="none", zorder=5))
+    ax.plot([x, x], [by, by + bh], color=BLUE_BORDER, linewidth=1.8, zorder=6)
+    ax.plot([x + w, x + w], [by, by + bh], color=BLUE_BORDER, linewidth=1.8, zorder=6)
+    ax.add_patch(Ellipse((x + w / 2.0, by + bh), w, ell_h, facecolor=BLUE_TOP, edgecolor=BLUE_BORDER, linewidth=1.8, zorder=7))
 
     cx = x + w / 2.0
-    ax.text(cx, y + h - 0.66, title, color="#FFFFFF", fontsize=13.5, fontweight="bold", ha="center", va="center", zorder=8)
-    ax.text(cx, y + h - 1.00, tech, color="#DBEAFE", fontsize=10.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=8)
-    ax.text(cx, y + (h - 1.22) / 2.0, desc, color="#EFF6FF", fontsize=10.2, ha="center", va="center", linespacing=1.38, zorder=8)
+    ax.text(cx, y + h - 0.56, title, color="#FFFFFF", fontsize=15.0, fontweight="bold", ha="center", va="center", zorder=8)
+    ax.text(cx, y + h - 0.90, tech, color="#DBEAFE", fontsize=11.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=8)
+    ax.text(cx, y + 0.28, desc, color="#F8FAFC", fontsize=11.6, ha="center", va="center", zorder=8)
 
 
 def draw_arrow(
     ax,
     p1: tuple[float, float],
     p2: tuple[float, float],
-    text: str,
-    label_pos: tuple[float, float] | None = None,
-    rad: float = 0.0,
-    fontsize: float = 9.6,
+    label: str,
+    label_pos: tuple[float, float],
+    fontsize: float = 11.2,
 ):
     ax.add_patch(
         FancyArrowPatch(
             p1,
             p2,
-            connectionstyle=f"arc3,rad={rad}",
             arrowstyle="-|>,head_length=10,head_width=6",
-            linewidth=2.0,
-            color=ARROW_COLOR,
-            zorder=8,
+            linewidth=2.1,
+            color=SLATE,
+            zorder=7,
         )
     )
-    lx = label_pos[0] if label_pos else (p1[0] + p2[0]) / 2.0
-    ly = label_pos[1] if label_pos else (p1[1] + p2[1]) / 2.0
     ax.text(
-        lx,
-        ly,
-        text,
+        label_pos[0],
+        label_pos[1],
+        label,
         color=TEXT_DARK,
         fontsize=fontsize,
         fontweight="semibold",
@@ -240,7 +211,7 @@ def draw_arrow(
         va="center",
         linespacing=1.30,
         bbox=dict(
-            boxstyle="round,pad=0.36,rounding_size=0.12",
+            boxstyle="round,pad=0.38,rounding_size=0.14",
             facecolor="#FFFFFF",
             edgecolor=BORDER_LIGHT,
             linewidth=1.1,
@@ -250,25 +221,30 @@ def draw_arrow(
     )
 
 
-def draw_legend(ax, width: float, items: list[tuple[str, str, str, str]], footer_note: str = ""):
-    bar_x, bar_y, bar_w, bar_h = 0.50, 0.25, width - 1.00, 0.72
+def draw_centered_legend(ax, width: float, y: float, items: list[tuple[str, str, str, str]]):
+    # Compute total width dynamically for clean centered pill
+    item_widths = [0.44 + len(lbl) * 0.125 for _, _, _, lbl in items]
+    gap = 0.65
+    total_w = 0.60 + sum(item_widths) + gap * (len(items) - 1)
+    bar_x = (width - total_w) / 2.0
+    bar_h = 0.58
+
     ax.add_patch(
         FancyBboxPatch(
-            (bar_x, bar_y),
-            bar_w,
+            (bar_x, y),
+            total_w,
             bar_h,
-            boxstyle="round,pad=0.0,rounding_size=0.12",
-            facecolor=BG_SUBTLE,
+            boxstyle="round,pad=0.0,rounding_size=0.14",
+            facecolor=BG_SOFT,
             edgecolor=BORDER_LIGHT,
             linewidth=1.1,
             zorder=3,
         )
     )
-    cy = bar_y + bar_h / 2.0
-    ax.text(bar_x + 0.24, cy, "LEGEND:", color=NAVY, fontsize=9.8, fontweight="bold", va="center", ha="left", zorder=4)
 
-    cur_x = bar_x + 1.42
-    for kind, fc, ec, lbl in items:
+    cy = y + bar_h / 2.0
+    cur_x = bar_x + 0.30
+    for (kind, fc, ec, lbl), iw in zip(items, item_widths):
         if kind == "box":
             ax.add_patch(
                 FancyBboxPatch(
@@ -284,35 +260,10 @@ def draw_legend(ax, width: float, items: list[tuple[str, str, str, str]], footer
             )
         elif kind == "db":
             ax.add_patch(Rectangle((cur_x, cy - 0.10), 0.34, 0.20, facecolor=fc, edgecolor=ec, linewidth=1.1, zorder=4))
-            ax.add_patch(Ellipse((cur_x + 0.17, cy + 0.10), 0.34, 0.10, facecolor=DB_TOP, edgecolor=ec, linewidth=1.0, zorder=5))
+            ax.add_patch(Ellipse((cur_x + 0.17, cy + 0.10), 0.34, 0.10, facecolor=BLUE_TOP, edgecolor=ec, linewidth=1.0, zorder=5))
             ax.add_patch(Ellipse((cur_x + 0.17, cy - 0.10), 0.34, 0.10, facecolor=fc, edgecolor=ec, linewidth=1.0, zorder=4))
-        elif kind == "arrow":
-            ax.add_patch(
-                FancyArrowPatch(
-                    (cur_x, cy),
-                    (cur_x + 0.40, cy),
-                    arrowstyle="-|>,head_length=6,head_width=3.5",
-                    linewidth=1.8,
-                    color=ec,
-                    zorder=4,
-                )
-            )
-        ax.text(cur_x + 0.44, cy, lbl, color=TEXT_DARK, fontsize=9.2, va="center", ha="left", zorder=4)
-        gap = 0.24 if len(lbl) <= 3 else 0.42
-        cur_x += 0.44 + len(lbl) * 0.105 + gap
-
-    if footer_note:
-        ax.text(
-            bar_x + bar_w - 0.22,
-            cy,
-            footer_note,
-            color=TEXT_MUTED,
-            fontsize=8.6,
-            fontweight="semibold",
-            va="center",
-            ha="right",
-            zorder=4,
-        )
+        ax.text(cur_x + 0.44, cy, lbl, color=TEXT_DARK, fontsize=11.0, fontweight="semibold", va="center", ha="left", zorder=4)
+        cur_x += iw + gap
 
 
 def save_png(fig, filename: str) -> Path:
@@ -323,251 +274,174 @@ def save_png(fig, filename: str) -> Path:
 
 
 # ==========================================================================
-# 1. C1 — SYSTEM CONTEXT DIAGRAM (ENGLISH)
+# 1. C1 — SYSTEM CONTEXT DIAGRAM (MINIMALIST ENGLISH)
 # ==========================================================================
 def build_c1() -> Path:
-    W, H = 14.8, 8.4
-    fig, ax = setup_canvas(
-        W,
-        H,
-        "C1 — SYSTEM CONTEXT DIAGRAM",
-        "Anti-Scam Assistant — System boundary and primary user interactions",
-    )
+    W, H = 14.4, 8.6
+    fig, ax = setup_canvas(W, H, "C1 — System Context Diagram", "Anti-Scam Assistant")
 
-    draw_person(
-        ax,
-        0.70,
-        4.65,
-        3.50,
-        2.35,
-        "End User",
-        "[Person]",
-        "Checks suspicious messages,\nsubmits reports & looks up phones.",
-    )
-    draw_person(
-        ax,
-        0.70,
-        1.55,
-        3.50,
-        2.35,
-        "Administrator",
-        "[Person]",
-        "Reviews submitted scam reports\nand manages scam categories.",
-    )
+    # Two actors on top
+    draw_person(ax, 1.95, 5.25, 3.80, 1.80, "End User")
+    draw_person(ax, 8.65, 5.25, 3.80, 1.80, "Administrator")
 
-    sx, sy, sw, sh = 8.75, 2.25, 5.25, 4.10
-    draw_card(ax, sx, sy, sw, sh, SYS_FILL, SYS_BORDER, linewidth=2.0, rounding=0.22, zorder=5)
+    # Single central Software System block below
+    sx, sy, sw, sh = 2.30, 1.35, 9.80, 2.00
+    draw_card(ax, sx, sy, sw, sh, BLUE, BLUE_BORDER, linewidth=2.0, rounding=0.22, zorder=5)
     scx = sx + sw / 2.0
-    ax.text(scx, sy + sh - 0.72, "Anti-Scam Assistant", color="#FFFFFF", fontsize=17.5, fontweight="bold", ha="center", va="center", zorder=6)
-    ax.text(scx, sy + sh - 1.18, "[Software System]", color="#BAE6FD", fontsize=11.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
+    ax.text(scx, sy + sh - 0.45, "Anti-Scam Assistant", color="#FFFFFF", fontsize=18.5, fontweight="bold", ha="center", va="center", zorder=6)
+    ax.text(scx, sy + sh - 0.88, "[Software System]", color="#DBEAFE", fontsize=12.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
     ax.text(
         scx,
-        sy + 1.48,
-        "Web-based Vietnamese scam message\ndetection & alert management system.",
+        sy + 0.46,
+        "Vietnamese scam message detection, anonymized reporting & phone lookup",
         color="#F8FAFC",
-        fontsize=11.5,
+        fontsize=12.8,
         ha="center",
         va="center",
-        linespacing=1.45,
         zorder=6,
     )
 
+    # Two straight vertical arrows with clear labels
     draw_arrow(
         ax,
-        (4.25, 5.82),
-        (8.70, 5.05),
-        "Check messages, report scams &\nlook up phone numbers [HTTPS]",
-        label_pos=(6.46, 5.95),
-        rad=-0.06,
+        (3.85, 5.21),
+        (3.85, 3.39),
+        "Check message, report scam &\nlook up phone [HTTPS]",
+        label_pos=(3.85, 4.30),
+        fontsize=11.4,
     )
     draw_arrow(
         ax,
-        (4.25, 2.72),
-        (8.70, 3.50),
+        (10.55, 5.21),
+        (10.55, 3.39),
         "Log in, review reports &\nmanage categories [HTTPS]",
-        label_pos=(6.46, 2.55),
-        rad=0.06,
+        label_pos=(10.55, 4.30),
+        fontsize=11.4,
     )
 
-    draw_legend(
+    # Minimalist 2-item legend
+    draw_centered_legend(
         ax,
         W,
+        0.28,
         [
-            ("box", ACTOR_FILL, ACTOR_BORDER, "Actor (Person)"),
-            ("box", SYS_FILL, SYS_BORDER, "Software System"),
-            ("arrow", "", ARROW_COLOR, "Interaction Flow"),
+            ("box", NAVY, NAVY_BORDER, "Person"),
+            ("box", BLUE, BLUE_BORDER, "Software System"),
         ],
     )
     return save_png(fig, "C1_System_Context.png")
 
 
 # ==========================================================================
-# 2. C2 — CONTAINER DIAGRAM (ENGLISH — 4 FLAT CONTAINERS)
+# 2. C2 — CONTAINER DIAGRAM (MINIMALIST 4 FLAT CONTAINERS, ZERO CROSSINGS)
 # ==========================================================================
 def build_c2() -> Path:
-    W, H = 15.4, 10.0
-    fig, ax = setup_canvas(
-        W,
-        H,
-        "C2 — CONTAINER DIAGRAM",
-        "Anti-Scam Assistant — Four core containers inside the system boundary",
-    )
+    W, H = 15.2, 11.3
+    fig, ax = setup_canvas(W, H, "C2 — Container Diagram", "Anti-Scam Assistant")
 
-    draw_person(
-        ax,
-        1.15,
-        7.12,
-        3.60,
-        1.72,
-        "End User",
-        "[Person]",
-        "Checks messages, reports & lookups.",
-    )
-    draw_person(
-        ax,
-        5.60,
-        7.12,
-        3.60,
-        1.72,
-        "Administrator",
-        "[Person]",
-        "Logs in & moderates scam reports.",
-    )
+    # Row 1: 2 Actors on top
+    draw_person(ax, 3.05, 8.95, 3.70, 1.28, "End User")
+    draw_person(ax, 8.45, 8.95, 3.70, 1.28, "Administrator")
 
+    # System Boundary (dashed container)
+    bx, by, bw, bh = 0.70, 1.00, 13.80, 6.95
     draw_card(
         ax,
-        0.55,
-        1.16,
-        14.30,
-        5.32,
-        facecolor=BG_SUBTLE,
-        edgecolor="#334155",
+        bx,
+        by,
+        bw,
+        bh,
+        facecolor=BG_SOFT,
+        edgecolor=SLATE,
         linewidth=1.8,
         linestyle="--",
-        rounding=0.20,
+        rounding=0.22,
         shadow=False,
         zorder=2,
     )
     ax.text(
-        0.82,
-        1.40,
-        "Anti-Scam Assistant [Software System]",
-        color="#334155",
-        fontsize=9.8,
+        bx + 0.30,
+        by + 0.24,
+        "Anti-Scam Assistant  [Software System]",
+        color=SLATE_DARK,
+        fontsize=11.2,
         fontweight="bold",
         ha="left",
         va="center",
         zorder=3,
     )
 
-    draw_container_box(
+    # Tier 1: Web Frontend (top-center)
+    draw_container(
         ax,
-        0.95,
-        4.42,
-        5.50,
-        1.80,
-        WEB_FILL,
-        WEB_BORDER,
+        4.10,
+        6.28,
+        7.00,
+        1.36,
         "Web Frontend",
         "[HTML / CSS / JS]",
-        "Browser UI for message checks, scam\nreports, phone lookup & admin portal.",
+        "User & admin web interface",
     )
 
-    draw_container_box(
+    # Tier 2: Web & API Backend (mid-center)
+    draw_container(
         ax,
-        0.95,
-        1.74,
-        5.50,
-        1.76,
-        API_FILL,
-        API_BORDER,
+        4.10,
+        4.00,
+        7.00,
+        1.36,
         "Web & API Backend",
         "[Python / Flask]",
-        "Handles REST APIs, admin sessions,\nrate limiting & privacy anonymization.",
+        "REST API, authentication & privacy hashing",
     )
 
-    draw_container_box(
+    # Tier 3 Left: Hybrid Anti-Scam Engine
+    draw_container(
         ax,
-        9.25,
-        4.42,
-        5.20,
-        1.80,
-        ENGINE_FILL,
-        ENGINE_BORDER,
+        1.15,
+        1.52,
+        5.90,
+        1.36,
         "Hybrid Anti-Scam Engine",
         "[Rule + ML]",
-        "Anti-evasion normalization, domain\nspoofing rules & ML classification.",
+        "Text normalization, behavioral rules & LinearSVC",
     )
 
-    draw_db_cylinder(
+    # Tier 3 Right: Database (PostgreSQL cylinder)
+    draw_database(
         ax,
-        9.45,
-        1.68,
-        4.80,
-        1.92,
+        8.15,
+        1.46,
+        5.90,
+        1.48,
         "Database",
         "[PostgreSQL]",
-        "Stores scam categories, hashed checks,\nmasked reports & admin accounts.",
+        "Categories, checks, reports & admin accounts",
     )
 
-    draw_arrow(
-        ax,
-        (2.85, 7.08),
-        (2.85, 6.26),
-        "Uses web interface [HTTPS]",
-        label_pos=(2.85, 6.70),
-        fontsize=9.2,
-    )
-    draw_arrow(
-        ax,
-        (7.40, 7.08),
-        (5.55, 6.26),
-        "Manages portal [HTTPS]",
-        label_pos=(7.40, 6.70),
-        rad=-0.10,
-        fontsize=9.2,
-    )
-    draw_arrow(
-        ax,
-        (3.70, 4.38),
-        (3.70, 3.54),
-        "Sends requests & receives results [HTTPS / JSON]",
-        label_pos=(3.70, 3.98),
-        fontsize=9.2,
-    )
-    draw_arrow(
-        ax,
-        (6.50, 3.10),
-        (9.20, 5.15),
-        "Analyzes message\n[Internal Call]",
-        label_pos=(7.85, 4.68),
-        rad=-0.10,
-        fontsize=9.4,
-    )
-    draw_arrow(
-        ax,
-        (6.50, 2.55),
-        (9.40, 2.55),
-        "Reads / writes records\n[SQL / psycopg2]",
-        label_pos=(7.95, 2.55),
-        fontsize=9.4,
-    )
+    # 5 crisp non-crossing arrows
+    draw_arrow(ax, (5.20, 8.91), (5.20, 7.68), "Uses web UI [HTTPS]", label_pos=(5.20, 8.34), fontsize=11.0)
+    draw_arrow(ax, (10.00, 8.91), (10.00, 7.68), "Uses /admin portal [HTTPS]", label_pos=(10.00, 8.34), fontsize=11.0)
+    draw_arrow(ax, (7.60, 6.24), (7.60, 5.40), "Calls REST API [JSON / HTTPS]", label_pos=(7.60, 5.82), fontsize=11.0)
+    draw_arrow(ax, (5.55, 3.96), (4.10, 2.92), "Analyzes message [Python Call]", label_pos=(4.25, 3.44), fontsize=11.0)
+    draw_arrow(ax, (9.65, 3.96), (11.10, 2.96), "Reads / writes data [SQL / psycopg2]", label_pos=(10.95, 3.44), fontsize=11.0)
 
-    draw_legend(
+    # Minimalist 3-item legend
+    draw_centered_legend(
         ax,
         W,
+        0.18,
         [
-            ("box", ACTOR_FILL, ACTOR_BORDER, "Actor (Person)"),
-            ("box", WEB_FILL, WEB_BORDER, "Web / API Container"),
-            ("box", ENGINE_FILL, ENGINE_BORDER, "AI Analysis Engine"),
-            ("db", DB_FILL, DB_BORDER, "Database (PostgreSQL)"),
+            ("box", NAVY, NAVY_BORDER, "Person"),
+            ("box", BLUE, BLUE_BORDER, "Container"),
+            ("db", BLUE, BLUE_BORDER, "Database"),
         ],
     )
     return save_png(fig, "C2_Container.png")
 
 
 # ==========================================================================
-# 3. ERD — CLEAN 4-TABLE SCHEMA DIAGRAM (ENGLISH)
+# 3. ERD — CLEAN 4-TABLE SCHEMA DIAGRAM (MINIMALIST ENGLISH)
 # ==========================================================================
 def draw_erd_table(
     ax,
@@ -580,16 +454,16 @@ def draw_erd_table(
     type_x_offset: float,
 ):
     header_h = 0.58
-    row_h = 0.39
+    row_h = 0.44
     total_h = header_h + len(rows) * row_h
 
-    draw_card(ax, x, y, w, total_h, BG_WHITE, header_color, linewidth=1.8, rounding=0.12, zorder=4)
+    draw_card(ax, x, y, w, total_h, BG_WHITE, header_color, linewidth=1.8, rounding=0.14, zorder=4)
     ax.add_patch(
         FancyBboxPatch(
             (x, y + total_h - header_h),
             w,
             header_h,
-            boxstyle="round,pad=0.0,rounding_size=0.12",
+            boxstyle="round,pad=0.0,rounding_size=0.14",
             facecolor=header_color,
             edgecolor=header_color,
             linewidth=1.0,
@@ -602,7 +476,7 @@ def draw_erd_table(
         y + total_h - header_h / 2.0,
         table_name,
         color="#FFFFFF",
-        fontsize=12.0,
+        fontsize=13.4,
         fontweight="bold",
         fontfamily=FONT_MONO,
         va="center",
@@ -614,8 +488,7 @@ def draw_erd_table(
         "PK": ("#FEF3C7", "#B45309"),
         "FK": ("#DBEAFE", "#1D4ED8"),
         "UQ": ("#EDE9FE", "#6D28D9"),
-        "IX": ("#CCFBF1", "#0F766E"),
-        "CK": ("#FEE2E2", "#B91C1C"),
+        "IDX": ("#CCFBF1", "#0F766E"),
     }
 
     row_y_map = {}
@@ -623,29 +496,30 @@ def draw_erd_table(
         ry = y + total_h - header_h - (idx + 1) * row_h
         row_y_map[col_name] = ry + row_h / 2.0
         if idx % 2 == 1:
-            ax.add_patch(Rectangle((x + 0.03, ry), w - 0.06, row_h, facecolor="#F8FAFC", edgecolor="none", zorder=4.5))
-        ax.plot([x, x + w], [ry, ry], color="#E2E8F0", linewidth=0.8, zorder=5)
+            ax.add_patch(Rectangle((x + 0.03, ry), w - 0.06, row_h, facecolor=BG_SOFT, edgecolor="none", zorder=4.5))
+        ax.plot([x, x + w], [ry, ry], color="#E2E8F0", linewidth=0.85, zorder=5)
 
         if badge in badge_colors:
             bg_c, fg_c = badge_colors[badge]
+            bw_badge = 0.50 if len(badge) == 3 else 0.44
             ax.add_patch(
                 FancyBboxPatch(
-                    (x + 0.12, ry + 0.07),
-                    0.42,
-                    row_h - 0.14,
-                    boxstyle="round,pad=0.0,rounding_size=0.05",
+                    (x + 0.12, ry + 0.08),
+                    bw_badge,
+                    row_h - 0.16,
+                    boxstyle="round,pad=0.0,rounding_size=0.06",
                     facecolor=bg_c,
                     edgecolor=fg_c,
-                    linewidth=0.8,
+                    linewidth=0.9,
                     zorder=6,
                 )
             )
             ax.text(
-                x + 0.33,
+                x + 0.12 + bw_badge / 2.0,
                 ry + row_h / 2.0,
                 badge,
                 color=fg_c,
-                fontsize=7.8,
+                fontsize=8.4,
                 fontweight="bold",
                 fontfamily=FONT_MONO,
                 va="center",
@@ -654,11 +528,11 @@ def draw_erd_table(
             )
 
         ax.text(
-            x + 0.66,
+            x + 0.72,
             ry + row_h / 2.0,
             col_name,
             color=TEXT_DARK,
-            fontsize=9.4,
+            fontsize=10.5,
             fontweight="bold" if badge in ("PK", "FK") else "normal",
             fontfamily=FONT_MONO,
             va="center",
@@ -669,8 +543,8 @@ def draw_erd_table(
             x + type_x_offset,
             ry + row_h / 2.0,
             col_type,
-            color="#0F4C81",
-            fontsize=8.8,
+            color=SLATE_DARK,
+            fontsize=10.0,
             fontfamily=FONT_MONO,
             va="center",
             ha="left",
@@ -694,128 +568,183 @@ def draw_erd_table(
 def draw_one_to_many(ax, pts: list[tuple[float, float]], label: str, label_pos: tuple[float, float]):
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
-    ax.plot(xs, ys, color=NAVY, linewidth=2.0, zorder=7)
+    ax.plot(xs, ys, color=NAVY, linewidth=2.2, zorder=7)
 
+    # "1" side (double tick)
     x0, y0 = pts[0]
     x1, y1 = pts[1]
     if abs(x1 - x0) >= abs(y1 - y0):
         s = 1 if x1 > x0 else -1
-        for d in (0.18, 0.28):
-            ax.plot([x0 + s * d, x0 + s * d], [y0 - 0.12, y0 + 0.12], color=NAVY, linewidth=2.0, zorder=8)
+        for d in (0.18, 0.29):
+            ax.plot([x0 + s * d, x0 + s * d], [y0 - 0.13, y0 + 0.13], color=NAVY, linewidth=2.1, zorder=8)
     else:
         s = 1 if y1 > y0 else -1
-        for d in (0.18, 0.28):
-            ax.plot([x0 - 0.12, x0 + 0.12], [y0 + s * d, y0 + s * d], color=NAVY, linewidth=2.0, zorder=8)
+        for d in (0.18, 0.29):
+            ax.plot([x0 - 0.13, x0 + 0.13], [y0 + s * d, y0 + s * d], color=NAVY, linewidth=2.1, zorder=8)
 
+    # "0..N" side (optional circle + crow's foot)
     xp, yp = pts[-2]
     xe, ye = pts[-1]
     if abs(xe - xp) >= abs(ye - yp):
         s = 1 if xe > xp else -1
-        bx = xe - s * 0.26
-        ax.plot([bx, xe], [ye, ye + 0.15], color=NAVY, linewidth=2.0, zorder=8)
-        ax.plot([bx, xe], [ye, ye - 0.15], color=NAVY, linewidth=2.0, zorder=8)
-        ax.add_patch(Circle((bx - s * 0.12, ye), 0.08, facecolor=BG_WHITE, edgecolor=NAVY, linewidth=1.6, zorder=9))
+        bx = xe - s * 0.28
+        ax.plot([bx, xe], [ye, ye + 0.16], color=NAVY, linewidth=2.1, zorder=8)
+        ax.plot([bx, xe], [ye, ye - 0.16], color=NAVY, linewidth=2.1, zorder=8)
+        ax.add_patch(Circle((bx - s * 0.13, ye), 0.085, facecolor=BG_WHITE, edgecolor=NAVY, linewidth=1.7, zorder=9))
     else:
         s = 1 if ye > yp else -1
-        by = ye - s * 0.26
-        ax.plot([xe, xe + 0.15], [by, ye], color=NAVY, linewidth=2.0, zorder=8)
-        ax.plot([xe, xe - 0.15], [by, ye], color=NAVY, linewidth=2.0, zorder=8)
-        ax.add_patch(Circle((xe, by - s * 0.12), 0.08, facecolor=BG_WHITE, edgecolor=NAVY, linewidth=1.6, zorder=9))
+        by = ye - s * 0.28
+        ax.plot([xe, xe + 0.16], [by, ye], color=NAVY, linewidth=2.1, zorder=8)
+        ax.plot([xe, xe - 0.16], [by, ye], color=NAVY, linewidth=2.1, zorder=8)
+        ax.add_patch(Circle((xe, by - s * 0.13), 0.085, facecolor=BG_WHITE, edgecolor=NAVY, linewidth=1.7, zorder=9))
 
     ax.text(
         label_pos[0],
         label_pos[1],
         label,
         color=NAVY,
-        fontsize=9.4,
+        fontsize=10.5,
         fontweight="bold",
         ha="center",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.32,rounding_size=0.10", facecolor="#FFFFFF", edgecolor=BORDER_LIGHT, linewidth=1.1),
+        linespacing=1.28,
+        bbox=dict(boxstyle="round,pad=0.34,rounding_size=0.12", facecolor="#FFFFFF", edgecolor=BORDER_LIGHT, linewidth=1.1),
         zorder=10,
     )
 
 
 def build_erd() -> Path:
-    W, H = 16.0, 9.7
-    fig, ax = setup_canvas(
-        W,
-        H,
-        "ENTITY-RELATIONSHIP DIAGRAM (ERD) — anti_scam",
-        "Four PostgreSQL tables: scam_categories, checks, reports, admins",
-    )
+    W, H = 16.6, 10.1
+    fig, ax = setup_canvas(W, H, "Entity-Relationship Diagram (ERD)", "PostgreSQL: anti_scam")
 
+    # 1. scam_categories (top-center)
     t_cat = draw_erd_table(
         ax,
-        x=4.95,
-        y=6.68,
-        w=5.05,
+        x=4.45,
+        y=7.08,
+        w=4.90,
         header_color=NAVY,
         table_name="scam_categories",
         rows=[
             ("PK", "id", "SMALLINT"),
-            ("UQ", "code", "VARCHAR(40) NOT NULL"),
-            ("  ", "name_vi", "VARCHAR(100) NOT NULL"),
+            ("UQ", "code", "VARCHAR"),
+            ("  ", "name_vi", "VARCHAR"),
         ],
-        type_x_offset=2.15,
+        type_x_offset=2.65,
     )
 
+    # 2. checks (bottom-left)
     t_chk = draw_erd_table(
         ax,
-        x=0.50,
-        y=1.72,
-        w=5.20,
-        header_color=WEB_FILL,
+        x=0.55,
+        y=1.42,
+        w=5.55,
+        header_color=BLUE,
         table_name="checks",
         rows=[
             ("PK", "id", "BIGSERIAL"),
-            ("  ", "text_hash", "CHAR(64) NOT NULL"),
-            ("  ", "risk_level", "VARCHAR(10)"),
-            ("FK", "predicted_category_id", "SMALLINT NULL"),
+            ("  ", "text_hash", "CHAR(64)"),
+            ("  ", "risk_level", "VARCHAR"),
             ("  ", "risk_score", "INT"),
-            ("  ", "latency_ms", "NUMERIC(8,3)"),
+            ("FK", "predicted_category_id", "SMALLINT"),
+            ("  ", "latency_ms", "NUMERIC"),
             ("  ", "created_at", "TIMESTAMPTZ"),
         ],
-        type_x_offset=2.98,
+        type_x_offset=3.75,
     )
 
+    # 3. reports (bottom-middle)
     t_rep = draw_erd_table(
         ax,
-        x=6.20,
-        y=1.32,
-        w=5.00,
-        header_color=ENGINE_FILL,
+        x=6.65,
+        y=1.22,
+        w=5.10,
+        header_color=BLUE,
         table_name="reports",
         rows=[
             ("PK", "id", "BIGSERIAL"),
-            ("  ", "text_hash", "CHAR(64) NOT NULL"),
-            ("  ", "masked_text", "TEXT NOT NULL"),
-            ("IX", "phone_hmac", "CHAR(64) NULL"),
+            ("  ", "text_hash", "CHAR(64)"),
+            ("  ", "masked_text", "TEXT"),
+            ("IDX", "phone_hmac", "CHAR(64)"),
             ("FK", "category_id", "SMALLINT"),
-            ("  ", "comment", "TEXT NULL"),
-            ("CK", "status", "VARCHAR(10) NOT NULL"),
+            ("  ", "status", "VARCHAR"),
             ("  ", "created_at", "TIMESTAMPTZ"),
-            ("  ", "reviewed_at", "TIMESTAMPTZ NULL"),
+            ("  ", "reviewed_at", "TIMESTAMPTZ"),
         ],
-        type_x_offset=2.48,
+        type_x_offset=3.10,
     )
 
-    draw_erd_table(
+    # 4. admins (right)
+    t_adm = draw_erd_table(
         ax,
-        x=11.75,
-        y=4.20,
+        x=12.30,
+        y=4.15,
         w=3.75,
-        header_color="#334155",
+        header_color=SLATE_DARK,
         table_name="admins",
         rows=[
             ("PK", "id", "SERIAL"),
-            ("UQ", "email", "VARCHAR(255)"),
-            ("  ", "password_hash", "VARCHAR(255)"),
-            ("  ", "role", "VARCHAR(20)"),
+            ("UQ", "email", "VARCHAR"),
+            ("  ", "password_hash", "VARCHAR"),
+            ("  ", "role", "VARCHAR"),
         ],
-        type_x_offset=2.16,
+        type_x_offset=2.45,
     )
 
+    # Concise caption below admins
+    ax.text(
+        t_adm["cx"],
+        t_adm["bottom"] - 0.42,
+        "Admin authentication table\n(moderates reports)",
+        color=TEXT_MUTED,
+        fontsize=10.4,
+        style="italic",
+        ha="center",
+        va="center",
+        linespacing=1.32,
+        zorder=6,
+    )
+
+    # Compact key legend pill neatly aligned above admins (top-right)
+    key_x, key_y, key_w, key_h = 12.30, 7.65, 3.75, 1.10
+    ax.add_patch(
+        FancyBboxPatch(
+            (key_x, key_y),
+            key_w,
+            key_h,
+            boxstyle="round,pad=0.0,rounding_size=0.14",
+            facecolor=BG_SOFT,
+            edgecolor=BORDER_LIGHT,
+            linewidth=1.1,
+            zorder=3,
+        )
+    )
+    key_items = [
+        ("PK", "#FEF3C7", "#B45309", "Primary Key", 0, 0),
+        ("FK", "#DBEAFE", "#1D4ED8", "Foreign Key", 1, 0),
+        ("UQ", "#EDE9FE", "#6D28D9", "Unique", 0, 1),
+        ("IDX", "#CCFBF1", "#0F766E", "Indexed", 1, 1),
+    ]
+    for code, bg_c, fg_c, desc, col_i, row_i in key_items:
+        kx = key_x + 0.20 + col_i * 1.85
+        ky = key_y + key_h - 0.34 - row_i * 0.44
+        bw_b = 0.46 if len(code) == 3 else 0.40
+        ax.add_patch(
+            FancyBboxPatch(
+                (kx, ky - 0.13),
+                bw_b,
+                0.26,
+                boxstyle="round,pad=0.0,rounding_size=0.05",
+                facecolor=bg_c,
+                edgecolor=fg_c,
+                linewidth=0.9,
+                zorder=4,
+            )
+        )
+        ax.text(kx + bw_b / 2.0, ky, code, color=fg_c, fontsize=8.2, fontweight="bold", fontfamily=FONT_MONO, va="center", ha="center", zorder=5)
+        ax.text(kx + bw_b + 0.10, ky, desc, color=TEXT_DARK, fontsize=9.4, va="center", ha="left", zorder=5)
+
+    # 2 clean 1 : 0..N relationships
     draw_one_to_many(
         ax,
         pts=[
@@ -823,31 +752,43 @@ def build_erd() -> Path:
             (t_chk["cx"], t_cat["rows"]["id"]),
             (t_chk["cx"], t_chk["top"]),
         ],
-        label="1 : 0..N",
-        label_pos=(3.10, 6.42),
+        label="1 : 0..N\npredicted_category_id",
+        label_pos=(t_chk["cx"], 6.26),
     )
 
     draw_one_to_many(
         ax,
         pts=[
-            (8.35, t_cat["bottom"]),
-            (8.35, t_rep["top"]),
+            (8.25, t_cat["bottom"]),
+            (8.25, t_rep["top"]),
         ],
-        label="1 : 0..N",
-        label_pos=(8.35, 6.08),
+        label="1 : 0..N  (category_id)",
+        label_pos=(8.25, 6.22),
     )
 
-    draw_legend(
-        ax,
-        W,
-        [
-            ("box", "#FEF3C7", "#B45309", "PK"),
-            ("box", "#DBEAFE", "#1D4ED8", "FK"),
-            ("box", "#EDE9FE", "#6D28D9", "UQ"),
-            ("box", "#CCFBF1", "#0F766E", "IX"),
-            ("box", "#FEE2E2", "#B91C1C", "CK"),
-        ],
-        footer_note="Privacy-by-design: SHA-256 text hashing, <PHONE> masking, HMAC-SHA256 phone lookup",
+    # Single Privacy-by-Design footer note at the bottom
+    ax.add_patch(
+        FancyBboxPatch(
+            (0.55, 0.22),
+            W - 1.10,
+            0.62,
+            boxstyle="round,pad=0.0,rounding_size=0.14",
+            facecolor="#EFF6FF",
+            edgecolor="#BFDBFE",
+            linewidth=1.2,
+            zorder=3,
+        )
+    )
+    ax.text(
+        W / 2.0,
+        0.53,
+        "Privacy-by-Design: Raw messages & phone numbers are never stored (SHA-256 text_hash, <PHONE> masking, HMAC-SHA256 phone_hmac).",
+        color=NAVY,
+        fontsize=11.0,
+        fontweight="semibold",
+        va="center",
+        ha="center",
+        zorder=4,
     )
     return save_png(fig, "ERD_Preliminary.png")
 
