@@ -1,9 +1,9 @@
-"""Generate minimalist, publication-grade Week 6 diagrams (C1, C2, ERD)
+"""Generate minimalist, publication-grade Week 6 diagrams (C1, C2, ERD) in English
 for Anti-Scam Assistant in PNG (300 DPI) inside `docs/week6_diagrams/`.
 
 Design goals:
 - Strict C4 Model simplicity (no file names, function names, routes, or nested sub-boxes)
-- Large, crisp Vietnamese UTF-8 typography legible even at 50% zoom
+- Large, crisp sans-serif typography legible even at 50% zoom
 - Generous whitespace, balanced composition, zero overlapping elements
 """
 
@@ -118,7 +118,6 @@ def draw_person(ax, x: float, y: float, w: float, h: float, title: str, tag: str
     cx = x + w / 2.0
     compact = h < 2.0
 
-    # Person icon
     iy = y + h - (0.34 if compact else 0.48)
     r = 0.14 if compact else 0.18
     sw = 0.46 if compact else 0.58
@@ -174,9 +173,9 @@ def draw_person(ax, x: float, y: float, w: float, h: float, title: str, tag: str
 def draw_container_box(ax, x: float, y: float, w: float, h: float, fc: str, ec: str, title: str, tech: str, desc: str):
     draw_card(ax, x, y, w, h, fc, ec, linewidth=1.8, rounding=0.18, zorder=5)
     cx = x + w / 2.0
-    ax.text(cx, y + h - 0.46, title, color="#FFFFFF", fontsize=13.5, fontweight="bold", ha="center", va="center", zorder=6)
-    ax.text(cx, y + h - 0.82, tech, color="#DBEAFE", fontsize=10.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
-    ax.text(cx, y + (h - 1.05) / 2.0, desc, color="#F1F5F9", fontsize=10.2, ha="center", va="center", linespacing=1.38, zorder=6)
+    ax.text(cx, y + h - 0.44, title, color="#FFFFFF", fontsize=13.5, fontweight="bold", ha="center", va="center", zorder=6)
+    ax.text(cx, y + h - 0.80, tech, color="#DBEAFE", fontsize=10.0, fontfamily=FONT_MONO, ha="center", va="center", zorder=6)
+    ax.text(cx, y + (h - 1.04) / 2.0, desc, color="#F1F5F9", fontsize=10.2, ha="center", va="center", linespacing=1.38, zorder=6)
 
 
 def draw_db_cylinder(ax, x: float, y: float, w: float, h: float, title: str, tech: str, desc: str):
@@ -215,7 +214,7 @@ def draw_arrow(
     text: str,
     label_pos: tuple[float, float] | None = None,
     rad: float = 0.0,
-    fontsize: float = 9.8,
+    fontsize: float = 9.6,
 ):
     ax.add_patch(
         FancyArrowPatch(
@@ -266,9 +265,9 @@ def draw_legend(ax, width: float, items: list[tuple[str, str, str, str]], footer
         )
     )
     cy = bar_y + bar_h / 2.0
-    ax.text(bar_x + 0.24, cy, "CHÚ GIẢI:", color=NAVY, fontsize=9.8, fontweight="bold", va="center", ha="left", zorder=4)
+    ax.text(bar_x + 0.24, cy, "LEGEND:", color=NAVY, fontsize=9.8, fontweight="bold", va="center", ha="left", zorder=4)
 
-    cur_x = bar_x + 1.50
+    cur_x = bar_x + 1.42
     for kind, fc, ec, lbl in items:
         if kind == "box":
             ax.add_patch(
@@ -324,41 +323,39 @@ def save_png(fig, filename: str) -> Path:
 
 
 # ==========================================================================
-# 1. C1 — SYSTEM CONTEXT DIAGRAM (MINIMALIST C4)
+# 1. C1 — SYSTEM CONTEXT DIAGRAM (ENGLISH)
 # ==========================================================================
 def build_c1() -> Path:
-    W, H = 14.5, 8.4
+    W, H = 14.8, 8.4
     fig, ax = setup_canvas(
         W,
         H,
         "C1 — SYSTEM CONTEXT DIAGRAM",
-        "Anti-Scam Assistant — Ngữ cảnh hệ thống và các tác nhân chính",
+        "Anti-Scam Assistant — System boundary and primary user interactions",
     )
 
-    # Left: 2 Actors
     draw_person(
         ax,
-        0.75,
+        0.70,
         4.65,
-        3.55,
+        3.50,
         2.35,
-        "Người dùng cuối",
+        "End User",
         "[Person]",
-        "Kiểm tra tin nhắn nghi ngờ,\nbáo cáo và tra cứu số điện thoại.",
+        "Checks suspicious messages,\nsubmits reports & looks up phones.",
     )
     draw_person(
         ax,
-        0.75,
+        0.70,
         1.55,
-        3.55,
+        3.50,
         2.35,
-        "Quản trị viên",
+        "Administrator",
         "[Person]",
-        "Kiểm duyệt báo cáo lừa đảo\nvà quản lý nhóm cảnh báo.",
+        "Reviews submitted scam reports\nand manages scam categories.",
     )
 
-    # Right: Central System Box
-    sx, sy, sw, sh = 8.45, 2.25, 5.25, 4.10
+    sx, sy, sw, sh = 8.75, 2.25, 5.25, 4.10
     draw_card(ax, sx, sy, sw, sh, SYS_FILL, SYS_BORDER, linewidth=2.0, rounding=0.22, zorder=5)
     scx = sx + sw / 2.0
     ax.text(scx, sy + sh - 0.72, "Anti-Scam Assistant", color="#FFFFFF", fontsize=17.5, fontweight="bold", ha="center", va="center", zorder=6)
@@ -366,7 +363,7 @@ def build_c1() -> Path:
     ax.text(
         scx,
         sy + 1.48,
-        "Hệ thống web phát hiện tin nhắn lừa đảo\ntiếng Việt và quản lý cảnh báo.",
+        "Web-based Vietnamese scam message\ndetection & alert management system.",
         color="#F8FAFC",
         fontsize=11.5,
         ha="center",
@@ -375,21 +372,20 @@ def build_c1() -> Path:
         zorder=6,
     )
 
-    # 2 Clean Arrows with Verb + Protocol
     draw_arrow(
         ax,
-        (4.35, 5.82),
-        (8.40, 5.05),
-        "Kiểm tra tin nhắn, báo cáo & tra cứu SĐT\n[HTTPS]",
-        label_pos=(6.35, 5.95),
+        (4.25, 5.82),
+        (8.70, 5.05),
+        "Check messages, report scams &\nlook up phone numbers [HTTPS]",
+        label_pos=(6.46, 5.95),
         rad=-0.06,
     )
     draw_arrow(
         ax,
-        (4.35, 2.72),
-        (8.40, 3.50),
-        "Đăng nhập, duyệt báo cáo & quản lý nhóm\n[HTTPS]",
-        label_pos=(6.35, 2.55),
+        (4.25, 2.72),
+        (8.70, 3.50),
+        "Log in, review reports &\nmanage categories [HTTPS]",
+        label_pos=(6.46, 2.55),
         rad=0.06,
     )
 
@@ -397,54 +393,52 @@ def build_c1() -> Path:
         ax,
         W,
         [
-            ("box", ACTOR_FILL, ACTOR_BORDER, "Tác nhân (Person)"),
-            ("box", SYS_FILL, SYS_BORDER, "Hệ thống (Software System)"),
-            ("arrow", "", ARROW_COLOR, "Luồng tương tác"),
+            ("box", ACTOR_FILL, ACTOR_BORDER, "Actor (Person)"),
+            ("box", SYS_FILL, SYS_BORDER, "Software System"),
+            ("arrow", "", ARROW_COLOR, "Interaction Flow"),
         ],
     )
     return save_png(fig, "C1_System_Context.png")
 
 
 # ==========================================================================
-# 2. C2 — CONTAINER DIAGRAM (MINIMALIST C4 — 4 FLAT CONTAINERS)
+# 2. C2 — CONTAINER DIAGRAM (ENGLISH — 4 FLAT CONTAINERS)
 # ==========================================================================
 def build_c2() -> Path:
-    W, H = 15.2, 10.0
+    W, H = 15.4, 10.0
     fig, ax = setup_canvas(
         W,
         H,
         "C2 — CONTAINER DIAGRAM",
-        "Anti-Scam Assistant — Kiến trúc 4 Container chính bên trong hệ thống",
+        "Anti-Scam Assistant — Four core containers inside the system boundary",
     )
 
-    # Top Row: 2 Actors
     draw_person(
         ax,
         1.15,
         7.12,
         3.60,
         1.72,
-        "Người dùng cuối",
+        "End User",
         "[Person]",
-        "Kiểm tra tin nhắn, báo cáo & tra cứu.",
+        "Checks messages, reports & lookups.",
     )
     draw_person(
         ax,
-        5.55,
+        5.60,
         7.12,
         3.60,
         1.72,
-        "Quản trị viên",
+        "Administrator",
         "[Person]",
-        "Đăng nhập & kiểm duyệt báo cáo.",
+        "Logs in & moderates scam reports.",
     )
 
-    # System Boundary Frame
     draw_card(
         ax,
         0.55,
         1.16,
-        14.10,
+        14.30,
         5.32,
         facecolor=BG_SUBTLE,
         edgecolor="#334155",
@@ -466,101 +460,96 @@ def build_c2() -> Path:
         zorder=3,
     )
 
-    # Container 1: Web Frontend (Top-Left)
     draw_container_box(
         ax,
         0.95,
         4.42,
-        5.45,
+        5.50,
         1.80,
         WEB_FILL,
         WEB_BORDER,
         "Web Frontend",
         "[HTML / CSS / JS]",
-        "Giao diện kiểm tra tin nhắn, báo cáo,\ntra cứu SĐT và quản trị.",
+        "Browser UI for message checks, scam\nreports, phone lookup & admin portal.",
     )
 
-    # Container 2: Web & API Backend (Bottom-Left)
     draw_container_box(
         ax,
         0.95,
         1.74,
-        5.45,
+        5.50,
         1.76,
         API_FILL,
         API_BORDER,
         "Web & API Backend",
         "[Python / Flask]",
-        "Xử lý API, xác thực quản trị\nvà bảo mật ẩn danh dữ liệu.",
+        "Handles REST APIs, admin sessions,\nrate limiting & privacy anonymization.",
     )
 
-    # Container 3: Hybrid Anti-Scam Engine (Top-Right)
     draw_container_box(
         ax,
-        9.15,
+        9.25,
         4.42,
-        5.10,
+        5.20,
         1.80,
         ENGINE_FILL,
         ENGINE_BORDER,
         "Hybrid Anti-Scam Engine",
         "[Rule + ML]",
-        "Chuẩn hóa văn bản, phân tích dấu hiệu/\ntên miền lừa đảo và phân loại AI.",
+        "Anti-evasion normalization, domain\nspoofing rules & ML classification.",
     )
 
-    # Container 4: Database (Bottom-Right)
     draw_db_cylinder(
         ax,
-        9.35,
+        9.45,
         1.68,
-        4.70,
+        4.80,
         1.92,
         "Database",
         "[PostgreSQL]",
-        "Lưu nhóm lừa đảo, lịch sử kiểm tra,\nbáo cáo và tài khoản quản trị.",
+        "Stores scam categories, hashed checks,\nmasked reports & admin accounts.",
     )
 
-    # Arrows (Zero crossings, generous clearance for arrowheads & labels)
     draw_arrow(
         ax,
         (2.85, 7.08),
         (2.85, 6.26),
-        "Sử dụng giao diện [HTTPS]",
+        "Uses web interface [HTTPS]",
         label_pos=(2.85, 6.70),
         fontsize=9.2,
     )
     draw_arrow(
         ax,
-        (7.35, 7.08),
-        (5.50, 6.26),
-        "Quản trị hệ thống [HTTPS]",
-        label_pos=(7.35, 6.70),
+        (7.40, 7.08),
+        (5.55, 6.26),
+        "Manages portal [HTTPS]",
+        label_pos=(7.40, 6.70),
         rad=-0.10,
         fontsize=9.2,
     )
     draw_arrow(
         ax,
-        (3.68, 4.38),
-        (3.68, 3.54),
-        "Gửi yêu cầu & nhận kết quả [HTTPS / JSON]",
-        label_pos=(3.68, 3.98),
+        (3.70, 4.38),
+        (3.70, 3.54),
+        "Sends requests & receives results [HTTPS / JSON]",
+        label_pos=(3.70, 3.98),
         fontsize=9.2,
     )
     draw_arrow(
         ax,
-        (6.45, 3.10),
-        (9.10, 5.15),
-        "Phân tích tin nhắn\n[Internal Call]",
-        label_pos=(7.75, 4.68),
+        (6.50, 3.10),
+        (9.20, 5.15),
+        "Analyzes message\n[Internal Call]",
+        label_pos=(7.85, 4.68),
         rad=-0.10,
         fontsize=9.4,
     )
     draw_arrow(
         ax,
-        (6.45, 2.55),
-        (9.30, 2.55),
-        "Đọc / ghi dữ liệu\n[SQL / psycopg2]",
-        label_pos=(7.88, 2.55),
+        (6.50, 2.55),
+        (9.40, 2.55),
+        "Reads / writes records\n[SQL / psycopg2]",
+        label_pos=(7.95, 2.55),
         fontsize=9.4,
     )
 
@@ -568,17 +557,17 @@ def build_c2() -> Path:
         ax,
         W,
         [
-            ("box", ACTOR_FILL, ACTOR_BORDER, "Tác nhân (Person)"),
+            ("box", ACTOR_FILL, ACTOR_BORDER, "Actor (Person)"),
             ("box", WEB_FILL, WEB_BORDER, "Web / API Container"),
-            ("box", ENGINE_FILL, ENGINE_BORDER, "Engine Phân tích AI"),
-            ("db", DB_FILL, DB_BORDER, "Cơ sở dữ liệu (PostgreSQL)"),
+            ("box", ENGINE_FILL, ENGINE_BORDER, "AI Analysis Engine"),
+            ("db", DB_FILL, DB_BORDER, "Database (PostgreSQL)"),
         ],
     )
     return save_png(fig, "C2_Container.png")
 
 
 # ==========================================================================
-# 3. ERD — CLEAN 4-TABLE SCHEMA DIAGRAM
+# 3. ERD — CLEAN 4-TABLE SCHEMA DIAGRAM (ENGLISH)
 # ==========================================================================
 def draw_erd_table(
     ax,
@@ -707,7 +696,6 @@ def draw_one_to_many(ax, pts: list[tuple[float, float]], label: str, label_pos: 
     ys = [p[1] for p in pts]
     ax.plot(xs, ys, color=NAVY, linewidth=2.0, zorder=7)
 
-    # Parent "1" double tick
     x0, y0 = pts[0]
     x1, y1 = pts[1]
     if abs(x1 - x0) >= abs(y1 - y0):
@@ -719,7 +707,6 @@ def draw_one_to_many(ax, pts: list[tuple[float, float]], label: str, label_pos: 
         for d in (0.18, 0.28):
             ax.plot([x0 - 0.12, x0 + 0.12], [y0 + s * d, y0 + s * d], color=NAVY, linewidth=2.0, zorder=8)
 
-    # Child "0..N" crow's foot + circle
     xp, yp = pts[-2]
     xe, ye = pts[-1]
     if abs(xe - xp) >= abs(ye - yp):
@@ -755,10 +742,9 @@ def build_erd() -> Path:
         W,
         H,
         "ENTITY-RELATIONSHIP DIAGRAM (ERD) — anti_scam",
-        "4 bảng PostgreSQL thực tế: scam_categories, checks, reports, admins",
+        "Four PostgreSQL tables: scam_categories, checks, reports, admins",
     )
 
-    # Top-Center: scam_categories (raised for generous 1:0..N label space)
     t_cat = draw_erd_table(
         ax,
         x=4.95,
@@ -774,7 +760,6 @@ def build_erd() -> Path:
         type_x_offset=2.15,
     )
 
-    # Bottom-Left: checks
     t_chk = draw_erd_table(
         ax,
         x=0.50,
@@ -794,7 +779,6 @@ def build_erd() -> Path:
         type_x_offset=2.98,
     )
 
-    # Bottom-Center: reports
     t_rep = draw_erd_table(
         ax,
         x=6.20,
@@ -816,8 +800,7 @@ def build_erd() -> Path:
         type_x_offset=2.48,
     )
 
-    # Right: admins (wider for crisp column separation)
-    t_adm = draw_erd_table(
+    draw_erd_table(
         ax,
         x=11.75,
         y=4.20,
@@ -833,7 +816,6 @@ def build_erd() -> Path:
         type_x_offset=2.16,
     )
 
-    # Relationships (1 : 0..N)
     draw_one_to_many(
         ax,
         pts=[
@@ -855,7 +837,6 @@ def build_erd() -> Path:
         label_pos=(8.35, 6.08),
     )
 
-    # Single concise privacy footer + key legend (generous gap between badges and footer note)
     draw_legend(
         ax,
         W,
@@ -866,7 +847,7 @@ def build_erd() -> Path:
             ("box", "#CCFBF1", "#0F766E", "IX"),
             ("box", "#FEE2E2", "#B91C1C", "CK"),
         ],
-        footer_note="Ẩn danh: SHA-256 (text_hash) · che SĐT <PHONE> (masked_text) · HMAC-SHA256 (phone_hmac)",
+        footer_note="Privacy-by-design: SHA-256 text hashing, <PHONE> masking, HMAC-SHA256 phone lookup",
     )
     return save_png(fig, "ERD_Preliminary.png")
 

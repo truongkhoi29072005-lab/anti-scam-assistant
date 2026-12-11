@@ -1,102 +1,100 @@
-# Anti-Scam Assistant — Trợ lý Chống Lừa Đảo Tiếng Việt
+# Anti-Scam Assistant — Vietnamese Scam Message Detection & Alert System
 
-Ứng dụng web **Python Flask + PostgreSQL** hỗ trợ phát hiện tin nhắn lừa đảo tiếng Việt theo cơ chế **Lai (Luật hành vi + Chống lách luật + Học máy)**, tự động bảo vệ quyền riêng tư người dùng (không lưu tin nhắn gốc hay số điện thoại gốc), đi kèm quy trình gửi báo cáo ẩn danh, tra cứu số điện thoại đã xác minh và cổng quản trị kiểm duyệt.
-
----
-
-## 1. Tính năng chính
-
-- **Kiểm tra tin nhắn lừa đảo (`POST /analyze-content`):**
-  - Chuẩn hóa chống lách luật (Unicode NFC, khử ký tự ẩn/tách rời như `O.T.P`, `v_c_b`, `n g a n   h a n g`, đối chiếu song song bản không dấu).
-  - Phát hiện tên miền giả mạo kể cả khi không kèm `http(s)://` (`suspicious_domains`), phân tích 4 cụm hành vi cho **6 nhóm lừa đảo** (Ngân hàng, Việc làm, Giao hàng giả, Giả mạo/Phishing, Trúng thưởng, Giả danh Cơ quan nhà nước/Công an/VNeID), giải thích chiêu thức thao túng tâm lý (`scam_tactics`) và bảo vệ tin OTP/khuyến cáo an toàn chính thống.
-  - Kết hợp mô hình học máy `model/v2/model_v2.joblib` (`TF-IDF + Calibrated LinearSVC`); ghi ẩn danh `SHA-256` vào bảng `checks`.
-- **Gửi báo cáo lừa đảo ẩn danh (`GET /categories`, `POST /report`):**
-  - Tự động che mọi số điện thoại Việt Nam thành `<PHONE>` trong `masked_text`, băm SĐT bằng `HMAC-SHA256` (`phone_hmac`) và chống báo cáo trùng theo `text_hash` (`HTTP 409`).
-- **Tra cứu số điện thoại đã xác minh (`POST /lookup-phone`):**
-  - Chuẩn hóa và băm `HMAC-SHA256`; chỉ thống kê các báo cáo đã được quản trị viên duyệt (`status = 'approved'`).
-- **Cổng quản trị (`/admin`):**
-  - Xác thực bằng mật khẩu băm (`werkzeug.security`), phiên `HttpOnly` + `SameSite=Lax`.
-  - Xem thống kê tổng quan, lọc & duyệt/từ chối báo cáo, thêm/cập nhật danh mục nhóm lừa đảo.
-- **Bảo mật vận hành:**
-  - Truy vấn SQL tham số hóa (`%s`), chống XSS phía client (`escapeHtml`), Rate Limiting theo IP (`30` lượt/phút cho `/analyze-content`, `10` lượt/phút cho `/report`), HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), mặc định `debug=False` trên `127.0.0.1:5000`.
-  - Hai route mở rộng tương lai (`POST /scan-url`, `POST /scan-file`) trả rõ `HTTP 501 Not Implemented`.
+A **Python Flask + PostgreSQL** web application designed to detect Vietnamese scam messages using a **Hybrid Engine (Anti-Evasion Normalization + Behavioral Rules + Machine Learning)**, protect user privacy by design (zero storage of raw messages or raw phone numbers), enable anonymized community reporting, provide verified phone number lookups, and support an administrative moderation portal.
 
 ---
 
-## 2. Cấu trúc thư mục chính
+## 1. Project Overview & Core Features
+
+- **Real-Time Scam Message Inspection (`POST /analyze-content`):**
+  - **Anti-Evasion Normalization:** Applies Unicode NFC, removes zero-width characters, merges separated characters (e.g., `O.T.P`, `v_c_b`, `n g a n   h a n g`), normalizes token-level leetspeak while preserving URLs/numbers, and runs parallel accent-stripped matching.
+  - **Hybrid Detection Engine:** Combines protocol-free/variant domain spoofing detection (`suspicious_domains`), 4-cluster behavioral rules across **6 Vietnamese scam categories** (Banking, Job, Fake Delivery, Phishing, Prize, and Authority/Government Impersonation), a Safe-Context Guard protecting legitimate OTP/safety advisories, psychological manipulation tactic explanations (`scam_tactics`), and `model/v2/model_v2.joblib` (`TF-IDF char_wb + Calibrated LinearSVC`).
+  - **Anonymous Logging:** Stores only the `SHA-256` hash of normalized text, risk score, category, and latency in PostgreSQL (`checks`).
+- **Anonymized Scam Reporting (`GET /categories`, `POST /report`):**
+  - Automatically masks Vietnamese phone numbers as `<PHONE>` in `masked_text`, computes a keyed `HMAC-SHA256` digest (`phone_hmac`), prevents duplicate active reports via `text_hash` (`HTTP 409`), and saves new reports in `pending` status.
+- **Verified Phone Number Lookup (`POST /lookup-phone`):**
+  - Normalizes and hashes phone numbers with `HMAC-SHA256`, counting **only** administrator-approved reports (`status = 'approved'`) to prevent unverified defamation.
+- **Administrative Moderation Portal (`/admin`):**
+  - Authenticated via salted password hashes (`werkzeug.security`) with `HttpOnly` and `SameSite=Lax` session cookies.
+  - Provides quick KPI statistics, status filtering, report approval/rejection, and scam category management.
+- **Security Hardening:**
+  - 100% parameterized SQL (`%s` via `psycopg2`), client-side XSS escaping (`escapeHtml`), per-IP rate limiting (`30 req/min` on `/analyze-content`, `10 req/min` on `/report` → `HTTP 429`), HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), safe runtime defaults (`FLASK_DEBUG=false`, `127.0.0.1:5000`), and explicit `HTTP 501 Not Implemented` for future placeholder routes (`POST /scan-url`, `POST /scan-file`).
+
+---
+
+## 2. Directory Structure
 
 ```text
 scam-project/
-├── app.py                              # Ứng dụng Flask (Web UI, Public APIs, Admin APIs, Security)
-├── requirements.txt                    # Danh sách thư viện Python
-├── .env.example                        # Mẫu biến môi trường (không commit .env thật)
+├── app.py                              # Flask application (Web UI, Public APIs, Admin APIs, Security)
+├── requirements.txt                    # Python dependencies
+├── .env.example                        # Environment variable template (never commit real .env)
 ├── db/
-│   ├── schema.sql                      # Lược đồ 4 bảng PostgreSQL + 6 nhóm lừa đảo mặc định
-│   ├── migrate_v2_phone_hmac.sql       # Migration cột phone_hmac & chỉ mục tra cứu
-│   └── db.py                           # Kết nối PostgreSQL, che <PHONE>, băm HMAC-SHA256
+│   ├── schema.sql                      # 4 PostgreSQL tables + 6 default scam categories
+│   ├── migrate_v2_phone_hmac.sql       # Migration adding phone_hmac column & lookup index
+│   └── db.py                           # PostgreSQL connection, <PHONE> masking, HMAC-SHA256 helpers
 ├── scanner/
-│   └── message_scanner.py              # Engine phân tích lai (Luật hành vi, tên miền giả, ML v2)
+│   └── message_scanner.py              # Hybrid Anti-Scam Engine (Behavioral Rules, Domains, ML v2)
 ├── model/
-│   ├── v2/                             # Mô hình học máy hiện hành (model_v2.joblib + metadata)
-│   └── v1/                             # Mô hình v1 lưu đối chứng
+│   ├── v2/                             # Active ML v2 artifacts (model_v2.joblib + metadata)
+│   └── v1/                             # Baseline v1 artifacts retained for benchmarking
 ├── scripts/
-│   ├── text_normalize.py               # Chuẩn hóa NFC & khử biến thể lách luật
-│   ├── create_admin.py                 # CLI tạo/cập nhật tài khoản admin (mật khẩu băm)
-│   ├── export_approved_reports.py      # CLI xuất báo cáo đã duyệt ra CSV (UTF-8-SIG)
-│   └── generate_week6_diagrams.py      # Script sinh sơ đồ kiến trúc C4 & ERD
+│   ├── text_normalize.py               # Unicode NFC & anti-evasion text normalization
+│   ├── create_admin.py                 # CLI tool to create/update hashed admin accounts
+│   ├── export_approved_reports.py      # CLI tool to export approved reports to UTF-8-SIG CSV
+│   ├── generate_week6_diagrams.py      # Generator for C1, C2, and ERD diagrams
+│   └── build_week12_slides.py          # Generator for Week 12 trial defense slides & charts
 ├── templates/
-│   ├── index.html                      # Giao diện người dùng (3 tab + bài viết cảnh báo)
-│   └── admin.html                      # Giao diện quản trị /admin
+│   ├── index.html                      # 3-tab user interface + scam alert articles modal
+│   └── admin.html                      # Administrator moderation dashboard (/admin)
 ├── static/
-│   ├── main.js                         # Xử lý tương tác phía client + escapeHtml
-│   └── style.css                       # Giao diện CSS (3 chủ đề Ocean / Cyber / Circuit)
+│   ├── main.js                         # Client-side API logic + escapeHtml() XSS protection
+│   └── style.css                       # Responsive stylesheet (Ocean / Cyber / Circuit themes)
 ├── tests/
-│   ├── test_full_system.py             # Bộ kiểm thử tự động toàn hệ thống (TC-01..TC-23)
-│   └── test_cases_functional.md        # Bảng ghi nhận kết quả kiểm thử
-├── docs/
-│   ├── week6_diagrams/                 # Sơ đồ C1, C2 và ERD nộp bài Week 6
-│   └── week7_proof/                    # Ảnh bằng chứng chạy thực tế & kiểm thử Week 7
-└── reports/                            # Báo cáo đánh giá mô hình, độ trễ & bảo mật
+│   ├── test_full_system.py             # End-to-end automated test suite (TC-01..TC-23)
+│   └── test_cases_functional.md        # Functional & security test case log
+├── docs/                               # Architecture diagrams, proof screenshots, reports & slides
+└── reports/                            # Model evaluation, latency & security evidence reports
 ```
 
 ---
 
-## 3. Yêu cầu môi trường
+## 3. Prerequisites
 
-- **Python:** 3.10 trở lên (khuyến nghị Python 3.11 – 3.14)
-- **PostgreSQL:** 14 trở lên (cơ sở dữ liệu tên `anti_scam`)
-- **Hệ điều hành:** Windows / Linux / macOS
+- **Python:** 3.10 or higher (recommended Python 3.11 – 3.14)
+- **PostgreSQL:** 14 or higher (database name: `anti_scam`)
+- **Operating System:** Windows / Linux / macOS
 
 ---
 
-## 4. Hướng dẫn cài đặt & chạy từ đầu (How to Run)
+## 4. Step-by-Step Setup & How to Run
 
-### Bước 1: Clone repository & cài đặt thư viện
+### Step 1: Clone the Repository & Install Dependencies
 ```powershell
-git clone <URL_REPOSITORY_CUA_BAN>
-cd scam-project
+git clone https://github.com/truongkhoi29072005-lab/anti-scam-assistant.git
+cd anti-scam-assistant
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### Bước 2: Tạo cơ sở dữ liệu PostgreSQL & khởi tạo bảng
+### Step 2: Create the PostgreSQL Database & Initialize Schema
 ```powershell
 psql -U postgres -c "CREATE DATABASE anti_scam;"
 psql -U postgres -d anti_scam -f db/schema.sql
 psql -U postgres -d anti_scam -f db/migrate_v2_phone_hmac.sql
 ```
 
-### Bước 3: Tạo tệp `.env` từ `.env.example`
+### Step 3: Configure `.env` from `.env.example`
 ```powershell
 Copy-Item .env.example .env
 ```
-Mở `.env` và điền đầy đủ giá trị tương ứng (tuyệt đối **không commit `.env`** lên Git):
+Edit `.env` with your local credentials and strong random secrets (**never commit `.env`** to Git):
 
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/anti_scam
-FLASK_SECRET_KEY=<chuoi-bi-mat-ngau-nhien-cho-session>
-PHONE_HMAC_SECRET=<chuoi-bi-mat-ngau-nhien-cho-hmac-sdt>
+FLASK_SECRET_KEY=<strong-random-session-secret>
+PHONE_HMAC_SECRET=<strong-random-hmac-secret>
 
 # Optional server runtime settings (safe defaults shown)
 FLASK_DEBUG=false
@@ -104,27 +102,27 @@ FLASK_HOST=127.0.0.1
 FLASK_PORT=5000
 ```
 
-### Bước 4: Tạo tài khoản quản trị viên
+### Step 4: Create an Administrator Account
 ```powershell
 python scripts/create_admin.py --email admin@antiscam.local
 ```
-*(Nhập mật khẩu ẩn qua dòng lệnh; mật khẩu được băm an toàn bằng `werkzeug.security` trước khi lưu vào bảng `admins`.)*
+*(Prompts securely for a hidden password via `getpass` and stores a salted `werkzeug.security` hash in the `admins` table.)*
 
-### Bước 5: Chạy ứng dụng web
+### Step 5: Launch the Application
 ```powershell
 python app.py
 ```
-Sau khi máy chủ khởi động (`Debug mode: off`), mở trình duyệt truy cập:
-- **Giao diện người dùng:** `http://127.0.0.1:5000`
-- **Cổng quản trị viên:** `http://127.0.0.1:5000/admin`
+Once running (`Debug mode: off`), open in your browser:
+- **End-User Portal:** `http://127.0.0.1:5000`
+- **Admin Dashboard:** `http://127.0.0.1:5000/admin`
 
 ---
 
-## 5. Chạy bộ kiểm thử tự động
+## 5. Automated Test Suite
 
 ```powershell
 python -X utf8 tests/test_full_system.py
 ```
 
-- Kết quả hiện tại: **23/23 Đạt, 0/23 Không đạt** (`TC-01` đến `TC-23`, bao phủ phân tích tin nhắn, biến thể lách luật, tên miền giả không `http://`, tin OTP/khuyến cáo chính thống, gửi báo cáo che `<PHONE>`, chống trùng `409`, tra cứu SĐT `HMAC-SHA256`, xác thực & quản trị `/admin`, Security Headers, Rate Limit `429`, và `501` cho route chưa triển khai).
-- Script tự động dọn sạch toàn bộ bản ghi kiểm thử khỏi PostgreSQL sau khi chạy xong.
+- **Verified Status:** **23 / 23 Passed (`0 Failed`)** covering `TC-01` through `TC-23` (message classification, anti-evasion variants, protocol-free spoofed domains, legitimate OTP/advisory protection, `<PHONE>` masking, duplicate `409`, `HMAC-SHA256` phone lookup, admin auth `401`, Security Headers, IP rate limiting `429`, and `501` unimplemented routes).
+- All temporary test records are automatically cleaned up from PostgreSQL after each run.
