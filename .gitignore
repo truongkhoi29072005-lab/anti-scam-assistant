@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+~$*
 .venv/
 venv/
 .DS_Store
@@ -12,9 +14,3 @@ exports/
 dataset_candidate/
 static/uploads/*
 !static/uploads/.gitkeep
-
-slides/*.pptx
-
-slides/*.pptx
-
-slides/*.pptx
