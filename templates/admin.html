@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token or '' }}">
     <title>Quản trị — Anti-Scam Assistant</title>
 
     <script>
@@ -221,6 +222,34 @@
         }
 
         let currentStatusFilter = "all";
+        let adminCsrfToken = (document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "").trim();
+
+        function setCsrfToken(token) {
+            adminCsrfToken = (token || "").trim();
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta) meta.setAttribute("content", adminCsrfToken);
+        }
+
+        function getAdminHeaders(includeJson = true) {
+            const headers = {};
+            if (includeJson) headers["Content-Type"] = "application/json";
+            if (adminCsrfToken) headers["X-CSRF-Token"] = adminCsrfToken;
+            return headers;
+        }
+
+        async function ensureCsrfToken() {
+            if (adminCsrfToken) return adminCsrfToken;
+            try {
+                const resp = await fetch("/api/admin/csrf", { cache: "no-store" });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    setCsrfToken(data.csrf_token || "");
+                }
+            } catch (err) {
+                console.error("Failed to fetch CSRF token:", err);
+            }
+            return adminCsrfToken;
+        }
 
         function escapeHtml(str) {
             return String(str ?? "")
@@ -257,6 +286,7 @@
                     showFeedback("loginFeedback", data.error || "Đăng nhập thất bại.", true);
                     return;
                 }
+                setCsrfToken(data.csrf_token || "");
                 document.getElementById("loginPanel").classList.add("hidden");
                 document.getElementById("reportsPanel").classList.remove("hidden");
                 document.getElementById("logoutBtn").classList.remove("hidden");
@@ -269,8 +299,15 @@
             }
         }
 
-        async function adminLogout() {
-            await fetch("/admin/logout", { method: "POST" });
+        async function adminLogout(skipServerCall = false) {
+            if (!skipServerCall) {
+                await ensureCsrfToken();
+                await fetch("/admin/logout", {
+                    method: "POST",
+                    headers: getAdminHeaders(false)
+                });
+            }
+            setCsrfToken("");
             document.getElementById("reportsPanel").classList.add("hidden");
             document.getElementById("logoutBtn").classList.add("hidden");
             document.getElementById("loginPanel").classList.remove("hidden");
@@ -311,7 +348,7 @@
                 const resp = await fetch(url, { cache: "no-store" });
                 const data = await resp.json();
                 if (resp.status === 401) {
-                    adminLogout();
+                    adminLogout(true);
                     showFeedback("loginFeedback", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", true);
                     return;
                 }
@@ -358,9 +395,10 @@
 
         async function reviewReport(reportId, action) {
             try {
+                await ensureCsrfToken();
                 const resp = await fetch(`/api/admin/reports/${reportId}/review`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: getAdminHeaders(true),
                     body: JSON.stringify({ action })
                 });
                 const data = await resp.json();
@@ -421,9 +459,10 @@
             const name_vi = nameEl ? nameEl.value.trim() : "";
 
             try {
+                await ensureCsrfToken();
                 const resp = await fetch("/api/admin/categories", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: getAdminHeaders(true),
                     body: JSON.stringify({ code, name_vi })
                 });
                 const data = await resp.json();
@@ -444,9 +483,10 @@
             const input = document.getElementById(`cat-name-${catId}`);
             const name_vi = input ? input.value.trim() : "";
             try {
+                await ensureCsrfToken();
                 const resp = await fetch(`/api/admin/categories/${catId}`, {
                     method: "PUT",
-                    headers: { "Content-Type": "application/json" },
+                    headers: getAdminHeaders(true),
                     body: JSON.stringify({ name_vi })
                 });
                 const data = await resp.json();
@@ -471,7 +511,7 @@
             initTheme();
             const panel = document.getElementById("reportsPanel");
             if (panel && !panel.classList.contains("hidden")) {
-                refreshAllAdmin();
+                ensureCsrfToken().then(() => refreshAllAdmin());
             }
         });
     </script>

@@ -13,7 +13,6 @@ column so `--cleanup` removes them cleanly without touching any other data.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import sys
 from pathlib import Path
 
@@ -27,6 +26,7 @@ from db.db import (  # noqa: E402
     get_categories,
     get_conn,
     hash_phone_hmac,
+    hash_text_hmac,
     mask_vietnamese_phones,
     normalize_vn_phone,
     review_report,
@@ -112,7 +112,7 @@ def cmd_seed() -> int:
             return 1
 
         normalized_text = norm(item["raw_message"])
-        text_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+        text_hash = hash_text_hmac(normalized_text)
         masked_text = mask_vietnamese_phones(normalized_text)
         normalized_phone = normalize_vn_phone(item["phone"])
         if not normalized_phone:
