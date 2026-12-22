@@ -1,9 +1,10 @@
-"""Full-system automated functional & security test suite (TC-01 through TC-23).
+"""Full-system automated functional & security test suite (TC-01 through TC-24).
 
 Runs against Flask app.test_client() and cleans up all temporary DB records
 (checks, reports, admins, test categories) created during the test run so no dummy rows remain.
 """
 
+import hashlib
 import os
 import secrets
 import sys
@@ -26,7 +27,8 @@ if not os.environ.get("PHONE_HMAC_SECRET"):
 from werkzeug.security import generate_password_hash  # noqa: E402
 
 from app import app, reset_rate_limits  # noqa: E402
-from db.db import get_conn, upsert_admin  # noqa: E402
+from db.db import get_conn, hash_text_hmac, upsert_admin  # noqa: E402
+from scripts.text_normalize import norm  # noqa: E402
 
 
 def get_max_check_id() -> int:
@@ -81,23 +83,37 @@ def main() -> None:
             )
             record(tc_id, desc, ok, detail)
 
-        # TC-06: POST /report valid with VN phone -> HTTP 201, pending, <PHONE> masked
+        # TC-06: POST /report valid with VN phone -> HTTP 201, pending, <PHONE> masked, keyed HMAC-SHA256 text_hash
         rep_msg = f"MB Bank thông báo khóa tài khoản, gọi ngay {test_phone} để xác minh"
         r6 = client.post("/report", json={"message": rep_msg, "category_id": 1, "comment": "auto test tc-06"})
         d6 = r6.get_json() or {}
+        stored_text_hash = None
         if r6.status_code == 201:
             created_report_id = d6.get("report_id")
+            conn_chk = get_conn()
+            try:
+                with conn_chk.cursor() as cur_chk:
+                    cur_chk.execute("SELECT text_hash FROM reports WHERE id = %s", (created_report_id,))
+                    row_chk = cur_chk.fetchone()
+                    stored_text_hash = row_chk[0] if row_chk else None
+            finally:
+                conn_chk.close()
+        expected_hmac_hash = hash_text_hmac(norm(rep_msg))
+        unkeyed_sha256_hash = hashlib.sha256(norm(rep_msg).encode("utf-8")).hexdigest()
         ok6 = (
             r6.status_code == 201
             and d6.get("status") == "pending"
             and test_phone not in str(d6.get("masked_text", ""))
             and "<PHONE>" in str(d6.get("masked_text", ""))
+            and stored_text_hash == expected_hmac_hash
+            and stored_text_hash != unkeyed_sha256_hash
         )
         record(
             "TC-06",
-            "Gửi báo cáo hợp lệ có SĐT VN (POST /report)",
+            "Gửi báo cáo hợp lệ có SĐT VN & text_hash HMAC-SHA256 (POST /report)",
             ok6,
-            f"HTTP {r6.status_code}, status={d6.get('status')}, masked_text={d6.get('masked_text')!r}",
+            f"HTTP {r6.status_code}, status={d6.get('status')}, masked_text={d6.get('masked_text')!r}, "
+            f"keyed_hmac_ok={stored_text_hash == expected_hmac_hash and stored_text_hash != unkeyed_sha256_hash}",
         )
 
         # TC-07: POST /report empty message or invalid category_id -> HTTP 400
@@ -133,27 +149,32 @@ def main() -> None:
             f"HTTP {r9.status_code}, error={(r9.get_json() or {}).get('error')}",
         )
 
-        # TC-10: Admin login with hashed password & approve report -> status=approved, reviewed_at set
+        # TC-10: Admin login with hashed password & approve report (with X-CSRF-Token) -> status=approved, reviewed_at set
         adm = upsert_admin(test_admin_email, generate_password_hash(test_admin_pw), "admin")
         created_admin_id = adm["id"]
         r10_login = client.post("/admin/login", json={"email": test_admin_email, "password": test_admin_pw})
+        d10_login = r10_login.get_json() or {}
+        admin_csrf_token = d10_login.get("csrf_token") or ""
+        csrf_headers = {"X-CSRF-Token": admin_csrf_token}
         r10_rev = client.post(
             f"/api/admin/reports/{created_report_id}/review",
             json={"action": "approve"},
+            headers=csrf_headers,
         )
         d10 = r10_rev.get_json() or {}
         ok10 = (
             r10_login.status_code == 200
+            and bool(admin_csrf_token)
             and r10_rev.status_code == 200
             and d10.get("status") == "approved"
             and bool(d10.get("reviewed_at"))
         )
         record(
             "TC-10",
-            "Admin đăng nhập (password hash) và duyệt báo cáo",
+            "Admin đăng nhập (password hash + CSRF token) và duyệt báo cáo",
             ok10,
-            f"login=HTTP {r10_login.status_code}, review=HTTP {r10_rev.status_code}, "
-            f"status={d10.get('status')}, reviewed_at={d10.get('reviewed_at')}",
+            f"login=HTTP {r10_login.status_code} (csrf_issued={bool(admin_csrf_token)}), "
+            f"review=HTTP {r10_rev.status_code}, status={d10.get('status')}, reviewed_at={d10.get('reviewed_at')}",
         )
 
         # TC-11: POST /lookup-phone after admin approval -> approved_count >= 1 + category
@@ -220,6 +241,7 @@ def main() -> None:
         r14_add = client.post(
             "/api/admin/categories",
             json={"code": "__Temp Test Cat__", "name_vi": "Nhóm thử nghiệm tạm"},
+            headers=csrf_headers,
         )
         d14_add = r14_add.get_json() or {}
         if r14_add.status_code == 201 and d14_add.get("category"):
@@ -228,6 +250,7 @@ def main() -> None:
         r14_dup = client.post(
             "/api/admin/categories",
             json={"code": "__Temp Test Cat__", "name_vi": "Trùng mã"},
+            headers=csrf_headers,
         )
 
         r14_upd = None
@@ -236,6 +259,7 @@ def main() -> None:
             r14_upd = client.put(
                 f"/api/admin/categories/{created_category_id}",
                 json={"name_vi": "Nhóm thử nghiệm đã sửa"},
+                headers=csrf_headers,
             )
             d14_upd = r14_upd.get_json() or {}
 
@@ -488,6 +512,37 @@ def main() -> None:
             f"risk_score={d23.get('risk_score')}, category={d23.get('category')}",
         )
 
+        # TC-24: CSRF protection on state-changing admin routes (missing/invalid X-CSRF-Token -> HTTP 403)
+        r24_csrf_get = client.get("/api/admin/csrf")
+        d24_csrf_get = r24_csrf_get.get_json() or {}
+        r24_missing = client.post(
+            f"/api/admin/reports/{created_report_id}/review",
+            json={"action": "approve"},
+        )
+        r24_invalid = client.post(
+            f"/api/admin/reports/{created_report_id}/review",
+            json={"action": "approve"},
+            headers={"X-CSRF-Token": "invalid-csrf-token-value"},
+        )
+        r24_logout_missing = client.post("/admin/logout")
+        r24_logout_ok = client.post("/admin/logout", headers=csrf_headers)
+        ok24 = (
+            r24_csrf_get.status_code == 200
+            and d24_csrf_get.get("csrf_token") == admin_csrf_token
+            and r24_missing.status_code == 403
+            and r24_invalid.status_code == 403
+            and r24_logout_missing.status_code == 403
+            and r24_logout_ok.status_code == 200
+        )
+        record(
+            "TC-24",
+            "Bảo vệ CSRF trên route quản trị (thiếu/sai X-CSRF-Token -> HTTP 403)",
+            ok24,
+            f"csrf_ep=HTTP {r24_csrf_get.status_code}, missing=HTTP {r24_missing.status_code}, "
+            f"invalid=HTTP {r24_invalid.status_code}, logout_no_csrf=HTTP {r24_logout_missing.status_code}, "
+            f"logout_ok=HTTP {r24_logout_ok.status_code}",
+        )
+
     finally:
         # Clean up ALL test records inserted into checks, reports, admins, scam_categories
         conn = get_conn()
@@ -510,7 +565,7 @@ def main() -> None:
             conn.close()
 
     # Print summary table
-    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-23) ===")
+    print("\n=== FULL SYSTEM TEST RESULTS (TC-01 .. TC-24) ===")
     passed_cnt = sum(1 for r in results if r[2] == "Đạt")
     for tc_id, desc, status, detail in results:
         print(f"{tc_id} | {status:9s} | {desc} | {detail}")

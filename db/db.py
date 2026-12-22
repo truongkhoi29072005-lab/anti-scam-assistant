@@ -1,13 +1,17 @@
-"""PostgreSQL database connection, privacy masking, HMAC phone hashing, and parameterized query helpers."""
+"""PostgreSQL database connection, privacy masking, keyed HMAC hashing, and parameterized query helpers."""
 
 import hashlib
 import hmac
+import logging
 import os
 import re
 from dotenv import load_dotenv
 import psycopg2
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
+_TEXT_HMAC_FALLBACK_WARNED = False
 
 VN_PHONE_RE = re.compile(r"(?<!\d)(?:\+84|84|0)(?:[\s.\-]?\d){9,10}(?!\d)")
 NORMALIZED_VN_PHONE_RE = re.compile(r"^0\d{9,10}$")
@@ -54,6 +58,42 @@ def hash_phone_hmac(normalized_phone: str) -> str:
     ).hexdigest()
 
 
+def hash_text_hmac(normalized_text: str) -> str:
+    """Compute keyed HMAC-SHA256 hex digest of normalized message text using TEXT_HMAC_SECRET.
+
+    If TEXT_HMAC_SECRET is not separately configured in the local environment, safely falls back to
+    PHONE_HMAC_SECRET (or FLASK_SECRET_KEY) and emits a one-time warning. Never uses a hardcoded secret.
+    """
+    global _TEXT_HMAC_FALLBACK_WARNED
+    secret = os.environ.get("TEXT_HMAC_SECRET")
+    if not secret:
+        fallback_name = None
+        for env_name in ("PHONE_HMAC_SECRET", "FLASK_SECRET_KEY"):
+            candidate = os.environ.get(env_name)
+            if candidate:
+                secret = candidate
+                fallback_name = env_name
+                break
+        if not secret:
+            raise RuntimeError(
+                "TEXT_HMAC_SECRET environment variable is not set "
+                "(and no fallback PHONE_HMAC_SECRET/FLASK_SECRET_KEY is configured)."
+            )
+        if not _TEXT_HMAC_FALLBACK_WARNED:
+            warn_msg = (
+                f"[SECURITY WARNING] TEXT_HMAC_SECRET is not set; falling back to "
+                f"{fallback_name} for keyed HMAC-SHA256 text hashing. "
+                f"Set a dedicated TEXT_HMAC_SECRET in .env."
+            )
+            logger.warning(warn_msg)
+            _TEXT_HMAC_FALLBACK_WARNED = True
+    return hmac.new(
+        secret.encode("utf-8"),
+        str(normalized_text).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
 def get_conn():
     """Return a new PostgreSQL connection using DATABASE_URL from environment."""
     database_url = os.environ.get("DATABASE_URL")
@@ -71,7 +111,7 @@ def log_check(
 ) -> None:
     """Insert a check record into checks table using parameterized %s queries only.
 
-    Never stores raw text; only stores SHA-256 text_hash of normalized message.
+    Never stores raw text; only stores keyed HMAC-SHA256 text_hash of normalized message.
     """
     conn = get_conn()
     try:

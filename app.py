@@ -7,11 +7,12 @@ from flask import (
 )
 
 from collections import defaultdict, deque
-import hashlib
+import hmac
 import joblib
 import logging
 import os
 import re
+import secrets
 import threading
 import time
 
@@ -28,6 +29,7 @@ from db.db import (
     get_admin_stats,
     get_categories,
     hash_phone_hmac,
+    hash_text_hmac,
     list_reports_for_admin,
     log_check,
     lookup_approved_phone,
@@ -235,7 +237,7 @@ def analyze_content():
             )
 
         try:
-            text_hash = hashlib.sha256(norm(message).encode("utf-8")).hexdigest()
+            text_hash = hash_text_hmac(norm(message))
             log_check(
                 text_hash=text_hash,
                 risk_level=result.get("risk_level"),
@@ -354,7 +356,7 @@ def submit_report():
             return jsonify({"error": "Nhóm lừa đảo đã chọn không tồn tại."}), 400
 
         normalized_text = norm(stripped_message)
-        text_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+        text_hash = hash_text_hmac(normalized_text)
 
         existing = find_active_report_by_hash(text_hash)
         if existing is not None:
@@ -449,9 +451,42 @@ def _is_admin_logged_in() -> bool:
     return session.get("admin_id") is not None
 
 
+def _get_or_create_csrf_token() -> str:
+    token = session.get("csrf_token")
+    if not isinstance(token, str) or not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+def _verify_csrf_token() -> bool:
+    expected = session.get("csrf_token")
+    provided = request.headers.get("X-CSRF-Token", "")
+    if (
+        not isinstance(expected, str)
+        or not expected
+        or not isinstance(provided, str)
+        or not provided
+    ):
+        return False
+    return hmac.compare_digest(expected, provided)
+
+
 @app.route("/admin", methods=["GET"])
 def admin_page():
-    return render_template("admin.html", admin_email=session.get("admin_email"))
+    csrf_token = _get_or_create_csrf_token() if _is_admin_logged_in() else ""
+    return render_template(
+        "admin.html",
+        admin_email=session.get("admin_email"),
+        csrf_token=csrf_token,
+    )
+
+
+@app.route("/api/admin/csrf", methods=["GET"])
+def admin_csrf():
+    if not _is_admin_logged_in():
+        return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    return jsonify({"csrf_token": _get_or_create_csrf_token()}), 200
 
 
 @app.route("/admin/login", methods=["POST"])
@@ -477,10 +512,13 @@ def admin_login():
         session["admin_id"] = admin["id"]
         session["admin_email"] = admin["email"]
         session["admin_role"] = admin["role"]
+        csrf_token = secrets.token_urlsafe(32)
+        session["csrf_token"] = csrf_token
 
         return jsonify({
             "message": "Đăng nhập quản trị thành công.",
             "admin": {"id": admin["id"], "email": admin["email"], "role": admin["role"]},
+            "csrf_token": csrf_token,
         }), 200
 
     except Exception as e:
@@ -490,6 +528,8 @@ def admin_login():
 
 @app.route("/admin/logout", methods=["POST"])
 def admin_logout():
+    if _is_admin_logged_in() and not _verify_csrf_token():
+        return jsonify({"error": "Thiếu hoặc sai mã bảo mật CSRF token."}), 403
     session.clear()
     return jsonify({"message": "Đã đăng xuất."}), 200
 
@@ -527,6 +567,8 @@ def admin_list_reports():
 def admin_create_category():
     if not _is_admin_logged_in():
         return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    if not _verify_csrf_token():
+        return jsonify({"error": "Thiếu hoặc sai mã bảo mật CSRF token."}), 403
     try:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
@@ -556,6 +598,8 @@ def admin_create_category():
 def admin_update_category(cat_id: int):
     if not _is_admin_logged_in():
         return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    if not _verify_csrf_token():
+        return jsonify({"error": "Thiếu hoặc sai mã bảo mật CSRF token."}), 403
     try:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
@@ -582,6 +626,8 @@ def admin_update_category(cat_id: int):
 def admin_review_report(report_id: int):
     if not _is_admin_logged_in():
         return jsonify({"error": "Chưa đăng nhập quản trị viên."}), 401
+    if not _verify_csrf_token():
+        return jsonify({"error": "Thiếu hoặc sai mã bảo mật CSRF token."}), 403
     try:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
