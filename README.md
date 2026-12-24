@@ -9,16 +9,16 @@ A **Python Flask + PostgreSQL** web application designed to detect Vietnamese sc
 - **Real-Time Scam Message Inspection (`POST /analyze-content`):**
   - **Anti-Evasion Normalization:** Applies Unicode NFC, removes zero-width characters, merges separated characters (e.g., `O.T.P`, `v_c_b`, `n g a n   h a n g`), normalizes token-level leetspeak while preserving URLs/numbers, and runs parallel accent-stripped matching.
   - **Hybrid Detection Engine:** Combines protocol-free/variant domain spoofing detection (`suspicious_domains`), 4-cluster behavioral rules across **6 Vietnamese scam categories** (Banking, Job, Fake Delivery, Phishing, Prize, and Authority/Government Impersonation), a Safe-Context Guard protecting legitimate OTP/safety advisories, psychological manipulation tactic explanations (`scam_tactics`), and `model/v2/model_v2.joblib` (`TF-IDF char_wb + Calibrated LinearSVC`).
-  - **Anonymous Logging:** Stores only the `SHA-256` hash of normalized text, risk score, category, and latency in PostgreSQL (`checks`).
+  - **Anonymous Logging:** Stores only the keyed `HMAC-SHA256` hash (`text_hash`, using `TEXT_HMAC_SECRET`) of normalized text, risk score, category, and latency in PostgreSQL (`checks`).
 - **Anonymized Scam Reporting (`GET /categories`, `POST /report`):**
-  - Automatically masks Vietnamese phone numbers as `<PHONE>` in `masked_text`, computes a keyed `HMAC-SHA256` digest (`phone_hmac`), prevents duplicate active reports via `text_hash` (`HTTP 409`), and saves new reports in `pending` status.
+  - Automatically masks Vietnamese phone numbers as `<PHONE>` in `masked_text`, computes keyed `HMAC-SHA256` digests for both normalized text (`text_hash`) and phone numbers (`phone_hmac`), prevents duplicate active reports via `text_hash` (`HTTP 409`), and saves new reports in `pending` status.
 - **Verified Phone Number Lookup (`POST /lookup-phone`):**
-  - Normalizes and hashes phone numbers with `HMAC-SHA256`, counting **only** administrator-approved reports (`status = 'approved'`) to prevent unverified defamation.
+  - Normalizes and hashes phone numbers with keyed `HMAC-SHA256`, counting **only** administrator-approved reports (`status = 'approved'`) to prevent unverified defamation.
 - **Administrative Moderation Portal (`/admin`):**
-  - Authenticated via salted password hashes (`werkzeug.security`) with `HttpOnly` and `SameSite=Lax` session cookies.
+  - Authenticated via salted password hashes (`werkzeug.security`) with `HttpOnly` and `SameSite=Lax` session cookies, plus Synchronizer `X-CSRF-Token` validation (`hmac.compare_digest` → `HTTP 403` on missing/invalid tokens) across all state-changing admin routes.
   - Provides quick KPI statistics, status filtering, report approval/rejection, and scam category management.
 - **Security Hardening:**
-  - 100% parameterized SQL (`%s` via `psycopg2`), client-side XSS escaping (`escapeHtml`), per-IP rate limiting (`30 req/min` on `/analyze-content`, `10 req/min` on `/report` → `HTTP 429`), HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), safe runtime defaults (`FLASK_DEBUG=false`, `127.0.0.1:5000`), and explicit `HTTP 501 Not Implemented` for future placeholder routes (`POST /scan-url`, `POST /scan-file`).
+  - All SQL queries are parameterized (`%s` via `psycopg2`), client-side XSS escaping (`escapeHtml`), per-IP rate limiting (`30 req/min` on `/analyze-content`, `10 req/min` on `/report` → `HTTP 429`), HTTP Security Headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), safe runtime defaults (`FLASK_DEBUG=false`, `127.0.0.1:5000`), and explicit `HTTP 501 Not Implemented` for future placeholder routes (`POST /scan-url`, `POST /scan-file`).
 
 ---
 
@@ -42,18 +42,20 @@ scam-project/
 │   ├── text_normalize.py               # Unicode NFC & anti-evasion text normalization
 │   ├── create_admin.py                 # CLI tool to create/update hashed admin accounts
 │   ├── export_approved_reports.py      # CLI tool to export approved reports to UTF-8-SIG CSV
-│   ├── generate_week6_diagrams.py      # Generator for C1, C2, and ERD diagrams
-│   └── build_week12_slides.py          # Generator for Week 12 trial defense slides & charts
+│   ├── prepare_final_demo_data.py      # CLI helper (--seed / --status / --cleanup) for live defense demo
+│   ├── generate_week15_diagrams.py     # Generator for C1, C2, C3, and ERD diagrams (300 DPI)
+│   ├── build_week15_final_report.py    # Generator for final 62-page report (.docx & Word COM .pdf)
+│   └── build_final_defense_slides.py   # Generator for 14-slide final defense deck (.pptx & PowerPoint COM .pdf)
 ├── templates/
 │   ├── index.html                      # 3-tab user interface + scam alert articles modal
-│   └── admin.html                      # Administrator moderation dashboard (/admin)
+│   └── admin.html                      # Administrator moderation dashboard (/admin) with X-CSRF-Token
 ├── static/
 │   ├── main.js                         # Client-side API logic + escapeHtml() XSS protection
 │   └── style.css                       # Responsive stylesheet (Ocean / Cyber / Circuit themes)
 ├── tests/
-│   ├── test_full_system.py             # End-to-end automated test suite (TC-01..TC-23)
+│   ├── test_full_system.py             # End-to-end automated test suite (TC-01..TC-24)
 │   └── test_cases_functional.md        # Functional & security test case log
-├── docs/                               # Architecture diagrams, proof screenshots, reports & slides
+├── docs/                               # Final report, defense slides, C4/ERD diagrams & AWS certificates
 └── reports/                            # Model evaluation, latency & security evidence reports
 ```
 
@@ -94,7 +96,8 @@ Edit `.env` with your local credentials and strong random secrets (**never commi
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/anti_scam
 FLASK_SECRET_KEY=<strong-random-session-secret>
-PHONE_HMAC_SECRET=<strong-random-hmac-secret>
+TEXT_HMAC_SECRET=<strong-random-text-hmac-secret>
+PHONE_HMAC_SECRET=<strong-random-phone-hmac-secret>
 
 # Optional server runtime settings (safe defaults shown)
 FLASK_DEBUG=false
@@ -124,5 +127,5 @@ Once running (`Debug mode: off`), open in your browser:
 python -X utf8 tests/test_full_system.py
 ```
 
-- **Verified Status:** **23 / 23 Passed (`0 Failed`)** covering `TC-01` through `TC-23` (message classification, anti-evasion variants, protocol-free spoofed domains, legitimate OTP/advisory protection, `<PHONE>` masking, duplicate `409`, `HMAC-SHA256` phone lookup, admin auth `401`, Security Headers, IP rate limiting `429`, and `501` unimplemented routes).
+- **Verified Status:** **24 / 24 Passed (`0 Failed`)** covering `TC-01` through `TC-24` (message classification, anti-evasion variants, protocol-free spoofed domains, legitimate OTP/advisory protection, `<PHONE>` masking, keyed `HMAC-SHA256` duplicate `409` & phone lookup, admin auth `401`, Synchronizer `X-CSRF-Token` `403`, Security Headers, IP rate limiting `429`, and `501` unimplemented routes).
 - All temporary test records are automatically cleaned up from PostgreSQL after each run.
