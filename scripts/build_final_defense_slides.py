@@ -30,7 +30,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 import numpy as np
 from PIL import Image
 from pptx import Presentation
@@ -45,12 +45,12 @@ ASSETS_DIR = OUT_DIR / "assets"
 OUT_PPTX = OUT_DIR / "AntiScam_Final_Defense_LeTruongKhoi.pptx"
 OUT_PDF = OUT_DIR / "AntiScam_Final_Defense_LeTruongKhoi.pdf"
 
-# Canonical 62-page report diagram sources (read-only)
+# Canonical 62-page report diagram sources (read-only; C2 & C3 are rendered
+# directly into docs/final_defense/assets/ with HUTECH verb + [protocol] labels)
+HUTECH_LOGO = PROJECT_ROOT / "docs" / "week15_submission" / "diagrams" / "hutech_logo.png"
 SRC_DIAGRAMS = {
     "UseCase_Final.png": PROJECT_ROOT / "docs" / "week12_submission" / "assets" / "UseCase_Week12.png",
     "C1_System_Context_HTTP.png": PROJECT_ROOT / "docs" / "week15_submission" / "diagrams" / "C1_System_Context.png",
-    "C2_Container_HTTP.png": PROJECT_ROOT / "docs" / "week15_submission" / "diagrams" / "C2_Container.png",
-    "C3_Component_Engine.png": PROJECT_ROOT / "docs" / "week15_submission" / "diagrams" / "C3_Component_Hybrid_Engine.png",
     "ERD_Final.png": PROJECT_ROOT / "docs" / "week15_submission" / "diagrams" / "ERD_Preliminary.png",
 }
 
@@ -92,6 +92,242 @@ FOOTER_TEXT = "Anti-Scam Assistant  |  Le Truong Khoi (2380614604)  |  CMP436 �
 # ==========================================================================
 # 1. SYNC CANONICAL REPORT DIAGRAMS (READ-ONLY COPY)
 # ==========================================================================
+def _c4_setup_canvas(width: float, height: float, title: str):
+    fig, ax = plt.subplots(figsize=(width, height), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
+    ax.axis("off")
+    ax.text(0.55, height - 0.44, title, color=HEX_NAVY, fontsize=20.5, fontweight="bold", va="center", ha="left", zorder=5)
+    ax.plot([0.55, width - 0.55], [height - 0.80, height - 0.80], color="#E2E8F0", linewidth=1.2, zorder=4)
+    ax.plot([0.55, 2.15], [height - 0.80, height - 0.80], color=HEX_GOLD, linewidth=3.0, solid_capstyle="round", zorder=5)
+    return fig, ax
+
+
+def _c4_card(ax, x, y, w, h, fc, ec, lw=1.5, ls="-", rounding=0.20, zorder=4):
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle=f"round,pad=0.0,rounding_size={rounding}",
+            facecolor=fc,
+            edgecolor=ec,
+            linewidth=lw,
+            linestyle=ls,
+            zorder=zorder,
+        )
+    )
+
+
+def _c4_person(ax, x, y, w, h, title):
+    _c4_card(ax, x, y, w, h, HEX_NAVY, "#0B203F", lw=1.5, rounding=0.20, zorder=5)
+    cx = x + w / 2.0
+    iy = y + h - 0.34
+    ax.add_patch(Circle((cx, iy + 0.08), 0.12, facecolor="#FFFFFF", edgecolor="none", zorder=6))
+    ax.add_patch(
+        FancyBboxPatch(
+            (cx - 0.21, iy - 0.14),
+            0.42,
+            0.16,
+            boxstyle="round,pad=0.0,rounding_size=0.08",
+            facecolor="#FFFFFF",
+            edgecolor="none",
+            zorder=6,
+        )
+    )
+    ax.text(cx, y + 0.36, title, color="#FFFFFF", fontsize=14.8, fontweight="bold", ha="center", va="center", zorder=6)
+
+
+def _c4_box(ax, x, y, w, h, fc, ec, title, subtitle="", tech="", title_sz=15.0, tech_sz=10.6, sub_sz=11.4):
+    _c4_card(ax, x, y, w, h, fc, ec, lw=1.5, rounding=0.18, zorder=5)
+    cx = x + w / 2.0
+    if tech and subtitle:
+        ax.text(cx, y + h * 0.72, title, color="#FFFFFF", fontsize=title_sz, fontweight="bold", ha="center", va="center", zorder=6)
+        ax.text(cx, y + h * 0.44, tech, color="#DBEAFE", fontsize=tech_sz, fontfamily="Consolas", ha="center", va="center", zorder=6)
+        ax.text(cx, y + h * 0.18, subtitle, color="#F8FAFC", fontsize=sub_sz, ha="center", va="center", zorder=6)
+    elif tech:
+        ax.text(cx, y + h * 0.64, title, color="#FFFFFF", fontsize=title_sz, fontweight="bold", ha="center", va="center", zorder=6)
+        ax.text(cx, y + h * 0.30, tech, color="#DBEAFE", fontsize=tech_sz, fontfamily="Consolas", ha="center", va="center", zorder=6)
+    elif subtitle:
+        ax.text(cx, y + h * 0.64, title, color="#FFFFFF", fontsize=title_sz, fontweight="bold", ha="center", va="center", zorder=6)
+        ax.text(cx, y + h * 0.30, subtitle, color="#EFF6FF", fontsize=sub_sz, ha="center", va="center", linespacing=1.22, zorder=6)
+
+
+def _c4_database(ax, x, y, w, h, title, tech, subtitle):
+    ell_h = 0.30
+    by = y + ell_h / 2.0
+    bh = h - ell_h
+    ax.add_patch(Ellipse((x + w / 2.0, by), w, ell_h, facecolor=HEX_BLUE, edgecolor="#1D4ED8", linewidth=1.5, zorder=5))
+    ax.add_patch(Rectangle((x, by), w, bh, facecolor=HEX_BLUE, edgecolor="none", zorder=5))
+    ax.plot([x, x], [by, by + bh], color="#1D4ED8", linewidth=1.5, zorder=6)
+    ax.plot([x + w, x + w], [by, by + bh], color="#1D4ED8", linewidth=1.5, zorder=6)
+    ax.add_patch(Ellipse((x + w / 2.0, by + bh), w, ell_h, facecolor="#60A5FA", edgecolor="#1D4ED8", linewidth=1.5, zorder=7))
+    cx = x + w / 2.0
+    ax.text(cx, y + h - 0.50, title, color="#FFFFFF", fontsize=14.8, fontweight="bold", ha="center", va="center", zorder=8)
+    ax.text(cx, y + h - 0.80, tech, color="#DBEAFE", fontsize=10.6, fontfamily="Consolas", ha="center", va="center", zorder=8)
+    ax.text(cx, y + 0.26, subtitle, color="#F8FAFC", fontsize=11.2, ha="center", va="center", zorder=8)
+
+
+def _c4_arrow(ax, p1, p2, label="", label_pos=None, fontsize=10.6, bg_color="#FFFFFF"):
+    ax.add_patch(
+        FancyArrowPatch(
+            p1,
+            p2,
+            arrowstyle="-|>,head_length=9,head_width=5.5",
+            linewidth=1.8,
+            color=HEX_MUTED,
+            zorder=7,
+        )
+    )
+    if label:
+        lx, ly = label_pos if label_pos else ((p1[0] + p2[0]) / 2.0, (p1[1] + p2[1]) / 2.0)
+        ax.text(
+            lx,
+            ly,
+            label,
+            color="#334155",
+            fontsize=fontsize,
+            fontweight="semibold",
+            ha="center",
+            va="center",
+            linespacing=1.22,
+            bbox=dict(boxstyle="round,pad=0.20,rounding_size=0.08", facecolor=bg_color, edgecolor="none", alpha=0.96),
+            zorder=10,
+        )
+
+
+def _c4_legend(ax, width, y, items):
+    item_widths = [0.40 + len(lbl) * 0.115 for _, _, _, lbl in items]
+    gap = 0.72
+    total_w = sum(item_widths) + gap * (len(items) - 1)
+    cur_x = (width - total_w) / 2.0
+    cy = y + 0.22
+    for (kind, fc, ec, lbl), iw in zip(items, item_widths):
+        if kind == "box":
+            ax.add_patch(
+                FancyBboxPatch(
+                    (cur_x, cy - 0.11),
+                    0.30,
+                    0.22,
+                    boxstyle="round,pad=0.0,rounding_size=0.05",
+                    facecolor=fc,
+                    edgecolor=ec,
+                    linewidth=1.2,
+                    zorder=4,
+                )
+            )
+        elif kind == "db":
+            ax.add_patch(Rectangle((cur_x, cy - 0.08), 0.30, 0.16, facecolor=fc, edgecolor=ec, linewidth=1.0, zorder=4))
+            ax.add_patch(Ellipse((cur_x + 0.15, cy + 0.08), 0.30, 0.09, facecolor="#60A5FA", edgecolor=ec, linewidth=0.9, zorder=5))
+            ax.add_patch(Ellipse((cur_x + 0.15, cy - 0.08), 0.30, 0.09, facecolor=fc, edgecolor=ec, linewidth=0.9, zorder=4))
+        ax.text(cur_x + 0.40, cy, lbl, color="#334155", fontsize=10.8, fontweight="semibold", va="center", ha="left", zorder=4)
+        cur_x += iw + gap
+
+
+def build_slide_c2_diagram() -> Path:
+    """Render minimalist C2 Container diagram with HUTECH verb + [protocol] arrow labels
+    strictly inside docs/final_defense/assets/C2_Container_HTTP.png."""
+    W, H = 14.0, 10.45
+    fig, ax = _c4_setup_canvas(W, H, "C2 — Container Architecture")
+
+    _c4_person(ax, 2.80, 8.10, 3.30, 1.16, "End User")
+    _c4_person(ax, 7.90, 8.10, 3.30, 1.16, "Administrator")
+
+    bx, by, bw, bh = 0.70, 0.90, 12.60, 6.30
+    _c4_card(ax, bx, by, bw, bh, HEX_BG, "#94A3B8", lw=1.4, ls="--", rounding=0.20, zorder=2)
+    ax.text(bx + 0.28, by + 0.22, "Anti-Scam Assistant", color=HEX_MUTED, fontsize=10.8, fontweight="bold", ha="left", va="center", zorder=3)
+
+    _c4_box(ax, 3.90, 5.64, 6.20, 1.24, HEX_BLUE, "#1D4ED8", "Web Frontend", subtitle="User & admin UI", tech="HTML / CSS / JS")
+    _c4_box(ax, 3.90, 3.54, 6.20, 1.24, HEX_BLUE, "#1D4ED8", "Web & API Backend", subtitle="REST API, auth & privacy", tech="Python / Flask")
+    _c4_box(ax, 1.15, 1.50, 5.45, 1.24, HEX_BLUE, "#1D4ED8", "Hybrid Anti-Scam Engine", subtitle="Scam message analysis", tech="Rule + ML", title_sz=14.6)
+    _c4_database(ax, 7.40, 1.44, 5.45, 1.36, "Database", "PostgreSQL", "Reports, checks & admins")
+
+    _c4_arrow(ax, (5.00, 8.06), (5.00, 6.93), "Uses [HTTP]", label_pos=(5.00, 7.62), fontsize=10.6, bg_color="#FFFFFF")
+    _c4_arrow(ax, (9.00, 8.06), (9.00, 6.93), "Uses [HTTP]", label_pos=(9.00, 7.62), fontsize=10.6, bg_color="#FFFFFF")
+    _c4_arrow(ax, (7.00, 5.60), (7.00, 4.83), "Calls API [JSON/HTTP]", label_pos=(7.00, 5.22), fontsize=10.6, bg_color=HEX_BG)
+    _c4_arrow(ax, (5.30, 3.50), (4.05, 2.79), "Analyzes [Python]", label_pos=(4.62, 3.16), fontsize=10.4, bg_color=HEX_BG)
+    _c4_arrow(ax, (8.70, 3.50), (9.95, 2.85), "Queries [SQL]", label_pos=(9.38, 3.17), fontsize=10.4, bg_color=HEX_BG)
+
+    _c4_legend(
+        ax,
+        W,
+        0.22,
+        [
+            ("box", HEX_NAVY, "#0B203F", "Person"),
+            ("box", HEX_BLUE, "#1D4ED8", "Container"),
+            ("db", HEX_BLUE, "#1D4ED8", "Database"),
+        ],
+    )
+    out_path = ASSETS_DIR / "C2_Container_HTTP.png"
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.14, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"[OK] Generated {out_path.name} ({out_path.stat().st_size:,} bytes)")
+    return out_path
+
+
+def build_slide_c3_diagram() -> Path:
+    """Render minimalist C3 Component diagram with HUTECH verb + [protocol] entry label
+    strictly inside docs/final_defense/assets/C3_Component_Engine.png."""
+    W, H = 14.8, 10.05
+    fig, ax = _c4_setup_canvas(W, H, "C3 — Component Diagram: Hybrid Anti-Scam Engine")
+
+    _c4_box(ax, 5.20, 7.95, 4.40, 0.92, HEX_NAVY, "#0B203F", "Web & API Backend", tech="Flask", title_sz=13.8, tech_sz=10.4)
+
+    bx, by, bw, bh = 0.65, 0.88, 13.50, 6.22
+    _c4_card(ax, bx, by, bw, bh, HEX_BG, "#94A3B8", lw=1.4, ls="--", rounding=0.20, zorder=2)
+    ax.text(bx + 0.28, by + 0.22, "Hybrid Anti-Scam Engine", color=HEX_MUTED, fontsize=10.8, fontweight="bold", ha="left", va="center", zorder=3)
+
+    _c4_arrow(ax, (7.40, 7.91), (7.40, 6.79), "Passes text [Python]", label_pos=(7.40, 7.50), fontsize=10.6, bg_color="#FFFFFF")
+
+    norm_x, norm_y, norm_w, norm_h = 4.70, 5.68, 5.40, 1.06
+    _c4_box(ax, norm_x, norm_y, norm_w, norm_h, HEX_BLUE, "#1D4ED8", "Text Normalizer", subtitle="Anti-evasion & Unicode cleaning", title_sz=14.6, sub_sz=11.0)
+
+    col_w, col_h, col_y = 2.96, 1.24, 3.55
+    xs = [1.00, 4.28, 7.56, 10.84]
+    cxs = [x + col_w / 2.0 for x in xs]
+    analyzers = [
+        (HEX_BLUE, "#1D4ED8", "Domain Detector", "Fake URLs & brands"),
+        (HEX_BLUE, "#1D4ED8", "Safe-Context Guard", "Legitimate OTP filter"),
+        (HEX_BLUE, "#1D4ED8", "Behavioral Rules", "Scam tactics & types"),
+        (HEX_TEAL, "#155E75", "ML Classifier", "TF-IDF + LinearSVC"),
+    ]
+    for x0, (fc, ec, title, sub) in zip(xs, analyzers):
+        _c4_box(ax, x0, col_y, col_w, col_h, fc, ec, title, subtitle=sub, title_sz=13.2, sub_sz=10.4)
+
+    bus_top_y = 5.20
+    ax.plot([7.40, 7.40], [norm_y, bus_top_y], color=HEX_MUTED, linewidth=1.8, zorder=6)
+    ax.plot([cxs[0], cxs[-1]], [bus_top_y, bus_top_y], color=HEX_MUTED, linewidth=1.8, zorder=6)
+    for cx in cxs:
+        _c4_arrow(ax, (cx, bus_top_y), (cx, col_y + col_h + 0.04))
+
+    agg_x, agg_y, agg_w, agg_h = 4.70, 1.48, 5.40, 1.06
+    _c4_box(ax, agg_x, agg_y, agg_w, agg_h, HEX_BLUE, "#1D4ED8", "Decision Aggregator", subtitle="Risk score, level & explanation", title_sz=14.6, sub_sz=11.0)
+
+    bus_bot_y = 3.04
+    for cx in cxs:
+        ax.plot([cx, cx], [col_y, bus_bot_y], color=HEX_MUTED, linewidth=1.8, zorder=6)
+    ax.plot([cxs[0], cxs[-1]], [bus_bot_y, bus_bot_y], color=HEX_MUTED, linewidth=1.8, zorder=6)
+    _c4_arrow(ax, (7.40, bus_bot_y), (7.40, agg_y + agg_h + 0.04))
+
+    _c4_legend(
+        ax,
+        W,
+        0.22,
+        [
+            ("box", HEX_NAVY, "#0B203F", "External"),
+            ("box", HEX_BLUE, "#1D4ED8", "Engine Component"),
+            ("box", HEX_TEAL, "#155E75", "ML Classifier"),
+        ],
+    )
+    out_path = ASSETS_DIR / "C3_Component_Engine.png"
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.14, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"[OK] Generated {out_path.name} ({out_path.stat().st_size:,} bytes)")
+    return out_path
+
+
 def sync_report_diagrams() -> dict[str, Path]:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     synced: dict[str, Path] = {}
@@ -102,6 +338,8 @@ def sync_report_diagrams() -> dict[str, Path]:
         shutil.copy2(src_path, dst_path)
         synced[dst_name] = dst_path
         print(f"[OK] Synced {dst_name} <- {src_path.relative_to(PROJECT_ROOT)} ({dst_path.stat().st_size:,} bytes)")
+    synced["C2_Container_HTTP.png"] = build_slide_c2_diagram()
+    synced["C3_Component_Engine.png"] = build_slide_c3_diagram()
     return synced
 
 
@@ -509,35 +747,63 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
     add_rect(s1, 0, 0, 0.34, 7.5, C_GOLD)
     add_rect(s1, 0.34, 5.56, 12.993, 0.035, C_GOLD)
 
+    # Centered HUTECH Logo on crisp rounded white badge for high contrast on Navy
+    if not HUTECH_LOGO.exists():
+        raise FileNotFoundError(f"Missing HUTECH logo: {HUTECH_LOGO}")
+    logo_card_w, logo_card_h = 2.86, 0.92
+    logo_card_x = 0.34 + (13.333 - 0.34 - logo_card_w) / 2.0
+    logo_card_y = 0.30
+    add_rect(
+        s1,
+        logo_card_x,
+        logo_card_y,
+        logo_card_w,
+        logo_card_h,
+        C_WHITE,
+        line_rgb=RGBColor(0xE2, 0xE8, 0xF0),
+        line_pt=1.0,
+        rounded=True,
+        radius=0.14,
+    )
+    add_picture_fitted(
+        s1,
+        HUTECH_LOGO,
+        logo_card_x + 0.14,
+        logo_card_y + 0.08,
+        logo_card_w - 0.28,
+        logo_card_h - 0.16,
+    )
+
     add_textbox(
         s1,
         0.95,
-        0.78,
-        11.6,
-        0.48,
+        1.38,
+        11.77,
+        0.42,
         "HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY (HUTECH)",
-        size_pt=16.5,
+        size_pt=15.5,
         bold=True,
         color=RGBColor(0xFD, 0xE6, 0x8A),
+        align=PP_ALIGN.CENTER,
     )
-    add_textbox(s1, 0.95, 1.52, 11.6, 1.05, "ANTI-SCAM ASSISTANT", size_pt=46, bold=True, color=C_WHITE)
+    add_textbox(s1, 0.95, 2.00, 11.6, 0.98, "ANTI-SCAM ASSISTANT", size_pt=45, bold=True, color=C_WHITE)
     add_textbox(
         s1,
         0.95,
-        2.64,
+        3.06,
         11.6,
-        1.15,
+        1.08,
         "Hybrid Vietnamese Scam Message Detection,\nAnonymized Reporting & Verified Phone Lookup",
-        size_pt=24,
+        size_pt=23.5,
         color=RGBColor(0xDB, 0xEA, 0xFE),
-        line_spacing=1.24,
+        line_spacing=1.22,
     )
     add_pill_label(
         s1,
         0.95,
-        4.18,
+        4.44,
         7.10,
-        0.62,
+        0.60,
         "Major: Information Technology  ·  Specialized Project",
         fill_rgb=RGBColor(0x1E, 0x40, 0xAF),
         text_rgb=C_WHITE,
