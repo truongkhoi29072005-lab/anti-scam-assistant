@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anti-Scam Assistant — Final Defense (7 Minutes · HUTECH)</title>
+<style>
+  :root {
+    --navy-deep: #13315c;
+    --navy: #1d4e89;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --teal: #0e7490;
+    --gold: #f0a500;
+    --gold-dark: #9a4a05;
+    --gold-soft: #fff6e2;
+    --ext-gray: #94a3b8;
+    --ext-border: #64748b;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #222b3a;
+    --muted: #526074;
+    --border: #d8e2ef;
+    --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Consolas", "SFMono-Regular", "Courier New", monospace;
+    --slide-w: 1280px;
+    --slide-h: 720px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b1628;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================
+     VIEWPORT & 16:9 RESPONSIVE STAGE
+     ========================================================= */
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: bottom 0.2s ease;
+  }
+
+  body.presenter-open #stage-wrap {
+    bottom: 76px;
+  }
+
+  #deck {
+    position: relative;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    flex-shrink: 0;
+    transform-origin: center center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  /* =========================================================
+     SHARED HEADER & FOOTER (HUTECH LIGHT THEME)
+     ========================================================= */
+  .top-stripe {
+    height: 10px;
+    width: 100%;
+    background: var(--navy-deep);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .top-stripe::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 230px;
+    height: 4px;
+    background: var(--gold);
+  }
+
+  .slide-header {
+    height: 92px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+
+  .action-title {
+    font-size: 32px; /* >=28pt readability with full action-statement titles */
+    font-weight: 800;
+    color: var(--navy-deep);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    min-width: 0;
+  }
+
+  .action-title.compact {
+    font-size: 29.5px;
+  }
+
+  .section-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    background: var(--blue-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 18px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .section-badge.gold {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--navy-deep);
+  }
+
+  .section-badge.appendix {
+    background: #e2e8f0;
+    border-color: var(--ext-border);
+    color: var(--navy-deep);
+  }
+
+  .slide-body {
+    flex: 1;
+    padding: 22px 44px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+
+  .slide-footer {
+    height: 40px;
+    margin: 0 44px;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .slide-footer .page-num {
+    font-weight: 800;
+    color: var(--navy-deep);
+    font-size: 16px;
+  }
+
+  /* =========================================================
+     SLIDE 1 — TITLE SLIDE (HERO NAVY + HUTECH LOGO)
+     ========================================================= */
+  .slide.hero {
+    background: var(--navy-deep);
+    color: #ffffff;
+    padding-left: 32px;
+    position: absolute;
+  }
+
+  .hero-left-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    background: var(--gold);
+  }
+
+  .hero-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 60px 34px 54px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .logo-badge {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 10px 26px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-badge img {
+    height: 64px;
+    width: auto;
+    display: block;
+  }
+
+  .uni-label {
+    font-size: 19.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #fde68a;
+    text-align: center;
+  }
+
+  .hero-main {
+    margin-top: 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(240, 165, 0, 0.2);
+    border: 1.5px solid var(--gold);
+    color: #fde68a;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-size: 60px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    line-height: 1.06;
+  }
+
+  .hero-positioning {
+    margin-top: 14px;
+    font-size: 24.5px;
+    font-weight: 600;
+    color: #dbeafe;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .hero-positioning .dot {
+    color: var(--gold);
+    margin: 0 8px;
+    font-weight: 900;
+  }
+
+  .hero-pill {
+    margin-top: 24px;
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--navy);
+    border: 1.5px solid #60a5fa;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .hero-divider {
+    height: 3px;
+    width: 100%;
+    background: var(--gold);
+    margin: 22px 0 18px;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 23px;
+    line-height: 1.42;
+  }
+
+  .hero-meta .left {
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .hero-meta .right {
+    text-align: right;
+    color: #e2e8f0;
+  }
+
+  .hero-meta .sub {
+    font-weight: 400;
+    color: #cbd5e1;
+    font-size: 20px;
+  }
+
+  /* =========================================================
+     SHARED GRIDS, CARDS & BACK-OF-ROOM TYPOGRAPHY (>= 20pt)
+     ========================================================= */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 8px solid var(--navy-deep);
+    border-radius: 14px;
+    padding: 20px 20px;
+    text-align: center;
+  }
+
+  .kpi-card.gold { border-top-color: var(--gold); }
+  .kpi-card.blue { border-top-color: var(--blue); }
+
+  .kpi-val {
+    font-size: 46px;
+    font-weight: 900;
+    color: var(--navy-deep);
+    line-height: 1.08;
+  }
+
+  .kpi-label {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .pain-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 8px solid var(--navy-deep);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .pain-card.gold { border-left-color: var(--gold); }
+  .pain-card.blue { border-left-color: var(--blue); }
+
+  .pain-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--navy-deep);
+  }
+
+  .pain-text {
+    font-size: 24px;
+    line-height: 1.34;
+    color: var(--ink);
+  }
+
+  /* =========================================================
+     SLIDE 3 — COLORBLIND-SAFE COMPARISON MATRIX (NO RED-GREEN)
+     ========================================================= */
+  .matrix-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .matrix-table th {
+    background: var(--navy-deep);
+    color: #ffffff;
+    font-size: 21.5px;
+    font-weight: 700;
+    padding: 16px 16px;
+    text-align: center;
+  }
+
+  .matrix-table th:first-child,
+  .matrix-table td:first-child,
+  .matrix-table th:nth-child(2),
+  .matrix-table td:nth-child(2) {
+    text-align: left;
+    padding-left: 22px;
+  }
+
+  .matrix-table td {
+    font-size: 22px;
+    padding: 17px 14px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .matrix-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  .matrix-table tr.ours td {
+    background: var(--gold-soft);
+    color: var(--navy-deep);
+    font-weight: 800;
+    border-top: 2px solid var(--gold);
+  }
+
+  .sym-yes {
+    color: var(--blue);
+    font-weight: 900;
+  }
+
+  .sym-ours {
+    color: var(--navy-deep);
+    font-weight: 900;
+  }
+
+  .sym-no {
+    color: var(--ext-gray);
+    font-weight: 600;
+  }
+
+  .bottom-banner {
+    background: var(--blue-soft);
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    text-align: center;
+  }
+
+  .bottom-banner.gold {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+  }
+
+  /* =========================================================
+     SLIDE 4 — THREE VERIFIABLE PILLARS
+     ========================================================= */
+  .pillar-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pillar-head {
+    background: var(--navy-deep);
+    color: #ffffff;
+    font-size: 24.5px;
+    font-weight: 800;
+    padding: 18px 18px;
+    text-align: center;
+  }
+
+  .pillar-head.blue { background: var(--blue); }
+  .pillar-head.teal { background: var(--teal); }
+
+  .pillar-list {
+    list-style: none;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .pillar-list li {
+    font-size: 24.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    padding-left: 26px;
+    position: relative;
+  }
+
+  .pillar-list li::before {
+    content: "▸";
+    color: var(--gold);
+    font-weight: 900;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  /* =========================================================
+     CANONICAL PNG DIAGRAM STAGE + STEP SPOTLIGHT OVERLAY
+     (SLIDES 5, 6, 7, 8 & SLIDE 14 ERD)
+     ========================================================= */
+  .diagram-frame {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 16px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    position: relative;
+  }
+
+  .diagram-img-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 468px;
+    height: 100%;
+  }
+
+  .diagram-img {
+    max-width: 100%;
+    max-height: 468px;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .diagram-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .spot-layer {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .slide[data-step-active="true"] .spot-layer.hl {
+    opacity: 1;
+  }
+
+  .step-indicator {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    z-index: 5;
+  }
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+
+  .step-dot.on {
+    background: var(--gold);
+  }
+
+  /* =========================================================
+     SLIDE 9 — FLOW BAR + 3 LIVE DEMO SCENARIOS + BACKUP NET
+     ========================================================= */
+  .demo-flow-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1.35fr;
+    align-items: center;
+    gap: 10px;
+    background: var(--navy-deep);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+  }
+
+  .flow-node {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1.5px solid rgba(240, 165, 0, 0.72);
+    border-radius: 9px;
+    padding: 8px 12px;
+    text-align: center;
+    color: #ffffff;
+    font-size: 17.5px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .flow-node span {
+    color: #fde68a;
+  }
+
+  .flow-arrow {
+    color: var(--gold);
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+  }
+
+  .demo-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .demo-card {
+    background: var(--surface);
+    border: 2.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .demo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(19, 49, 92, 0.12);
+  }
+
+  .demo-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .demo-num {
+    background: var(--gold);
+    color: #13315c;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 5px 12px;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+
+  .demo-who {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy-deep);
+    line-height: 1.2;
+  }
+
+  .demo-story {
+    font-size: 21.5px;
+    line-height: 1.38;
+    color: var(--ink);
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .demo-tag {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--blue);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .demo-toolbar {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 9px 18px;
+  }
+
+  .demo-toolbar .hint {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy-deep);
+  }
+
+  .demo-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 15px;
+    font-family: var(--font-sans);
+    font-size: 16.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s ease;
+  }
+
+  .btn:hover { opacity: 0.9; }
+  .btn-navy { background: var(--navy-deep); color: #ffffff; }
+  .btn-blue { background: var(--blue); color: #ffffff; }
+  .btn-outline { background: #ffffff; color: var(--navy-deep); border: 1.5px solid var(--navy); }
+
+  /* =========================================================
+     SLIDE 10 — STACK RATIONALE + 3 OWASP LAYERS + OWNERSHIP
+     ========================================================= */
+  .stack-pills-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stack-pill-card {
+    background: var(--blue-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    text-align: center;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    line-height: 1.25;
+  }
+
+  .stack-pill-card span {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .sec-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 8px solid var(--navy-deep);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sec-card.blue { border-top-color: var(--blue); }
+  .sec-card.gold { border-top-color: var(--gold); }
+
+  .sec-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--navy-deep);
+  }
+
+  .sec-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sec-list li {
+    font-size: 21.5px;
+    line-height: 1.3;
+    color: var(--ink);
+    padding-left: 22px;
+    position: relative;
+    font-weight: 600;
+  }
+
+  .sec-list li::before {
+    content: "▸";
+    color: var(--gold);
+    font-weight: 900;
+    position: absolute;
+    left: 0;
+  }
+
+  .stack-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    background: var(--navy-deep);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 17.5px;
+    font-weight: 700;
+  }
+
+  .stack-bar .accent {
+    color: #fde68a;
+  }
+
+  /* =========================================================
+     SLIDE 11 — 4 KPI CARDS LEFT + INTERACTIVE SVG CHART RIGHT
+     ========================================================= */
+  .results-layout {
+    display: grid;
+    grid-template-columns: 455px 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .results-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .res-kpi {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 8px solid var(--navy-deep);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .res-kpi.blue { border-left-color: var(--blue); }
+  .res-kpi.teal { border-left-color: var(--teal); }
+
+  .res-kpi.gold {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    border-left-color: var(--gold);
+    padding: 12px 16px;
+    flex: 1;
+  }
+
+  .res-big {
+    font-size: 29px;
+    font-weight: 900;
+    color: var(--navy-deep);
+    line-height: 1.1;
+  }
+
+  .res-sub {
+    margin-top: 4px;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.28;
+  }
+
+  .res-ci {
+    margin-top: 5px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--gold-dark);
+    line-height: 1.28;
+  }
+
+  .chart-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chart-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .chart-tab {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chart-tab.active {
+    background: var(--navy-deep);
+    border-color: var(--navy-deep);
+    color: #ffffff;
+  }
+
+  .chart-tab.gold-tab.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy-deep);
+  }
+
+  .chart-svg-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .chart-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    max-height: 410px;
+  }
+
+  .chart-print-summary {
+    display: none;
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    background: var(--blue-soft);
+    border-radius: 8px;
+    padding: 6px 14px;
+    text-align: center;
+  }
+
+  /* =========================================================
+     SLIDE 12 — LIMITATIONS -> ROADMAP
+     ========================================================= */
+  .road-head {
+    display: grid;
+    grid-template-columns: 1fr 64px 1fr;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .road-pill {
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 21px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .road-pill.lim {
+    background: var(--gold-soft);
+    color: var(--gold-dark);
+    border: 1.5px solid var(--gold);
+  }
+
+  .road-pill.next {
+    background: var(--navy-deep);
+    color: #ffffff;
+  }
+
+  .road-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .road-row {
+    display: grid;
+    grid-template-columns: 1fr 64px 1fr;
+    align-items: center;
+  }
+
+  .road-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 7px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px 22px;
+    font-size: 22.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .road-box.right {
+    border-left-color: var(--blue);
+    color: var(--navy-deep);
+  }
+
+  .road-arrow {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--blue);
+  }
+
+  /* =========================================================
+     SLIDE 13 — 3-PIECE JOYBELL CLOSING (DELIVERED / LIMIT / NEXT)
+     ========================================================= */
+  .qa-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 56px 30px 52px;
+  }
+
+  .qa-top {
+    text-align: center;
+  }
+
+  .qa-title {
+    font-size: 39.5px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+  }
+
+  .qa-sub {
+    margin-top: 8px;
+    font-size: 22px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  .qa-3pieces {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+    margin: 22px 0 18px;
+  }
+
+  .qa-piece {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1.5px solid rgba(96, 165, 250, 0.55);
+    border-top: 7px solid #60a5fa;
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .qa-piece.gold {
+    border-top-color: var(--gold);
+    border-color: rgba(240, 165, 0, 0.72);
+    background: rgba(240, 165, 0, 0.13);
+  }
+
+  .qa-piece-head {
+    font-size: 23px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .qa-piece.gold .qa-piece-head {
+    color: #fde68a;
+  }
+
+  .qa-piece-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .qa-piece-list li {
+    font-size: 20px;
+    line-height: 1.32;
+    color: #e2e8f0;
+    padding-left: 20px;
+    position: relative;
+    font-weight: 600;
+  }
+
+  .qa-piece-list li::before {
+    content: "▸";
+    color: var(--gold);
+    font-weight: 900;
+    position: absolute;
+    left: 0;
+  }
+
+  .qa-contact {
+    padding-top: 14px;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    font-size: 19px;
+    line-height: 1.38;
+    color: #e2e8f0;
+  }
+
+  .qa-contact .repo {
+    font-family: var(--font-mono);
+    color: #fde68a;
+    font-size: 17.5px;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     OFFLINE BACKUP DEMO MODAL (SCREENSHOTS + LOCAL VIDEO)
+     ========================================================= */
+  #backup-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 22, 40, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    padding: 24px;
+  }
+
+  #backup-modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    border-radius: 16px;
+    width: min(1100px, 95vw);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-head {
+    background: var(--navy-deep);
+    color: #ffffff;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-head h3 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .modal-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .modal-tab {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    color: var(--navy-deep);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-tab.active {
+    background: var(--navy-deep);
+    color: #ffffff;
+    border-color: var(--navy-deep);
+  }
+
+  .modal-body {
+    padding: 18px 22px 22px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: #ffffff;
+  }
+
+  .modal-body img,
+  .modal-body video {
+    max-width: 100%;
+    max-height: 62vh;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  .modal-caption {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    text-align: center;
+  }
+
+  /* =========================================================
+     FLOATING HUD & INLINE PRESENTER BAR (HIDDEN IN AUDIENCE/PREVIEW/PRINT)
+     ========================================================= */
+  #mini-hud {
+    position: fixed;
+    right: 18px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(19, 49, 92, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 6px 12px;
+    z-index: 400;
+    opacity: 0.35;
+    transition: opacity 0.18s ease, bottom 0.2s ease;
+  }
+
+  #mini-hud:hover { opacity: 1; }
+  body.presenter-open #mini-hud { bottom: 86px; }
+  body.mode-preview #mini-hud,
+  body.mode-preview #presenter-bar,
+  body.mode-audience #mini-hud,
+  body.mode-audience #presenter-bar { display: none !important; }
+
+  #mini-hud button {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  #mini-hud button:hover { background: rgba(255, 255, 255, 0.16); }
+  #mini-hud .sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.25); }
+
+  #audience-toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(19, 49, 92, 0.94);
+    color: #fde68a;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    padding: 9px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    z-index: 950;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  #audience-toast.show { opacity: 1; }
+
+  #presenter-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: -84px;
+    height: 76px;
+    background: #0b1628;
+    border-top: 2px solid var(--gold);
+    color: #f8fafc;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    z-index: 500;
+    transition: bottom 0.2s ease;
+  }
+
+  body.presenter-open #presenter-bar { bottom: 0; }
+  .p-cue-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .p-window { font-family: var(--font-mono); font-size: 13px; color: #fde68a; font-weight: 700; }
+  .p-cue { font-size: 15px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .p-timer { font-family: var(--font-mono); font-size: 24px; font-weight: 900; color: #ffffff; min-width: 82px; text-align: center; }
+  .p-timer.warn { color: #fde68a; }
+  .p-timer.over { color: #fca5a5; }
+  .p-btn { background: #1d4e89; color: #ffffff; border: 1px solid #60a5fa; border-radius: 7px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .p-keys { font-family: var(--font-mono); font-size: 12px; color: #94a3b8; }
+
+  /* =========================================================
+     APPENDICES 15 & 16 (DATA & ANTI-LEAKAGE · ML & ERRORS)
+     ========================================================= */
+  .appx-data-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .appx-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .appx-panel-head {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy-deep);
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .appx-io-pill {
+    background: var(--blue-soft);
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    line-height: 1.32;
+  }
+
+  .appx-funnel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .funnel-step {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-left: 6px solid var(--navy);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 16.5px;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .funnel-step.blue { border-left-color: var(--blue); }
+  .funnel-step.gold { border-left-color: var(--gold); background: var(--gold-soft); border-color: var(--gold); }
+  .funnel-step strong { color: var(--navy-deep); }
+
+  .appx-tbl {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .appx-tbl th {
+    background: var(--navy-deep);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 9px 10px;
+    text-align: center;
+  }
+
+  .appx-tbl th:first-child,
+  .appx-tbl td:first-child,
+  .appx-tbl th:last-child,
+  .appx-tbl td:last-child {
+    text-align: left;
+  }
+
+  .appx-tbl td {
+    font-size: 16.5px;
+    padding: 10px 10px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .appx-tbl tr:nth-child(even) td { background: #f8fafc; }
+  .appx-tbl tr.hl-row td {
+    background: var(--gold-soft);
+    color: var(--navy-deep);
+    font-weight: 800;
+    border-top: 2px solid var(--gold);
+  }
+
+  .appx-tbl.cm-tbl th:last-child,
+  .appx-tbl.cm-tbl td:last-child {
+    text-align: center;
+  }
+
+  .appx-ml-pipe {
+    background: var(--blue-soft);
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .appx-ml-top {
+    display: grid;
+    grid-template-columns: 0.86fr 1.14fr;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .appx-err-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .appx-err-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 7px solid var(--gold);
+    border-radius: 12px;
+    padding: 11px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .appx-err-card.fn { border-left-color: var(--blue); }
+  .appx-err-title { font-size: 16.5px; font-weight: 800; color: var(--navy-deep); }
+  .appx-err-quote { font-size: 16px; font-style: italic; color: var(--ink); font-weight: 600; }
+  .appx-err-cause { font-size: 15px; color: var(--muted); font-weight: 600; line-height: 1.28; }
+
+  .drift-bar {
+    background: var(--navy-deep);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .drift-bar span { color: #fde68a; font-family: var(--font-mono); }
+
+  /* =========================================================
+     PRINT / BACKUP PDF (16 PAGES, 16:9 LANDSCAPE)
+     ========================================================= */
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      width: 13.333in !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    #mini-hud,
+    #presenter-bar,
+    #backup-modal,
+    #audience-toast,
+    .step-indicator,
+    .diagram-overlay,
+    .demo-toolbar,
+    .chart-tabs {
+      display: none !important;
+    }
+
+    #stage-wrap {
+      position: static !important;
+      display: block !important;
+      inset: auto !important;
+    }
+
+    #deck {
+      width: 13.333in !important;
+      height: auto !important;
+      transform: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      overflow: visible !important;
+    }
+
+    .slide {
+      position: relative !important;
+      display: flex !important;
+      width: 13.333in !important;
+      height: 7.5in !important;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .chart-print-summary {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <main id="deck" aria-label="Anti-Scam Assistant Presentation">
+
+    <!-- ===============================================================
+         SLIDE 1 — TITLE SLIDE (0:00 – 0:25)
+         =============================================================== -->
+    <section class="slide hero active" data-index="0"
+      data-window="0:00–0:35 · Opening (35s)"
+      data-cue="2-hour bank/police panic hook -> ~2 ms local verdict, zero cloud AI, no raw check text, verified phone lookup.">
+      <div class="hero-left-bar"></div>
+      <div class="hero-inner">
+        <div class="logo-wrap">
+          <div class="logo-badge">
+            <img src="assets/hutech_logo.png" alt="HUTECH University Logo" />
+          </div>
+          <div class="uni-label">HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY (HUTECH)</div>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-kicker">2-Hour Scam Panic → ~2 ms Local Verdict</div>
+          <h1 class="hero-title">ANTI-SCAM ASSISTANT</h1>
+          <p class="hero-positioning">
+            Self-Hostable Vietnamese Scam Detection<span class="dot">·</span>Zero-Cloud Privacy<span class="dot">·</span>Verified Phone Lookup
+          </p>
+          <div class="hero-pill">Major: Information Technology &nbsp;·&nbsp; Specialized Project (CMP436)</div>
+        </div>
+
+        <div class="hero-divider"></div>
+        <div class="hero-meta">
+          <div class="left">
+            Le Truong Khoi (2380614604 · 23DTHQA3)<br />
+            <span class="sub">Faculty of Information Technology · HUTECH · 2026</span>
+          </div>
+          <div class="right">
+            <strong>Supervisor: Dr. Nguyen Quang Trung</strong><br />
+            <span class="sub">CMP436 · 2026 · 7 Minutes + 3 Minutes Q&amp;A</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 2 — PROBLEM & PAIN POINTS (0:25 – 0:55)
+         =============================================================== -->
+    <section class="slide" data-index="1"
+      data-window="0:35–1:00 · Problem (25s)"
+      data-cue="3 NCA 2024 numbers + 3 real bottlenecks: filter evasion, 3rd-party cloud AI leaks, unmoderated crowd lists.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">18,900B VND Lost — Static Filters Miss Evasion &amp; Cloud AI Leaks SMS</h2>
+        <span class="section-badge">01 · Problem</span>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div class="kpi-val">18,900B VND</div>
+            <div class="kpi-label">2024 VN scam losses (NCA)</div>
+          </div>
+          <div class="kpi-card gold">
+            <div class="kpi-val">62.08%</div>
+            <div class="kpi-label">Bank / police impersonation</div>
+          </div>
+          <div class="kpi-card blue">
+            <div class="kpi-val">1 in 220</div>
+            <div class="kpi-label">Smartphone users hit</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="flex:1; margin-top:20px;">
+          <div class="pain-card">
+            <div class="pain-title">01 · Filter Evasion</div>
+            <div class="pain-text">Split <strong>O.T.P</strong>, <strong>kh0a</strong> &amp; bare domains bypass rules.</div>
+          </div>
+          <div class="pain-card gold">
+            <div class="pain-title">02 · 3rd-Party Cloud AI</div>
+            <div class="pain-text">Pasting bank SMS sends raw text off-premise.</div>
+          </div>
+          <div class="pain-card blue">
+            <div class="pain-title">03 · Unmoderated Lists</div>
+            <div class="pain-text">Crowd phone reports risk false defamation.</div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">2 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 3 — EXISTING SOLUTIONS VS. OUR GAP (0:55 – 1:25)
+         =============================================================== -->
+    <section class="slide" data-index="2"
+      data-window="1:00–1:25 · Existing Gap (25s)"
+      data-cue="State both strengths and gaps of Zalo/Messenger, ChongLuaDao, and Truecaller before stating our gap.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">Existing Tools Excel Narrowly Yet Miss Self-Hosted Vietnamese NLP</h2>
+        <span class="section-badge">02 · Gap</span>
+      </header>
+      <div class="slide-body">
+        <table class="matrix-table" aria-label="Comparison with existing anti-scam solutions">
+          <thead>
+            <tr>
+              <th style="width:22%;">Solution</th>
+              <th style="width:24%;">Strength</th>
+              <th style="width:18%;">VN Evasion</th>
+              <th style="width:18%;">Zero-Cloud</th>
+              <th style="width:18%;">Moderated DB</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Zalo / Messenger</td>
+              <td>Built-in chat alerts</td>
+              <td class="sym-no">✗</td>
+              <td class="sym-no">✗ (Cloud)</td>
+              <td class="sym-no">✗</td>
+            </tr>
+            <tr>
+              <td>ChongLuaDao</td>
+              <td>Verified URL database</td>
+              <td class="sym-no">✗ (URL only)</td>
+              <td class="sym-yes">✓ (Public)</td>
+              <td class="sym-yes">✓ (URLs)</td>
+            </tr>
+            <tr>
+              <td>Truecaller</td>
+              <td>Crowd caller ID</td>
+              <td class="sym-no">✗ (Calls)</td>
+              <td class="sym-no">✗ (Contacts)</td>
+              <td class="sym-no">✗ (Crowd)</td>
+            </tr>
+            <tr class="ours">
+              <td>Anti-Scam Assistant</td>
+              <td>Hybrid XAI + /admin</td>
+              <td class="sym-ours">✓ (v2.2)</td>
+              <td class="sym-ours">✓ (Self-Hosted)</td>
+              <td class="sym-ours">✓ (HMAC)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="bottom-banner" style="margin-top:18px;">
+          Gap: Channel-agnostic, self-hostable Vietnamese NLP with tactic XAI &amp; verified HMAC lookup.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">3 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 4 — PROPOSED SOLUTION: 3 VERIFIABLE PILLARS (1:25 – 1:55)
+         =============================================================== -->
+    <section class="slide" data-index="3"
+      data-window="1:25–1:55 · Solution (30s)"
+      data-cue="Resolve the trust paradox: Trust architecture, not promises — Hybrid v2.2, Inspect-and-Forget, Moderated Alerts.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">Trust Architecture, Not Promises: 3 Verifiable Security Pillars</h2>
+        <span class="section-badge">03 · Solution</span>
+      </header>
+      <div class="slide-body">
+        <div class="grid-3" style="flex:1;">
+          <div class="pillar-card">
+            <div class="pillar-head">Pillar 1 · Hybrid Engine v2.2</div>
+            <ul class="pillar-list">
+              <li>Anti-evasion normalizer</li>
+              <li>4 behavioral clusters + ML v2</li>
+              <li>Explainable domains &amp; tactics</li>
+            </ul>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-head blue">Pillar 2 · Inspect-and-Forget</div>
+            <ul class="pillar-list">
+              <li>0 cloud AI calls (&lt;15 MB CPU)</li>
+              <li>Drop check text after ~2 ms</li>
+              <li>Keyed HMAC-SHA256 &amp; &lt;PHONE&gt;</li>
+            </ul>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-head teal">Pillar 3 · Moderated Alerts</div>
+            <ul class="pillar-list">
+              <li>HMAC dup guard (409)</li>
+              <li>/admin CSRF review (403)</li>
+              <li>Approved-only phone alerts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">4 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 5 (⭐) — USE CASE DIAGRAM (1:55 – 2:10, steps=2)
+         =============================================================== -->
+    <section class="slide" data-index="4" data-steps="2"
+      data-window="1:55–2:10 · Use Case (15s)"
+      data-cue="Step 1: Overview (2 actors, 8 functions). Step 2: Spotlight 4 gold-bordered Live Demo flows.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">Use Case: 2 Actors, 8 Functions — 4 Gold Flows Anchor Our Demo</h2>
+        <span class="section-badge gold">★ Use Case</span>
+      </header>
+      <div class="slide-body">
+        <div class="diagram-frame">
+          <div class="step-indicator" aria-hidden="true">
+            <span>Focus</span>
+            <span class="step-dot on"></span>
+            <span class="step-dot"></span>
+          </div>
+          <div class="diagram-img-wrap">
+            <img class="diagram-img" src="assets/UseCase_Final.png" alt="Use Case Diagram — 2 Actors and 8 Implemented Use Cases" />
+            <svg class="diagram-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Step 1: Full overview with subtle navy frame around system boundary -->
+              <g class="spot-layer" data-step="1">
+                <rect x="208" y="56" width="584" height="804" rx="22" fill="none" stroke="#13315c" stroke-width="5" stroke-dasharray="12 8" opacity="0.7" />
+              </g>
+              <!-- Step 2: Dim 4 blue supporting ovals & highlight 4 gold demo ovals -->
+              <g class="spot-layer" data-step="2">
+                <rect x="514" y="190" width="248" height="128" rx="64" fill="#ffffff" opacity="0.72" />
+                <rect x="514" y="518" width="248" height="128" rx="64" fill="#ffffff" opacity="0.72" />
+                <rect x="514" y="682" width="248" height="128" rx="64" fill="#ffffff" opacity="0.72" />
+                <rect x="238" y="682" width="248" height="128" rx="64" fill="#ffffff" opacity="0.72" />
+                <rect x="236" y="190" width="252" height="126" rx="63" fill="none" stroke="#f0a500" stroke-width="7" />
+                <rect x="236" y="354" width="252" height="126" rx="63" fill="none" stroke="#f0a500" stroke-width="7" />
+                <rect x="236" y="518" width="252" height="126" rx="63" fill="none" stroke="#f0a500" stroke-width="7" />
+                <rect x="512" y="354" width="252" height="126" rx="63" fill="none" stroke="#f0a500" stroke-width="7" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="bottom-banner gold" style="margin-top:12px;">
+          2 actors &nbsp;·&nbsp; 8 implemented use cases &nbsp;·&nbsp; 4 gold-bordered flows demonstrated live.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">5 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 6 (⭐) — ARCHITECTURE C1: SYSTEM CONTEXT (2:10 – 2:25, steps=2)
+         =============================================================== -->
+    <section class="slide" data-index="5" data-steps="2"
+      data-window="2:10–2:25 · C4 · C1 (15s)"
+      data-cue="Offline zero-cloud prototype on 127.0.0.1:5000 [HTTP]; self-hostable by schools/banks behind Nginx HTTPS.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">C1 Context: Offline Zero-Cloud Prototype, Ready to Self-Host</h2>
+        <span class="section-badge gold">★ C4 · C1</span>
+      </header>
+      <div class="slide-body">
+        <div class="diagram-frame">
+          <div class="step-indicator" aria-hidden="true">
+            <span>Flow</span>
+            <span class="step-dot on"></span>
+            <span class="step-dot"></span>
+          </div>
+          <div class="diagram-img-wrap">
+            <img class="diagram-img" src="assets/C1_System_Context_HTTP.png" alt="C1 System Context Diagram" />
+            <svg class="diagram-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Step 1: Spotlight End User flow -->
+              <g class="spot-layer" data-step="1">
+                <rect x="565" y="185" width="320" height="420" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="140" y="192" width="268" height="206" rx="22" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+              <!-- Step 2: Spotlight Administrator flow -->
+              <g class="spot-layer" data-step="2">
+                <rect x="115" y="185" width="320" height="420" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="592" y="192" width="268" height="206" rx="22" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="bottom-banner" style="margin-top:12px;">
+          Runs locally at 127.0.0.1:5000 [HTTP] · Self-hostable by schools/banks behind Nginx HTTPS.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">6 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 7 (⭐) — ARCHITECTURE C2: CONTAINER DIAGRAM (2:25 – 2:45, steps=3)
+         =============================================================== -->
+    <section class="slide" data-index="6" data-steps="3"
+      data-window="2:25–2:45 · C4 · C2 (20s)"
+      data-cue="4 flat layers with verb + [protocol] labels; in-process Python call keeps inference around ~2 ms.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">C2 Container: 4 Flat Layers Keep Inference Around ~2 ms</h2>
+        <span class="section-badge gold">★ C4 · C2</span>
+      </header>
+      <div class="slide-body">
+        <div class="diagram-frame">
+          <div class="step-indicator" aria-hidden="true">
+            <span>Layer</span>
+            <span class="step-dot on"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+          </div>
+          <div class="diagram-img-wrap">
+            <img class="diagram-img" src="assets/C2_Container_HTTP.png" alt="C2 Container Architecture Diagram" />
+            <svg class="diagram-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Step 1: Actors -> Web Frontend -> Web & API Backend -->
+              <g class="spot-layer" data-step="1">
+                <rect x="70" y="668" width="860" height="205" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="274" y="340" width="452" height="320" rx="18" fill="none" stroke="#f0a500" stroke-width="5" />
+              </g>
+              <!-- Step 2: Backend -> Hybrid Anti-Scam Engine -->
+              <g class="spot-layer" data-step="2">
+                <rect x="180" y="112" width="640" height="360" rx="16" fill="#ffffff" opacity="0.70" />
+                <rect x="510" y="668" width="420" height="205" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="86" y="722" width="394" height="128" rx="18" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+              <!-- Step 3: Backend -> PostgreSQL Database -->
+              <g class="spot-layer" data-step="3">
+                <rect x="180" y="112" width="640" height="360" rx="16" fill="#ffffff" opacity="0.70" />
+                <rect x="70" y="668" width="425" height="205" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="520" y="716" width="396" height="140" rx="18" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="bottom-banner" style="margin-top:12px;">
+          In-process Python call keeps scan latency ~2 ms · Parameterized SQL isolates PostgreSQL.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">7 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 8 (⭐) — ARCHITECTURE C3: HYBRID ENGINE (2:45 – 3:15, steps=3)
+         =============================================================== -->
+    <section class="slide" data-index="7" data-steps="3"
+      data-window="2:45–3:15 · C4 · C3 (30s)"
+      data-cue="C3 zoom-in: Normalizer -> 4 parallel detectors (Domain, Safe-Context, 4-cluster Rules, ML v2 @ 0.35) -> Decision Aggregator in ~1.7-2.2 ms.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">C3 Engine: Normalizer + 4 Parallel Detectors in ~1.7–2.2 ms</h2>
+        <span class="section-badge gold">★ C4 · C3</span>
+      </header>
+      <div class="slide-body">
+        <div class="diagram-frame">
+          <div class="step-indicator" aria-hidden="true">
+            <span>Stage</span>
+            <span class="step-dot on"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+          </div>
+          <div class="diagram-img-wrap">
+            <img class="diagram-img" src="assets/C3_Component_Engine.png" alt="C3 Component Diagram — Hybrid Anti-Scam Engine" />
+            <svg class="diagram-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Step 1: Backend -> Text Normalizer -->
+              <g class="spot-layer" data-step="1">
+                <rect x="58" y="486" width="884" height="390" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="314" y="324" width="372" height="122" rx="18" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+              <!-- Step 2: 4 Parallel Detectors -->
+              <g class="spot-layer" data-step="2">
+                <rect x="290" y="114" width="420" height="340" rx="16" fill="#ffffff" opacity="0.70" />
+                <rect x="290" y="720" width="420" height="150" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="64" y="512" width="872" height="140" rx="18" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+              <!-- Step 3: Decision Aggregator -->
+              <g class="spot-layer" data-step="3">
+                <rect x="58" y="114" width="884" height="548" rx="16" fill="#ffffff" opacity="0.72" />
+                <rect x="314" y="730" width="372" height="124" rx="18" fill="none" stroke="#f0a500" stroke-width="6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="bottom-banner gold" style="margin-top:12px;">
+          4 behavioral clusters + Safe-Context Guard (22-char lookbehind) + Calibrated ML v2 (@ 0.35) · ~1.7–2.2 ms CPU.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">8 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 9 — LIVE DEMO: FLOW BAR + 3 REAL SCENARIOS (3:15 – 5:25)
+         =============================================================== -->
+    <section class="slide" data-index="8"
+      data-window="3:15–5:25 · Live Demo (2:10)"
+      data-cue="Point at top flow bar first, then Alt+Tab to pre-opened projector browser. Narrate while clicking; zoom with Win + '+'. Wrap by 01:35 left.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">Live Demo: 3 Real Scenarios From Message Scan to Verified Alert</h2>
+        <span class="section-badge gold">04 · Demo 2:10</span>
+      </header>
+      <div class="slide-body">
+        <!-- Top Horizontal Flow Bar (Point here BEFORE Alt+Tab!) -->
+        <div class="demo-flow-bar" aria-label="Live Demo 3-Step Flow">
+          <div class="flow-node"><span>1.</span> Scan 3 Messages</div>
+          <div class="flow-arrow">──▶</div>
+          <div class="flow-node"><span>2.</span> Mask &lt;PHONE&gt; &amp; Block 409</div>
+          <div class="flow-arrow">──▶</div>
+          <div class="flow-node"><span>3.</span> Lookup 0 Alerts → CSRF Approve → Verified Alert</div>
+        </div>
+
+        <!-- 3 Contrasting Real-World Scenarios -->
+        <div class="demo-grid-3">
+          <div class="demo-card" onclick="openBackupModal(0)" title="Click to preview offline backup evidence">
+            <div class="demo-head">
+              <span class="demo-num">01</span>
+              <span class="demo-who">3-Case Scan (~45s)</span>
+            </div>
+            <div class="demo-story">
+              <span>Real OTP (<strong>SAFE 10/100</strong>) → VNeID bare domain &amp; <strong>O.T.P/kh0a</strong> evasion (<strong>DANGER + XAI</strong>).</span>
+            </div>
+            <div class="demo-tag">Feature #1 · Analyze Scam Message</div>
+          </div>
+
+          <div class="demo-card" onclick="openBackupModal(3)" title="Click to preview offline backup evidence">
+            <div class="demo-head">
+              <span class="demo-num">02</span>
+              <span class="demo-who">Privacy Report (~30s)</span>
+            </div>
+            <div class="demo-story">
+              <span>Submit phone → <strong>&lt;PHONE&gt;</strong> mask (<strong>201 pending</strong>) → Repeat submit blocked (<strong>409</strong>).</span>
+            </div>
+            <div class="demo-tag">Feature #2 · Anonymized Reporting</div>
+          </div>
+
+          <div class="demo-card" onclick="openBackupModal(4)" title="Click to preview offline backup evidence">
+            <div class="demo-head">
+              <span class="demo-num">03</span>
+              <span class="demo-who">Anti-Defamation &amp; Lookup (~55s)</span>
+            </div>
+            <div class="demo-story">
+              <span>Lookup <strong>0974 815 293</strong> (<strong>0 alerts</strong>) → <strong>/admin</strong> CSRF Approve → Re-lookup (<strong>1 Verified Banking alert</strong>).</span>
+            </div>
+            <div class="demo-tag">Feature #3 · Moderation &amp; HMAC Lookup</div>
+          </div>
+        </div>
+
+        <div class="demo-toolbar">
+          <span class="hint">Offline Safety Net · Zoom on Windows: Win + '+' (Win + Esc exit) · Or open backup evidence:</span>
+          <div class="demo-actions">
+            <a class="btn btn-navy" href="http://127.0.0.1:5000" target="_blank" rel="noopener">Open Local App</a>
+            <button class="btn btn-blue" type="button" onclick="openBackupModal(0)">Backup Screenshots (6)</button>
+            <button class="btn btn-outline" type="button" onclick="openBackupModal('video')">Backup Video (.mp4)</button>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">9 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 10 — STACK, OWNERSHIP & 3 OWASP LAYERS (5:25 – 5:50)
+         =============================================================== -->
+    <section class="slide" data-index="9"
+      data-window="5:25–5:50 · Security (25s)"
+      data-cue="Why this lightweight stack, 3 OWASP defense layers, and explicit ownership split (Platform used vs Self-built).">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">Lightweight Stack &amp; 3 OWASP Layers Protect Privacy and /admin</h2>
+        <span class="section-badge">05 · Security</span>
+      </header>
+      <div class="slide-body">
+        <div class="stack-pills-4">
+          <div class="stack-pill-card">Flask<span>Clean REST API</span></div>
+          <div class="stack-pill-card">LinearSVC + TF-IDF<span>~2 ms CPU · &lt;15 MB</span></div>
+          <div class="stack-pill-card">PostgreSQL<span>FK &amp; %s SQL</span></div>
+          <div class="stack-pill-card">Vanilla JS<span>Zero bloat</span></div>
+        </div>
+
+        <div class="grid-3" style="flex:1;">
+          <div class="sec-card">
+            <div class="sec-title">1 · Data Privacy</div>
+            <ul class="sec-list">
+              <li>Keyed <strong>HMAC-SHA256</strong> (text &amp; phone)</li>
+              <li>Auto <strong>&lt;PHONE&gt;</strong> mask</li>
+              <li><strong>.env</strong> isolated keys</li>
+            </ul>
+          </div>
+
+          <div class="sec-card blue">
+            <div class="sec-title">2 · /admin Auth &amp; CSRF</div>
+            <ul class="sec-list">
+              <li><strong>Werkzeug</strong> salted hash</li>
+              <li><strong>HttpOnly</strong> / <strong>SameSite=Lax</strong></li>
+              <li><strong>X-CSRF-Token</strong> (403)</li>
+            </ul>
+          </div>
+
+          <div class="sec-card gold">
+            <div class="sec-title">3 · Abuse &amp; Scope</div>
+            <ul class="sec-list">
+              <li>Parameterized SQL (<strong>%s</strong>)</li>
+              <li><strong>escapeHtml()</strong> XSS guard</li>
+              <li>Rate limit (<strong>429</strong>) · Dup (<strong>409</strong>) · Stubs (<strong>501</strong>)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stack-bar">
+          <span>Platform used: Flask, Scikit-learn, PostgreSQL</span>
+          <span class="accent">Self-built: Anti-Evasion v2.2, Privacy HMAC, CSRF /admin, 24/24 Tests</span>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">10 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 11 — EXPERIMENTAL RESULTS & BLIND HOLDOUT (5:50 – 6:15)
+         =============================================================== -->
+    <section class="slide" data-index="10"
+      data-window="5:50–6:15 · Results (25s)"
+      data-cue="What we measured, with what, and exact results: 24/24 PASS, TEST_B blind 99.2% Prec (1 FP/32) with 95% Wilson CIs at 2.18 ms.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">99.2% Blind Precision (1 FP/32) · 24/24 Automated Tests Pass</h2>
+        <span class="section-badge gold">06 · Results</span>
+      </header>
+      <div class="slide-body">
+        <div class="results-layout">
+          <div class="results-left">
+            <div class="res-kpi">
+              <div class="res-big">24 / 24 PASS</div>
+              <div class="res-sub">test_full_system.py · incl. CSRF TC-24 &amp; 6/6 anti-evasion</div>
+            </div>
+            <div class="res-kpi blue">
+              <div class="res-big">97.1% F1</div>
+              <div class="res-sub">TEST_C · n=50 · 0 FP · 1.62 ms CPU</div>
+            </div>
+            <div class="res-kpi teal">
+              <div class="res-big">92.9% F1</div>
+              <div class="res-sub">test_v2 · n=384 · 1.75 ms CPU</div>
+            </div>
+            <div class="res-kpi gold">
+              <div class="res-big">99.2% Prec · 91.1% F1</div>
+              <div class="res-sub">TEST_B Blind · n=178 · 1 FP/32 normal · 2.18 ms</div>
+              <div class="res-ci">95% Wilson CI: Prec [95.6–99.9%] · Spec 96.9% [84.3–99.5%]</div>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-tabs" role="tablist" aria-label="Benchmark Dataset Switcher">
+              <button class="chart-tab gold-tab active" type="button" data-bench="test_b" onclick="renderBenchChart('test_b')">1 · TEST_B Blind (n=178)</button>
+              <button class="chart-tab" type="button" data-bench="test_c" onclick="renderBenchChart('test_c')">2 · TEST_C (n=50)</button>
+              <button class="chart-tab" type="button" data-bench="test_v2" onclick="renderBenchChart('test_v2')">3 · test_v2 (n=384)</button>
+            </div>
+            <div class="chart-svg-wrap" id="bench-chart-wrap"></div>
+            <div class="chart-print-summary">
+              Iterative benchmarks (v2.2): TEST_C (n=50) = 97.1% F1, 0 FP, 1.62 ms &nbsp;|&nbsp; test_v2 (n=384) = 92.9% F1, 10 FP/5 FN, 1.75 ms
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">11 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 12 — 4 HONEST LIMITATIONS -> PRODUCTION MILESTONES (6:15 – 6:40)
+         =============================================================== -->
+    <section class="slide" data-index="11"
+      data-window="6:15–6:40 · Roadmap (25s)"
+      data-cue="State our 4 known limits before being asked, paired 1-to-1 with next production milestones (Ch. 4.2 & 4.3).">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title">4 Honest Limitations Define Our Next Production Milestones</h2>
+        <span class="section-badge">07 · Roadmap</span>
+      </header>
+      <div class="slide-body">
+        <div class="road-head">
+          <div class="road-pill lim">Current Limitations (Ch. 4.2)</div>
+          <div></div>
+          <div class="road-pill next">Next Production Milestones (Ch. 4.3)</div>
+        </div>
+        <div class="road-rows">
+          <div class="road-row">
+            <div class="road-box">Small Blind Normal Set (n=32)</div>
+            <div class="road-arrow">→</div>
+            <div class="road-box right">Expand Blind Corpus &amp; Hard Negatives</div>
+          </div>
+          <div class="road-row">
+            <div class="road-box">Link-Free Blind Recall (84.3%)</div>
+            <div class="road-arrow">→</div>
+            <div class="road-box right">PhoBERT / Local LLM 2nd-Stage Verifier</div>
+          </div>
+          <div class="road-row">
+            <div class="road-box">Local HTTP &amp; In-Memory Limit</div>
+            <div class="road-arrow">→</div>
+            <div class="road-box right">On-Prem Nginx HTTPS · Key Rotation · Redis</div>
+          </div>
+          <div class="road-row">
+            <div class="road-box">Manual Paste &amp; HTTP 501 Routes</div>
+            <div class="road-arrow">→</div>
+            <div class="road-box right">Screenshot OCR + Sandboxed /scan-url &amp; /scan-file</div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">12 / 13</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 13 — 3-PIECE CLOSING & Q&A ANCHOR (6:40 – 7:00 + 3 MIN Q&A)
+         =============================================================== -->
+    <section class="slide hero" data-index="12"
+      data-window="6:40–7:00 · Closing & Q&A (20s)"
+      data-cue="3-piece closing: Delivered · Honest Limit · Next Step. Stay on this slide during 3-min Q&A (press E for ERD).">
+      <div class="hero-left-bar"></div>
+      <div class="qa-inner">
+        <div class="qa-top">
+          <h2 class="qa-title">THANK YOU &amp; Q&amp;A — Inspect Locally, Forget Raw Data</h2>
+          <p class="qa-sub">Questions, Technical Critique &amp; Feedback Welcome</p>
+        </div>
+
+        <div class="qa-3pieces">
+          <div class="qa-piece">
+            <div class="qa-piece-head">Delivered</div>
+            <ul class="qa-piece-list">
+              <li><strong>99.2%</strong> blind Prec (~2.18 ms)</li>
+              <li>0 cloud calls, Keyed HMAC &amp; CSRF</li>
+              <li>24/24 PASS &amp; 3 AWS Certs (100h)</li>
+            </ul>
+          </div>
+
+          <div class="qa-piece gold">
+            <div class="qa-piece-head">Honest Limit</div>
+            <ul class="qa-piece-list">
+              <li><strong>84.3%</strong> recall on link-free scams</li>
+              <li>Small blind normal set (n=32)</li>
+              <li>Local HTTP prototype</li>
+            </ul>
+          </div>
+
+          <div class="qa-piece">
+            <div class="qa-piece-head">Next Step</div>
+            <ul class="qa-piece-list">
+              <li>2nd-stage PhoBERT / local LLM</li>
+              <li>On-prem Nginx HTTPS &amp; Redis</li>
+              <li>Screenshot OCR &amp; sandbox</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="qa-contact">
+          <div>
+            <strong>Le Truong Khoi</strong> (2380614604 · 23DTHQA3)<br />
+            Supervisor: <strong>Dr. Nguyen Quang Trung</strong> &nbsp;·&nbsp; HUTECH
+          </div>
+          <div class="repo">github.com/truongkhoi29072005-lab/anti-scam-assistant</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 14 — APPENDIX ERD (PRESS 'E' TO TOGGLE DURING Q&A)
+         =============================================================== -->
+    <section class="slide" id="slide-appendix-erd" data-appendix="true" data-appendix-key="erd"
+      data-window="Appendix E · PostgreSQL ERD"
+      data-cue="Q&A Appendix ERD (Press E/Esc to return): 4 normalized PostgreSQL tables; zero raw phone or check text stored.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">Appendix ERD: 4 Normalized Tables Store Zero Raw Phone or Check Text</h2>
+        <span class="section-badge appendix">Appendix · ERD (E)</span>
+      </header>
+      <div class="slide-body">
+        <div class="diagram-frame">
+          <div class="diagram-img-wrap">
+            <img class="diagram-img" src="assets/ERD_Final.png" alt="PostgreSQL Entity-Relationship Diagram — anti_scam" />
+          </div>
+        </div>
+        <div class="bottom-banner" style="margin-top:12px;">
+          4 normalized PostgreSQL tables (anti_scam) · Keyed HMAC-SHA256 (text &amp; phone) · &lt;PHONE&gt; masking.
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">Appendix · 14 (ERD)</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 15 — APPENDIX DATA & ANTI-LEAKAGE (PRESS 'D' IN Q&A)
+         =============================================================== -->
+    <section class="slide" id="slide-appendix-data" data-appendix="true" data-appendix-key="data"
+      data-window="Appendix D · Data & Anti-Leakage"
+      data-cue="Q&A Appendix Data (Press D/Esc to return): 7,099 -> 3,057 clean VN samples, 0% overlap, threshold 0.35 tuned solely on val_v2.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">Appendix Data: 7,099 → 3,057 Clean Samples With 0% Cross-Split Leakage</h2>
+        <span class="section-badge gold">Appendix · DATA (D)</span>
+      </header>
+      <div class="slide-body">
+        <div class="appx-data-grid">
+          <div class="appx-panel">
+            <div class="appx-panel-head">Cleaning Funnel &amp; Anti-Leakage Protocol</div>
+            <div class="appx-io-pill">
+              <strong>I/O:</strong> Raw VN SMS/Chat → Risk Level + Score + Tactic XAI<br />
+              <strong>Metrics:</strong> F1 + Precision/Specificity (class imbalance: 21%–82% scam)
+            </div>
+            <div class="appx-funnel">
+              <div class="funnel-step">
+                <strong>1. dataset_v1 Audit:</strong> Caught <code>&lt;NUMBER&gt;</code> skew (<strong>0.00%</strong> TRAIN vs <strong>56.23%</strong> TEST_D) &amp; dropped 4,479 Kaggle translated rows.
+              </div>
+              <div class="funnel-step blue">
+                <strong>2. Clean VN Corpus (7,099 → 3,057):</strong> Removed 15 promo/spam &amp; 48 TEST_C overlaps · <strong>0% synthetic</strong> · <strong>+0</strong> crawled news quotes.
+              </div>
+              <div class="funnel-step">
+                <strong>3. Casual Chat Balance:</strong> Added <strong>+500</strong> short casual VN chats (<code>train_v2</code> only) to eliminate <code>TC-01</code> false alarms.
+              </div>
+              <div class="funnel-step gold">
+                <strong>Zero-Leakage Guarantee:</strong> <strong>0%</strong> overlap across all splits · Threshold <strong>0.35</strong> tuned solely on <code>val_v2</code> (<strong>Val F1 = 96.52%</strong>), never touching test sets.
+              </div>
+            </div>
+          </div>
+
+          <div class="appx-panel">
+            <div class="appx-panel-head">Verified Dataset Split Distribution (seed = 42)</div>
+            <table class="appx-tbl" aria-label="Verified dataset split distribution">
+              <thead>
+                <tr>
+                  <th style="width:24%;">Split</th>
+                  <th style="width:14%;">Total</th>
+                  <th style="width:24%;">Scam / Normal</th>
+                  <th style="width:38%;">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>train_v2</strong></td>
+                  <td>2,289</td>
+                  <td>480 / 1,809</td>
+                  <td>Train ML v2 (incl. 500 casual)</td>
+                </tr>
+                <tr>
+                  <td><strong>val_v2</strong></td>
+                  <td>384</td>
+                  <td>103 / 281</td>
+                  <td>Tune threshold 0.35 (F1 96.5%)</td>
+                </tr>
+                <tr>
+                  <td><strong>test_v2</strong></td>
+                  <td>384</td>
+                  <td>103 / 281</td>
+                  <td>Clean iterative benchmark</td>
+                </tr>
+                <tr>
+                  <td><strong>TEST_C Real</strong></td>
+                  <td>50</td>
+                  <td>35 / 15</td>
+                  <td>Real VN SMS (0% overlap)</td>
+                </tr>
+                <tr class="hl-row">
+                  <td>TEST_B Blind</td>
+                  <td>178</td>
+                  <td>146 / 32</td>
+                  <td>Untouched blind holdout</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="bottom-banner" style="font-size:16.5px; padding:10px 14px;">
+              Verified via <code>dataset_v2_stats.json</code>: <code>train∩val = 0</code> · <code>train∩test = 0</code> · <code>v2∩TEST_C = 0</code>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">Appendix · 15 (DATA)</span>
+      </footer>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 16 — APPENDIX ML, CONFUSION MATRIX & ERRORS (PRESS 'M')
+         =============================================================== -->
+    <section class="slide" id="slide-appendix-ml" data-appendix="true" data-appendix-key="ml"
+      data-window="Appendix M · ML & Error Analysis"
+      data-cue="Q&A Appendix ML (Press M/Esc to return): 4-version evolution, exact confusion matrices, real TEST_B FP/FN cases & drift loop.">
+      <div class="top-stripe"></div>
+      <header class="slide-header">
+        <h2 class="action-title compact">Appendix ML: Evolution, Confusion Matrices &amp; Representative Error Cases</h2>
+        <span class="section-badge gold">Appendix · ML (M)</span>
+      </header>
+      <div class="slide-body" style="justify-content:flex-start;">
+        <div class="appx-ml-pipe">
+          Pipeline: TF-IDF (char_wb, n-gram 2–5, sublinear_tf) + LinearSVC (class_weight='balanced') + CalibratedClassifierCV (cv=3) @ 0.35
+        </div>
+
+        <div class="appx-ml-top">
+          <div class="appx-panel" style="padding:12px 14px; gap:8px;">
+            <div class="appx-panel-head" style="font-size:17.5px;">4-Version Evolution (F1 &amp; FP)</div>
+            <table class="appx-tbl cm-tbl" aria-label="4-version model evolution">
+              <thead>
+                <tr>
+                  <th style="width:36%;">Version</th>
+                  <th style="width:32%;">TEST_C (n=50)</th>
+                  <th style="width:32%;">test_v2 (n=384)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Hybrid v1</td>
+                  <td>61.1% (15 FP)</td>
+                  <td>35.4% (209 FP)</td>
+                </tr>
+                <tr>
+                  <td>ML v2 Only</td>
+                  <td>88.9% (0 FP)</td>
+                  <td>94.2% (7 FP)</td>
+                </tr>
+                <tr>
+                  <td>Hybrid v2 (OR)</td>
+                  <td>88.9% (5 FP)</td>
+                  <td>64.1% (107 FP)</td>
+                </tr>
+                <tr class="hl-row">
+                  <td>Anti-Evasion v2.2</td>
+                  <td>97.1% (0 FP)</td>
+                  <td>92.9% (10 FP)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="appx-panel" style="padding:11px 14px; gap:7px;">
+            <div class="appx-panel-head" style="font-size:16.5px;">Blind TEST_B Contrast &amp; Confusion Matrices <span style="color:#b45309;font-size:0.86em;">(+2.90% F1 · +7 TP)</span></div>
+            <table class="appx-tbl cm-tbl" style="font-size:14.2px;" aria-label="Blind TEST_B ML vs Hybrid contrast and confusion matrices">
+              <thead>
+                <tr>
+                  <th style="width:48%;padding:6px 8px;">Dataset / Engine</th>
+                  <th style="width:12%;padding:6px 6px;">F1</th>
+                  <th style="width:10%;padding:6px 6px;">TP</th>
+                  <th style="width:10%;padding:6px 6px;">TN</th>
+                  <th style="width:10%;padding:6px 6px;">FP</th>
+                  <th style="width:10%;padding:6px 6px;">FN</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;padding:6px 8px;">TEST_B Blind — ML v2 Only (2.05 ms)</td>
+                  <td style="padding:6px 6px;">88.2%</td>
+                  <td style="padding:6px 6px;">116</td>
+                  <td style="padding:6px 6px;">31</td>
+                  <td style="padding:6px 6px;">1</td>
+                  <td style="padding:6px 6px;">30</td>
+                </tr>
+                <tr class="hl-row">
+                  <td style="white-space:nowrap;padding:6px 8px;">TEST_B Blind — v2.2 (2.18 ms)</td>
+                  <td style="padding:6px 6px;">91.1%</td>
+                  <td style="padding:6px 6px;">123</td>
+                  <td style="padding:6px 6px;">31</td>
+                  <td style="padding:6px 6px;">1</td>
+                  <td style="padding:6px 6px;">23</td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;padding:6px 8px;">TEST_C Real — v2.2 (n=50)</td>
+                  <td style="padding:6px 6px;">97.1%</td>
+                  <td style="padding:6px 6px;">33</td>
+                  <td style="padding:6px 6px;">15</td>
+                  <td style="padding:6px 6px;">0</td>
+                  <td style="padding:6px 6px;">2</td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;padding:6px 8px;">test_v2 — v2.2 (n=384)</td>
+                  <td style="padding:6px 6px;">92.9%</td>
+                  <td style="padding:6px 6px;">98</td>
+                  <td style="padding:6px 6px;">271</td>
+                  <td style="padding:6px 6px;">10</td>
+                  <td style="padding:6px 6px;">5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="appx-err-grid">
+          <div class="appx-err-card">
+            <div class="appx-err-title">Typical FP (TEST_B Blind · 1 / 32 normal → WARNING 55)</div>
+            <div class="appx-err-quote">“Review laptop cho sinh viên CNTT” <span style="font-style:normal;color:#64748b;font-size:0.88em;">(EN: “Laptop review for IT students”)</span></div>
+            <div class="appx-err-cause"><strong>Cause:</strong> Short post shares char n-grams (<em>sinh viên</em>) with student job scams → expand casual Hard Negatives.</div>
+          </div>
+          <div class="appx-err-card fn">
+            <div class="appx-err-title">Typical FN — Link-Free (TEST_B Blind → SAFE 10)</div>
+            <div class="appx-err-quote">“Làm online lương 1000k mỗi ngày không cần kinh nghiệm” <span style="font-style:normal;color:#64748b;font-size:0.88em;">(EN: “Work online, 1M VND/day, no experience needed”)</span></div>
+            <div class="appx-err-cause"><strong>Cause:</strong> Link-free, brand-free lure lacks spoofed domain/threat cluster → add 2nd-stage PhoBERT / Local LLM.</div>
+          </div>
+        </div>
+
+        <div class="drift-bar">
+          Data Drift &amp; Retrain Loop: <span>/report (&lt;PHONE&gt;) → /admin Approve → export_approved_reports.py (CSV) → Retrain &amp; Re-tune on val_v2</span>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Anti-Scam Assistant &nbsp;|&nbsp; Le Truong Khoi (2380614604) &nbsp;|&nbsp; CMP436 – HUTECH</span>
+        <span class="page-num">Appendix · 16 (ML)</span>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<!-- =================================================================
+     OFFLINE BACKUP DEMO MODAL (SCREENSHOTS + LOCAL VIDEO PICKER)
+     ================================================================= -->
+<div id="backup-modal" role="dialog" aria-modal="true" aria-label="Offline Demo Backup Viewer">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">Offline Backup Demo Evidence</h3>
+      <button class="btn btn-outline" type="button" onclick="closeBackupModal()" style="padding:5px 14px;">Close (Esc)</button>
+    </div>
+    <div class="modal-tabs" id="modal-tabs">
+      <button class="modal-tab active" type="button" onclick="showBackupItem(0)">1 · Safe OTP</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem(1)">2 · Fake VNeID</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem(2)">3 · Split O.T.P</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem(3)">4 · Masked Report</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem(4)">5 · Admin Approve</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem(5)">6 · Verified Lookup</button>
+      <button class="modal-tab" type="button" onclick="showBackupItem('video')" style="border-color:#f0a500;background:#fff6e2;">Backup Video (.mp4)</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- =================================================================
+     DISCREET FLOATING HUD (AUTO-DIMS; HIDDEN ON PRINT)
+     ================================================================= -->
+<div id="mini-hud" aria-label="Slide Navigation Controls">
+  <button type="button" onclick="prevAction()" title="Previous (←)">◀</button>
+  <button type="button" id="hud-counter" onclick="togglePresenter()" title="Toggle Presenter Bar (N)">1 / 13</button>
+  <button type="button" onclick="nextAction()" title="Next (→ / Space)">▶</button>
+  <span class="sep"></span>
+  <button type="button" onclick="openDualPresenter()" title="Open Presenter View on Laptop (P)">Dual Screen</button>
+  <button type="button" onclick="toggleAppendix('erd')" title="PostgreSQL ERD Appendix (E)">ERD</button>
+  <button type="button" onclick="toggleAppendix('data')" title="Data & Anti-Leakage Appendix (D)">DATA</button>
+  <button type="button" onclick="toggleAppendix('ml')" title="ML & Error Analysis Appendix (M)">ML</button>
+  <button type="button" onclick="togglePresenter()" title="Presenter Cue & 7:00 Timer (N)">Cue</button>
+  <button type="button" onclick="toggleFullscreen()" title="Fullscreen (F)">⛶</button>
+</div>
+<div id="audience-toast" aria-live="polite">Drag this window to the projector screen, then press F for fullscreen</div>
+
+<!-- =================================================================
+     PRESENTER BAR (TOGGLE WITH 'N' — 1 KEY IDEA + 7:00 COUNTDOWN)
+     ================================================================= -->
+<div id="presenter-bar" role="region" aria-label="Presenter Cue and Countdown Timer">
+  <div class="p-cue-wrap">
+    <span class="p-window" id="p-window">0:00–0:35 · Opening (35s)</span>
+    <span class="p-cue" id="p-cue">2-hour bank/police panic hook...</span>
+  </div>
+  <div class="p-right">
+    <span class="p-timer" id="p-timer">07:00</span>
+    <button class="p-btn" type="button" id="p-toggle-timer" onclick="toggleTimer()">Start (T)</button>
+    <button class="p-btn" type="button" onclick="resetTimer()">Reset (R)</button>
+    <span class="p-keys">←/→ Step · E/D/M Appx · F Full · Ctrl+P PDF</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const mainSlides = Array.from(document.querySelectorAll(".slide:not([data-appendix='true'])"));
+  const appendixSlides = {
+    erd: document.getElementById("slide-appendix-erd"),
+    data: document.getElementById("slide-appendix-data"),
+    ml: document.getElementById("slide-appendix-ml"),
+  };
+  const deck = document.getElementById("deck");
+  const stageWrap = document.getElementById("stage-wrap");
+  const hudCounter = document.getElementById("hud-counter");
+  const pWindow = document.getElementById("p-window");
+  const pCue = document.getElementById("p-cue");
+  const pTimer = document.getElementById("p-timer");
+  const pToggleTimer = document.getElementById("p-toggle-timer");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isPreviewMode = urlParams.get("preview") === "1";
+  const isAudienceMode = urlParams.get("audience") === "1";
+  if (isPreviewMode) document.body.classList.add("mode-preview");
+  if (isAudienceMode) {
+    document.body.classList.add("mode-audience");
+    const toast = document.getElementById("audience-toast");
+    if (toast) {
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+  }
+
+  let presenterWin = null;
+  let syncChannel = null;
+  try { syncChannel = new BroadcastChannel("antiscam_defense_sync"); } catch (_) {}
+  let suppressBroadcast = false;
+
+  let curIdx = 0;
+  let curStep = 0;
+  let appendixKey = null; // null | "erd" | "data" | "ml"
+  let returnIdx = 0;
+
+  let remainingSec = 420;
+  let timerRunning = false;
+  let timerHandle = null;
+
+  function fitDeck() {
+    const pad = isPreviewMode ? 0 : 16;
+    const availW = Math.max(160, stageWrap.clientWidth - pad);
+    const availH = Math.max(90, stageWrap.clientHeight - pad);
+    const scale = Math.min(availW / 1280, availH / 720);
+    deck.style.transform = "scale(" + scale.toFixed(4) + ")";
+  }
+
+  function buildStatePacket() {
+    const modalEl = document.getElementById("backup-modal");
+    return {
+      type: "ANTISCAM_SLIDE_SYNC",
+      source: isPreviewMode ? "preview" : "audience",
+      idx: curIdx,
+      step: curStep,
+      inAppendix: !!appendixKey,
+      appendixKey: appendixKey,
+      benchMode: typeof currentBenchMode !== "undefined" ? currentBenchMode : "test_b",
+      modalOpen: !!(modalEl && modalEl.classList.contains("open")),
+      modalTarget: typeof currentBackupTarget !== "undefined" ? currentBackupTarget : 0,
+      ts: Date.now(),
+    };
+  }
+
+  function broadcastState() {
+    if (suppressBroadcast || isPreviewMode) return;
+    const pkt = buildStatePacket();
+    if (presenterWin && !presenterWin.closed) {
+      try { presenterWin.postMessage(pkt, "*"); } catch (_) {}
+    }
+    if (window.opener && !window.opener.closed) {
+      try { window.opener.postMessage(pkt, "*"); } catch (_) {}
+    }
+    if (syncChannel) {
+      try { syncChannel.postMessage(pkt); } catch (_) {}
+    }
+    try { localStorage.setItem("antiscam_defense_state", JSON.stringify(pkt)); } catch (_) {}
+  }
+
+  function openDualPresenter() {
+    if (isPreviewMode) return;
+    document.body.classList.remove("presenter-open");
+    document.body.classList.add("mode-audience");
+    setTimeout(fitDeck, 120);
+    if (presenterWin && !presenterWin.closed) {
+      presenterWin.focus();
+      broadcastState();
+      return;
+    }
+    presenterWin = window.open("presenter.html", "antiscam_presenter_console", "width=1280,height=780");
+    if (presenterWin) {
+      setTimeout(broadcastState, 400);
+      setTimeout(broadcastState, 1100);
+    }
+  }
+
+  function applyStepHighlight(slide) {
+    const totalSteps = parseInt(slide.dataset.steps || "0", 10);
+    if (!totalSteps || curStep === 0) {
+      slide.removeAttribute("data-step-active");
+      slide.querySelectorAll(".spot-layer").forEach((el) => el.classList.remove("hl"));
+    } else {
+      slide.setAttribute("data-step-active", "true");
+      slide.querySelectorAll(".spot-layer").forEach((el) => {
+        const steps = (el.dataset.step || "").split(",").map((s) => parseInt(s.trim(), 10));
+        el.classList.toggle("hl", steps.includes(curStep));
+      });
+    }
+    const dots = slide.querySelectorAll(".step-dot");
+    dots.forEach((d, i) => {
+      d.classList.toggle("on", curStep === 0 ? i === 0 : i + 1 <= curStep);
+    });
+  }
+
+  function renderSlide() {
+    mainSlides.forEach((s, i) => {
+      const active = !appendixKey && i === curIdx;
+      s.classList.toggle("active", active);
+      if (active) applyStepHighlight(s);
+    });
+    Object.keys(appendixSlides).forEach((k) => {
+      if (appendixSlides[k]) {
+        appendixSlides[k].classList.toggle("active", appendixKey === k);
+      }
+    });
+
+    const activeSlide = (appendixKey && appendixSlides[appendixKey]) ? appendixSlides[appendixKey] : mainSlides[curIdx];
+    hudCounter.textContent = appendixKey ? appendixKey.toUpperCase() : (curIdx + 1) + " / " + mainSlides.length;
+    pWindow.textContent = activeSlide.dataset.window || "";
+    pCue.textContent = activeSlide.dataset.cue || "";
+    broadcastState();
+  }
+
+  function nextAction() {
+    if (appendixKey) {
+      appendixKey = null;
+      renderSlide();
+      return;
+    }
+    const slide = mainSlides[curIdx];
+    const totalSteps = parseInt(slide.dataset.steps || "0", 10);
+    if (totalSteps > 0 && curStep < totalSteps) {
+      curStep += 1;
+      applyStepHighlight(slide);
+      broadcastState();
+      return;
+    }
+    if (curIdx < mainSlides.length - 1) {
+      curIdx += 1;
+      curStep = 0;
+      renderSlide();
+    }
+  }
+
+  function prevAction() {
+    if (appendixKey) {
+      appendixKey = null;
+      renderSlide();
+      return;
+    }
+    const slide = mainSlides[curIdx];
+    const totalSteps = parseInt(slide.dataset.steps || "0", 10);
+    if (totalSteps > 0 && curStep > 0) {
+      curStep -= 1;
+      applyStepHighlight(slide);
+      broadcastState();
+      return;
+    }
+    if (curIdx > 0) {
+      curIdx -= 1;
+      curStep = 0;
+      renderSlide();
+    }
+  }
+
+  function jumpSlide(delta) {
+    appendixKey = null;
+    curIdx = Math.max(0, Math.min(mainSlides.length - 1, curIdx + delta));
+    curStep = 0;
+    renderSlide();
+  }
+
+  function toggleAppendix(key) {
+    const target = (key && appendixSlides[key]) ? key : "erd";
+    if (!appendixKey) {
+      returnIdx = curIdx;
+      appendixKey = target;
+    } else if (appendixKey === target) {
+      appendixKey = null;
+      curIdx = returnIdx;
+    } else {
+      appendixKey = target;
+    }
+    renderSlide();
+  }
+
+  function togglePresenter() {
+    if (isAudienceMode || isPreviewMode) return;
+    document.body.classList.toggle("presenter-open");
+    setTimeout(fitDeck, 220);
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function updateTimerDisplay() {
+    const neg = remainingSec < 0;
+    const abs = Math.abs(remainingSec);
+    const mm = String(Math.floor(abs / 60)).padStart(2, "0");
+    const ss = String(abs % 60).padStart(2, "0");
+    pTimer.textContent = (neg ? "-" : "") + mm + ":" + ss;
+    pTimer.classList.toggle("warn", !neg && remainingSec <= 95);
+    pTimer.classList.toggle("over", neg);
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerHandle);
+      timerRunning = false;
+      pToggleTimer.textContent = "Resume (T)";
+    } else {
+      timerRunning = true;
+      pToggleTimer.textContent = "Pause (T)";
+      timerHandle = setInterval(() => {
+        remainingSec -= 1;
+        updateTimerDisplay();
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerHandle);
+    timerRunning = false;
+    remainingSec = 420;
+    pToggleTimer.textContent = "Start (T)";
+    updateTimerDisplay();
+  }
+
+  // =========================================================
+  // SLIDE 11 — INTERACTIVE BIG-FONT SVG BENCHMARK CHART
+  // =========================================================
+  let currentBenchMode = "test_b";
+
+  function renderBenchChart(mode) {
+    currentBenchMode = mode;
+    document.querySelectorAll(".chart-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.bench === mode);
+    });
+    const wrap = document.getElementById("bench-chart-wrap");
+
+    if (mode === "test_b") {
+      const bars = [
+        { label: "Precision", val: 99.2, lo: 95.6, hi: 99.9, ci: "95.6–99.9%", color: "#13315c" },
+        { label: "Specificity", val: 96.9, lo: 84.3, hi: 99.5, ci: "84.3–99.5%", color: "#1d4e89" },
+        { label: "F1-score", val: 91.1, lo: null, hi: null, ci: "Blind F1", color: "#f0a500" },
+        { label: "Recall", val: 84.3, lo: 77.5, hi: 89.3, ci: "77.5–89.3%", color: "#2563eb" },
+      ];
+      const baseY = 290, topY = 74, chartH = baseY - topY;
+      const yFor = (v) => baseY - (v / 100) * chartH;
+
+      let grid = "";
+      [0, 25, 50, 75, 100].forEach((g) => {
+        const y = yFor(g).toFixed(1);
+        grid += `<line x1="66" y1="${y}" x2="684" y2="${y}" stroke="${g === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${g === 0 ? 2 : 1.2}" />`;
+        grid += `<text x="56" y="${Number(y) + 6}" text-anchor="end" fill="#526074" font-size="16" font-weight="600">${g}%</text>`;
+      });
+
+      let rects = "";
+      bars.forEach((b, i) => {
+        const cx = 148 + i * 150;
+        const bw = 96;
+        const y = yFor(b.val);
+        const h = baseY - y;
+        rects += `<rect x="${cx - bw / 2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="8" fill="${b.color}" />`;
+        let labelAnchorY = y;
+        if (b.lo !== null && b.hi !== null) {
+          const yLo = yFor(b.lo);
+          const yHi = yFor(b.hi);
+          labelAnchorY = Math.min(y, yHi);
+          const stroke = b.val > 95 ? "#f0a500" : "#13315c";
+          rects += `<line x1="${cx}" y1="${yHi.toFixed(1)}" x2="${cx}" y2="${yLo.toFixed(1)}" stroke="${stroke}" stroke-width="3.2" />`;
+          rects += `<line x1="${cx - 12}" y1="${yHi.toFixed(1)}" x2="${cx + 12}" y2="${yHi.toFixed(1)}" stroke="${stroke}" stroke-width="3.2" />`;
+          rects += `<line x1="${cx - 12}" y1="${yLo.toFixed(1)}" x2="${cx + 12}" y2="${yLo.toFixed(1)}" stroke="${stroke}" stroke-width="3.2" />`;
+        }
+        rects += `<text x="${cx}" y="${(labelAnchorY - 11).toFixed(1)}" text-anchor="middle" fill="#13315c" font-size="22" font-weight="900">${b.val.toFixed(1)}%</text>`;
+        rects += `<text x="${cx}" y="318" text-anchor="middle" fill="#13315c" font-size="19" font-weight="800">${b.label}</text>`;
+        rects += `<text x="${cx}" y="340" text-anchor="middle" fill="#526074" font-size="15" font-weight="700">${b.ci}</text>`;
+      });
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 704 392" role="img" aria-label="TEST_B Blind Holdout Results with 95% Wilson CI">
+          <text x="18" y="26" fill="#13315c" font-size="19.5" font-weight="800">TEST_B Blind Holdout · Frozen v2.2 (n = 178)</text>
+          <text x="684" y="26" text-anchor="end" fill="#9a4a05" font-size="15.5" font-weight="800">Whiskers = 95% Wilson CI</text>
+          ${grid}
+          ${rects}
+          <rect x="20" y="354" width="664" height="32" rx="8" fill="#fff6e2" stroke="#f0a500" stroke-width="1.5" />
+          <text x="352" y="375" text-anchor="middle" fill="#13315c" font-size="15.5" font-weight="800">
+            123 TP · 31 TN · 1 FP / 32 normal · 23 FN · Acc 86.5% · Latency 2.18 ms
+          </text>
+        </svg>`;
+      broadcastState();
+      return;
+    }
+
+    const datasets = {
+      test_c: {
+        title: "Progression on TEST_C Real Vietnamese SMS (n = 50, iterative)",
+        footer: "v2.2 achieves 100.0% Precision · 94.3% Recall · 97.1% F1 · 0 False Positives · 1.62 ms CPU",
+        groups: [
+          { name: "Hybrid v1", p: 59.5, r: 62.9, f1: 61.1 },
+          { name: "ML v2 Only", p: 100.0, r: 80.0, f1: 88.9 },
+          { name: "Anti-Evasion v2.2", p: 100.0, r: 94.3, f1: 97.1 },
+        ],
+      },
+      test_v2: {
+        title: "Progression on test_v2 Clean Vietnamese Corpus (n = 384, iterative)",
+        footer: "Safe-Context Guard & v2.2 cut FP from 107 → 10 · 92.9% F1 · 1.75 ms CPU",
+        groups: [
+          { name: "Hybrid v1", p: 24.3, r: 65.1, f1: 35.4 },
+          { name: "Hybrid v2 (OR)", p: 48.1, r: 96.1, f1: 64.1 },
+          { name: "Anti-Evasion v2.2", p: 90.7, r: 95.2, f1: 92.9 },
+        ],
+      },
+    };
+
+    const ds = datasets[mode];
+    const baseY = 290, topY = 66, chartH = baseY - topY;
+    const yFor = (v) => baseY - (v / 100) * chartH;
+
+    let grid = "";
+    [0, 25, 50, 75, 100].forEach((g) => {
+      const y = yFor(g).toFixed(1);
+      grid += `<line x1="66" y1="${y}" x2="684" y2="${y}" stroke="${g === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${g === 0 ? 2 : 1.2}" />`;
+      grid += `<text x="56" y="${Number(y) + 6}" text-anchor="end" fill="#526074" font-size="16" font-weight="600">${g}%</text>`;
+    });
+
+    let barsSvg = "";
+    ds.groups.forEach((g, gi) => {
+      const center = 175 + gi * 204;
+      const bw = 46;
+      const specs = [
+        { val: g.p, dx: -52, col: "#13315c" },
+        { val: g.r, dx: 0, col: "#2563eb" },
+        { val: g.f1, dx: 52, col: "#f0a500" },
+      ];
+      specs.forEach((s) => {
+        const y = yFor(s.val);
+        const h = baseY - y;
+        const x = center + s.dx - bw / 2;
+        barsSvg += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6" fill="${s.col}" />`;
+        barsSvg += `<text x="${center + s.dx}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="#13315c" font-size="15.5" font-weight="800">${s.val.toFixed(1)}</text>`;
+      });
+      barsSvg += `<text x="${center}" y="320" text-anchor="middle" fill="#13315c" font-size="18.5" font-weight="800">${g.name}</text>`;
+    });
+
+    wrap.innerHTML = `
+      <svg viewBox="0 0 704 388" role="img" aria-label="${ds.title}">
+        <text x="16" y="24" fill="#13315c" font-size="19.5" font-weight="800">${ds.title}</text>
+        <rect x="405" y="34" width="16" height="12" rx="3" fill="#13315c" /><text x="427" y="45" fill="#1e293b" font-size="14.5" font-weight="700">Precision</text>
+        <rect x="510" y="34" width="16" height="12" rx="3" fill="#2563eb" /><text x="532" y="45" fill="#1e293b" font-size="14.5" font-weight="700">Recall</text>
+        <rect x="598" y="34" width="16" height="12" rx="3" fill="#f0a500" /><text x="620" y="45" fill="#1e293b" font-size="14.5" font-weight="700">F1 (%)</text>
+        ${grid}
+        ${barsSvg}
+        <rect x="20" y="346" width="664" height="34" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+        <text x="352" y="368" text-anchor="middle" fill="#13315c" font-size="15.5" font-weight="800">${ds.footer}</text>
+      </svg>`;
+    broadcastState();
+  }
+
+  // =========================================================
+  // SLIDE 9 — OFFLINE BACKUP DEMO MODAL (6 SHOTS + VIDEO)
+  // =========================================================
+  const backupShots = [
+    { src: "assets/demo_01_safe_otp.png", title: "Scenario 01a · Real Bank OTP Protected by Safe-Context Guard (SAFE 10/100)" },
+    { src: "assets/demo_02_vneid_domain.png", title: "Scenario 01b · Police/VNeID Impersonation + Bare Spoofed Domain (DANGER)" },
+    { src: "assets/demo_03_anti_evasion.png", title: "Scenario 01c · Obfuscated O.T.P / kh0a / Defanged Domain Caught (DANGER)" },
+    { src: "assets/demo_04_report_masked.png", title: "Scenario 02 · Anonymized Report Confirmed With <PHONE> Masking (pending)" },
+    { src: "assets/demo_05_admin_approve.png", title: "Scenario 03a · /admin Portal Approves Pending BIDV Scam Report (CSRF-Protected)" },
+    { src: "assets/demo_06_lookup_after.png", title: "Scenario 03b · Verified Phone Lookup Returns 1 Approved Banking Scam Warning" },
+  ];
+  let localVideoUrl = null;
+  const modalOrder = [0, 1, 2, 3, 4, 5, "video"];
+  let currentBackupTarget = 0;
+
+  function openBackupModal(target) {
+    document.getElementById("backup-modal").classList.add("open");
+    showBackupItem(target);
+  }
+
+  function closeBackupModal() {
+    const vid = document.querySelector("#modal-body video");
+    if (vid) vid.pause();
+    document.getElementById("backup-modal").classList.remove("open");
+    broadcastState();
+  }
+
+  function showBackupItem(target) {
+    currentBackupTarget = target;
+    const tabs = document.querySelectorAll("#modal-tabs .modal-tab");
+    tabs.forEach((t, idx) => {
+      const isVid = idx === tabs.length - 1;
+      t.classList.toggle("active", target === "video" ? isVid : idx === target);
+    });
+    const body = document.getElementById("modal-body");
+    const titleEl = document.getElementById("modal-title");
+
+    if (target === "video") {
+      titleEl.textContent = "Offline Backup Demo Video (Zero-Wi-Fi Fallback)";
+      const src = localVideoUrl || "assets/demo_backup.mp4";
+      body.innerHTML = `
+        <video id="backup-vid" controls playsinline src="${src}" style="width:920px;max-width:100%;"></video>
+        <div class="modal-caption">
+          Place <code>assets/demo_backup.mp4</code> in this folder, or pick any local .mp4/.webm recording right now:
+        </div>
+        <label class="btn btn-navy" style="cursor:pointer;">
+          Load Local Video File (.mp4 / .webm)
+          <input type="file" accept="video/*" style="display:none;" onchange="window._pickLocalVideo(event)" />
+        </label>`;
+      broadcastState();
+      return;
+    }
+
+    const item = backupShots[target] || backupShots[0];
+    titleEl.textContent = "Offline Backup Evidence (" + (target + 1) + " / " + backupShots.length + ")";
+    body.innerHTML = `
+      <img src="${item.src}" alt="${item.title}" />
+      <div class="modal-caption">${item.title}</div>`;
+    broadcastState();
+  }
+
+  window._pickLocalVideo = function (ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+    localVideoUrl = URL.createObjectURL(file);
+    const v = document.getElementById("backup-vid");
+    if (v) {
+      v.src = localVideoUrl;
+      v.play().catch(() => {});
+    }
+  };
+
+  window.nextAction = nextAction;
+  window.prevAction = prevAction;
+  window.toggleAppendix = toggleAppendix;
+  window.togglePresenter = togglePresenter;
+  window.toggleFullscreen = toggleFullscreen;
+  window.toggleTimer = toggleTimer;
+  window.resetTimer = resetTimer;
+  window.renderBenchChart = renderBenchChart;
+  window.openBackupModal = openBackupModal;
+  window.closeBackupModal = closeBackupModal;
+  window.showBackupItem = showBackupItem;
+  window.openDualPresenter = openDualPresenter;
+
+  function applyRemotePacket(pkt) {
+    if (!pkt || typeof pkt !== "object") return;
+    if (pkt.type === "ANTISCAM_SLIDE_CMD") {
+      if (pkt.cmd === "PING") {
+        broadcastState();
+      } else if (pkt.cmd === "NEXT") {
+        nextAction();
+      } else if (pkt.cmd === "PREV") {
+        prevAction();
+      } else if (pkt.cmd === "TOGGLE_ERD") {
+        toggleAppendix("erd");
+      } else if (pkt.cmd === "TOGGLE_APPENDIX") {
+        toggleAppendix(pkt.key || "erd");
+      } else if (pkt.cmd === "GOTO") {
+        appendixKey = null;
+        curIdx = Math.max(0, Math.min(mainSlides.length - 1, Number(pkt.idx) || 0));
+        curStep = Math.max(0, Number(pkt.step) || 0);
+        renderSlide();
+      } else if (pkt.cmd === "BENCH" && pkt.mode) {
+        renderBenchChart(pkt.mode);
+      } else if (pkt.cmd === "MODAL_OPEN") {
+        openBackupModal(pkt.target !== undefined ? pkt.target : 0);
+      } else if (pkt.cmd === "MODAL_CLOSE") {
+        closeBackupModal();
+      }
+      return;
+    }
+    if (pkt.type === "ANTISCAM_SLIDE_SYNC") {
+      if (!isPreviewMode && pkt.source === "audience") return;
+      suppressBroadcast = true;
+      try {
+        if (typeof pkt.idx === "number") {
+          curIdx = Math.max(0, Math.min(mainSlides.length - 1, pkt.idx));
+        }
+        if (typeof pkt.step === "number") {
+          curStep = Math.max(0, pkt.step);
+        }
+        if (pkt.appendixKey !== undefined) {
+          appendixKey = (pkt.appendixKey && appendixSlides[pkt.appendixKey]) ? pkt.appendixKey : null;
+        } else if (typeof pkt.inAppendix === "boolean") {
+          appendixKey = pkt.inAppendix ? "erd" : null;
+        }
+        if (pkt.benchMode && pkt.benchMode !== currentBenchMode) {
+          renderBenchChart(pkt.benchMode);
+        }
+        renderSlide();
+        if (!isPreviewMode) {
+          const modalEl = document.getElementById("backup-modal");
+          const isOpen = modalEl.classList.contains("open");
+          if (pkt.modalOpen && (!isOpen || pkt.modalTarget !== currentBackupTarget)) {
+            openBackupModal(pkt.modalTarget !== undefined ? pkt.modalTarget : 0);
+          } else if (!pkt.modalOpen && isOpen) {
+            closeBackupModal();
+          }
+        }
+      } finally {
+        suppressBroadcast = false;
+      }
+    }
+  }
+
+  window.addEventListener("message", (ev) => applyRemotePacket(ev.data));
+  if (syncChannel) {
+    syncChannel.onmessage = (ev) => applyRemotePacket(ev.data);
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "antiscam_defense_state" && ev.newValue) {
+      try { applyRemotePacket(JSON.parse(ev.newValue)); } catch (_) {}
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (isPreviewMode) return;
+    const modalOpen = document.getElementById("backup-modal").classList.contains("open");
+    if (modalOpen) {
+      if (e.key === "Escape") {
+        closeBackupModal();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const pos = modalOrder.indexOf(currentBackupTarget);
+        const delta = e.key === "ArrowRight" ? 1 : -1;
+        const nextPos = (pos + delta + modalOrder.length) % modalOrder.length;
+        showBackupItem(modalOrder[nextPos]);
+      }
+      return;
+    }
+    const key = e.key;
+    if (key === "ArrowRight" || key === " " || key === "Enter") {
+      e.preventDefault();
+      nextAction();
+    } else if (key === "ArrowLeft" || key === "Backspace") {
+      e.preventDefault();
+      prevAction();
+    } else if (key === "PageDown") {
+      e.preventDefault();
+      jumpSlide(1);
+    } else if (key === "PageUp") {
+      e.preventDefault();
+      jumpSlide(-1);
+    } else if (key === "e" || key === "E") {
+      e.preventDefault();
+      toggleAppendix("erd");
+    } else if (key === "d" || key === "D") {
+      e.preventDefault();
+      toggleAppendix("data");
+    } else if (key === "m" || key === "M") {
+      e.preventDefault();
+      toggleAppendix("ml");
+    } else if (key === "Escape" && appendixKey) {
+      e.preventDefault();
+      appendixKey = null;
+      curIdx = returnIdx;
+      renderSlide();
+    } else if (key === "p" || key === "P") {
+      e.preventDefault();
+      openDualPresenter();
+    } else if (key === "n" || key === "N") {
+      e.preventDefault();
+      togglePresenter();
+    } else if (key === "f" || key === "F") {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (key === "t" || key === "T") {
+      e.preventDefault();
+      toggleTimer();
+    } else if (key === "r" || key === "R") {
+      e.preventDefault();
+      resetTimer();
+    } else if (curIdx === 10 && !appendixKey && (key === "1" || key === "2" || key === "3")) {
+      renderBenchChart(key === "1" ? "test_b" : key === "2" ? "test_c" : "test_v2");
+    }
+  });
+
+  window.addEventListener("beforeprint", () => {
+    if (currentBenchMode !== "test_b") renderBenchChart("test_b");
+  });
+  window.addEventListener("resize", fitDeck);
+  renderBenchChart("test_b");
+  renderSlide();
+  updateTimerDisplay();
+  fitDeck();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 """Build Official Final Defense Presentation — Executive Minimalist Edition
-(14 slides = 13 main slides + Slide 14 Appendix Q&A ERD), synchronized 100% with
+(16 slides = 13 main slides + 3 Q&A Appendices: Slide 14 ERD, Slide 15 Data & Anti-Leakage,
+Slide 16 ML Evolution, Confusion Matrices & Error Analysis), synchronized 100% with
 the 62-page final report `docs/week15_submission/CMP436_LeTruongKhoi_NguyenQuangTrung.pdf`
 and hardened security codebase (Keyed HMAC-SHA256 text_hash & phone_hmac, Synchronizer
 X-CSRF-Token HTTP 403, 24/24 PASS, Wilson 95% CIs on TEST_B, 3 AWS Academy Certificates).
@@ -740,14 +741,13 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
     blank = prs.slide_layouts[6]
 
     # ------------------------------------------------------------------
-    # SLIDE 1 — TITLE SLIDE (0:00 – 0:15 | 15s)
+    # SLIDE 1 — TITLE SLIDE (0:00 – 0:25 | 25s)
     # ------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank)
     set_slide_bg(s1, C_NAVY)
     add_rect(s1, 0, 0, 0.34, 7.5, C_GOLD)
     add_rect(s1, 0.34, 5.56, 12.993, 0.035, C_GOLD)
 
-    # Centered HUTECH Logo on crisp rounded white badge for high contrast on Navy
     if not HUTECH_LOGO.exists():
         raise FileNotFoundError(f"Missing HUTECH logo: {HUTECH_LOGO}")
     logo_card_w, logo_card_h = 2.86, 0.92
@@ -786,25 +786,40 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         color=RGBColor(0xFD, 0xE6, 0x8A),
         align=PP_ALIGN.CENTER,
     )
-    add_textbox(s1, 0.95, 2.00, 11.6, 0.98, "ANTI-SCAM ASSISTANT", size_pt=45, bold=True, color=C_WHITE)
+    add_pill_label(
+        s1,
+        0.95,
+        1.94,
+        5.55,
+        0.46,
+        "2-Hour Scam Panic → ~2 ms Local Verdict",
+        fill_rgb=RGBColor(0x2B, 0x36, 0x4E),
+        text_rgb=RGBColor(0xFD, 0xE6, 0x8A),
+        line_rgb=C_GOLD,
+        size_pt=15.0,
+        bold=True,
+        radius=0.22,
+    )
+    add_textbox(s1, 0.95, 2.52, 11.6, 0.92, "ANTI-SCAM ASSISTANT", size_pt=44, bold=True, color=C_WHITE)
     add_textbox(
         s1,
         0.95,
-        3.06,
-        11.6,
-        1.08,
-        "Hybrid Vietnamese Scam Message Detection,\nAnonymized Reporting & Verified Phone Lookup",
-        size_pt=23.5,
+        3.50,
+        11.80,
+        0.64,
+        "Self-Hostable Vietnamese Scam Detection · Zero-Cloud Privacy · Verified Phone Lookup",
+        size_pt=18.2,
+        bold=True,
         color=RGBColor(0xDB, 0xEA, 0xFE),
-        line_spacing=1.22,
+        line_spacing=1.2,
     )
     add_pill_label(
         s1,
         0.95,
-        4.44,
-        7.10,
-        0.60,
-        "Major: Information Technology  ·  Specialized Project",
+        4.36,
+        7.50,
+        0.56,
+        "Major: Information Technology  ·  Specialized Project (CMP436)",
         fill_rgb=RGBColor(0x1E, 0x40, 0xAF),
         text_rgb=C_WHITE,
         line_rgb=RGBColor(0x60, 0xA5, 0xFA),
@@ -818,8 +833,8 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         5.84,
         6.20,
         1.08,
-        "Le Truong Khoi (2380614604 · 23DTHQA3)\nHUTECH · 2026",
-        size_pt=20.5,
+        "Le Truong Khoi (2380614604 · 23DTHQA3)\nHUTECH · CMP436 · 2026",
+        size_pt=20.0,
         bold=True,
         color=C_WHITE,
         line_spacing=1.32,
@@ -830,80 +845,90 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         5.84,
         5.70,
         1.08,
-        "Supervisor: PhD. Nguyen Quang Trung\nFinal Defense · 7 Minutes",
-        size_pt=20.5,
+        "Supervisor: Dr. Nguyen Quang Trung\nFinal Defense · 7 Minutes + 3 Minutes Q&A",
+        size_pt=20.0,
         color=RGBColor(0xE2, 0xE8, 0xF0),
         align=PP_ALIGN.RIGHT,
         line_spacing=1.32,
     )
     set_notes(
         s1,
-        "[0:00 – 0:15 | 15s]\n"
-        "Good morning, Committee members and PhD. Nguyen Quang Trung. I am Le Truong Khoi from Class 23DTHQA3, "
-        "Major in Information Technology at HUTECH. Today I present Anti-Scam Assistant—a standalone local web prototype "
-        "for Vietnamese scam message detection, anonymized reporting, and moderated phone lookup engineered with explainable "
-        "hybrid NLP and keyed HMAC-SHA256 privacy-by-design.",
+        "[0:00 – 0:35 | 35s — 2-Hour Scam Panic Hook]\n"
+        "Imagine a family member suddenly receiving a fake police or bank SMS threatening to lock their account and pressuring them to click an unfamiliar link within 2 hours. "
+        "In panic, people ask friends, Google it, or paste it onto unknown websites—wasting time and risking sensitive data leaks. "
+        "I am Le Truong Khoi (23DTHQA3), supervised by Dr. Nguyen Quang Trung. Anti-Scam Assistant checks Vietnamese scam messages in around 2 ms, explains tactics, "
+        "never sends data to external AI or stores raw check text, and warns only on admin-verified phone numbers.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 2 — PROBLEM & PAIN POINTS (0:15 – 0:45 | 30s)
+    # SLIDE 2 — PROBLEM & PAIN POINTS (0:25 – 0:55 | 30s)
     # ------------------------------------------------------------------
     s2 = prs.slides.add_slide(blank)
-    add_header_footer(s2, "Problem & Core Pain Points", "01 · Problem", "2 / 13")
+    add_header_footer(
+        s2,
+        "18,900B VND Lost — Static Filters Miss Evasion & Cloud AI Leaks SMS",
+        "01 · Problem",
+        "2 / 13",
+        title_size_pt=23.5,
+    )
 
     kpis = [
-        ("18,900B VND", "2024 Vietnam scam losses", C_NAVY),
-        ("62.08%", "Bank or police impersonation", C_GOLD),
-        ("1 in 220", "Smartphone users hit (NCA)", C_BLUE),
+        ("18,900B VND", "2024 VN scam losses (NCA)", C_NAVY),
+        ("62.08%", "Bank / police impersonation", C_GOLD),
+        ("1 in 220", "Smartphone users hit", C_BLUE),
     ]
     for idx, (val, desc, bar_col) in enumerate(kpis):
         kx = 0.58 + idx * 4.16
-        add_rect(s2, kx, 1.50, 3.85, 1.72, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
-        add_rect(s2, kx, 1.50, 3.85, 0.12, bar_col)
-        add_textbox(s2, kx + 0.12, 1.76, 3.61, 0.68, val, size_pt=36, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
-        add_textbox(s2, kx + 0.12, 2.52, 3.61, 0.52, desc, size_pt=18, color=C_MUTED, align=PP_ALIGN.CENTER)
+        add_rect(s2, kx, 1.48, 3.85, 1.72, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+        add_rect(s2, kx, 1.48, 3.85, 0.12, bar_col)
+        add_textbox(s2, kx + 0.12, 1.74, 3.61, 0.68, val, size_pt=36, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
+        add_textbox(s2, kx + 0.12, 2.50, 3.61, 0.52, desc, size_pt=18, color=C_MUTED, align=PP_ALIGN.CENTER)
 
     pains = [
-        ("01 · Evasion Tactics", "Split O.T.P, kh0a & bare domains bypass filters.", C_NAVY),
-        ("02 · Privacy Fear", "Users avoid pasting private bank SMS to clouds.", C_GOLD),
-        ("03 · Unverified Lists", "Unmoderated reports risk false defamation.", C_BLUE),
+        ("01 · Filter Evasion", "Split O.T.P, kh0a & bare domains bypass rules.", C_NAVY),
+        ("02 · 3rd-Party Cloud AI", "Pasting bank SMS sends raw text off-premise.", C_GOLD),
+        ("03 · Unmoderated Lists", "Crowd phone reports risk false defamation.", C_BLUE),
     ]
     for idx, (head, desc, bar_col) in enumerate(pains):
         px = 0.58 + idx * 4.16
-        add_rect(s2, px, 3.64, 3.85, 2.86, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
-        add_rect(s2, px, 3.64, 0.12, 2.86, bar_col)
+        add_rect(s2, px, 3.62, 3.85, 2.88, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+        add_rect(s2, px, 3.62, 0.12, 2.88, bar_col)
         add_textbox(s2, px + 0.30, 3.92, 3.35, 0.58, head, size_pt=21.5, bold=True, color=C_NAVY)
         add_textbox(s2, px + 0.30, 4.64, 3.35, 1.55, desc, size_pt=20.5, color=C_DARK, line_spacing=1.28)
 
     set_notes(
         s2,
-        "[0:15 – 0:45 | 30s]\n"
-        "According to Vietnam's primary 2024 NCA Cybersecurity Research and Survey Report (59,000+ respondents), online scams "
-        "caused VND 18,900 billion (~USD 744M) in losses, hitting 1 in 220 smartphone users. 62.08% encountered bank or police "
-        "impersonation and 66.24% reported unauthorized personal data misuse, yet only 45.69% formally reported to authorities.\n"
-        "In our Chapter 2.1.2 case study, a university student seeking part-time tutoring on Facebook/Messenger was lured through "
-        "a fake overseas transfer into an unauthorized credit loan totaling VND 58.385 million—showing how real scams chain "
-        "social-engineering tactics while evading basic filters with split tokens (O.T.P, v_c_b), leetspeak (kh0a), and bare domains.",
+        "[0:35 – 1:00 | 25s]\n"
+        "That 2-hour panic scenario is far from rare—per the 2024 NCA survey, online scams caused VND 18,900 billion in losses, hit 1 in 220 smartphone users, "
+        "and over 62% impersonated banks or police. Three bottlenecks persist: split O.T.P, kh0a, and bare domains bypass static filters; "
+        "pasting bank SMS onto third-party web/AI services risks leaks; and unmoderated phone lists risk false defamation.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 3 — EXISTING SOLUTIONS VS. OUR GAP (0:45 – 1:10 | 25s)
+    # SLIDE 3 — EXISTING SOLUTIONS VS. OUR GAP (0:55 – 1:25 | 30s)
+    # Colorblind-safe: Navy/Blue checks + Muted Slate crosses (ZERO red-green clash!)
     # ------------------------------------------------------------------
     s3 = prs.slides.add_slide(blank)
-    add_header_footer(s3, "Existing Solutions vs. Our Gap", "02 · Gap", "3 / 13")
+    add_header_footer(
+        s3,
+        "Existing Tools Excel Narrowly Yet Miss Self-Hosted Vietnamese NLP",
+        "02 · Gap",
+        "3 / 13",
+        title_size_pt=24.0,
+    )
 
-    tbl_shape = s3.shapes.add_table(5, 5, Inches(0.58), Inches(1.56), Inches(12.17), Inches(4.15))
+    tbl_shape = s3.shapes.add_table(5, 5, Inches(0.58), Inches(1.54), Inches(12.17), Inches(4.15))
     tbl = tbl_shape.table
-    col_ws = [3.17, 2.25, 2.15, 2.25, 2.35]
+    col_ws = [2.62, 2.85, 2.15, 2.30, 2.25]
     for ci, cw in enumerate(col_ws):
         tbl.columns[ci].width = Inches(cw)
 
-    headers = ["Solution", "VN Evasion", "Tactic XAI", "Local Privacy", "Moderated DB"]
+    headers = ["Solution", "Strength", "VN Evasion", "Zero-Cloud", "Moderated DB"]
     matrix_rows = [
-        ["Zalo / Messenger", "✗", "✗", "✗ (Cloud)", "✗"],
-        ["ChongLuaDao", "✗ (URL only)", "✗", "✓ (Public)", "✓ (URLs)"],
-        ["Truecaller", "✗ (Caller)", "✗", "✗ (Contacts)", "✗ (Crowd)"],
-        ["Anti-Scam Assistant", "✓ (Hybrid)", "✓ (4 Layers)", "✓ (HMAC)", "✓ (/admin)"],
+        ["Zalo / Messenger", "Built-in chat alerts", "✗", "✗ (Cloud)", "✗"],
+        ["ChongLuaDao", "Verified URL database", "✗ (URL only)", "✓ (Public)", "✓ (URLs)"],
+        ["Truecaller", "Crowd caller ID", "✗ (Calls)", "✗ (Contacts)", "✗ (Crowd)"],
+        ["Anti-Scam Assistant", "Hybrid XAI + /admin", "✓ (v2.2)", "✓ (Self-Hosted)", "✓ (HMAC)"],
     ]
 
     for ci, h_txt in enumerate(headers):
@@ -912,11 +937,11 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         cell.fill.fore_color.rgb = C_NAVY
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         p = cell.text_frame.paragraphs[0]
-        p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+        p.alignment = PP_ALIGN.LEFT if ci in (0, 1) else PP_ALIGN.CENTER
         r = p.add_run()
         r.text = h_txt
         r.font.name = FONT_NAME
-        r.font.size = Pt(18.5)
+        r.font.size = Pt(18.0)
         r.font.bold = True
         r.font.color.rgb = C_WHITE
 
@@ -929,49 +954,54 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
             cell.fill.fore_color.rgb = bg
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             p = cell.text_frame.paragraphs[0]
-            p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+            p.alignment = PP_ALIGN.LEFT if ci in (0, 1) else PP_ALIGN.CENTER
             r = p.add_run()
             r.text = val
             r.font.name = FONT_NAME
-            r.font.size = Pt(20 if is_ours else 19)
+            r.font.size = Pt(19.0 if is_ours else 18.0)
             r.font.bold = is_ours or ci == 0 or val.startswith("✓")
             if ci == 0:
                 r.font.color.rgb = C_NAVY
+            elif ci == 1:
+                r.font.color.rgb = C_NAVY if is_ours else C_DARK
             elif val.startswith("✓"):
-                r.font.color.rgb = C_GREEN
+                r.font.color.rgb = C_NAVY if is_ours else C_BLUE
             else:
-                r.font.color.rgb = C_RED
+                r.font.color.rgb = C_MUTED
 
     add_pill_label(
         s3,
         0.58,
-        6.04,
+        6.02,
         12.17,
         0.64,
-        "Research Gap: Channel-agnostic local Vietnamese NLP with tactic XAI & moderated HMAC lookup",
+        "Gap: Channel-agnostic, self-hostable Vietnamese NLP with tactic XAI & verified HMAC lookup.",
         fill_rgb=C_BLUE_BG,
         text_rgb=C_NAVY,
         line_rgb=C_BLUE,
-        size_pt=18.0,
+        size_pt=17.5,
         bold=True,
         radius=0.18,
     )
     set_notes(
         s3,
-        "[0:45 – 1:10 | 25s]\n"
-        "Comparing deployed tools (Table 2.1): Zalo and Messenger stay ecosystem-locked without SMS inspection or tactic XAI; "
-        "ChongLuaDao focuses on URLs; Truecaller relies on contact indexing.\n"
-        "Similarly, published Vietnamese SMS research (Section 2.4.5, Table 2.2)—from Almeida et al. (2011) and Pham & Le-Hong (2016) "
-        "to Vu et al. (2023) LSTM/PhoBERT and Hoang et al. (2024) Federated PhoBERT—focused on offline spam classification rather than "
-        "anti-evasion domain whitelisting, plain-language XAI, and moderated lookup. Building on Tran et al.'s (2026) CC BY 4.0 "
-        "Vietnamese SMS dataset, Anti-Scam Assistant bridges this practical gap locally.",
+        "[1:00 – 1:25 | 25s]\n"
+        "Existing solutions each excel in a narrow scope: Zalo & Messenger provide built-in chat alerts yet remain closed; "
+        "ChongLuaDao excels at verified URLs yet lacks obfuscated Vietnamese text NLP; Truecaller provides crowd caller ID without moderation. "
+        "Anti-Scam Assistant bridges this gap with self-hostable Vietnamese NLP, tactic XAI, and verified HMAC phone lookup.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 4 — PROPOSED SOLUTION: 3 CORE PILLARS (1:10 – 1:45 | 35s)
+    # SLIDE 4 — PROPOSED SOLUTION: 3 VERIFIABLE PILLARS (1:25 – 1:55 | 30s)
     # ------------------------------------------------------------------
     s4 = prs.slides.add_slide(blank)
-    add_header_footer(s4, "Proposed Solution: 3 Core Pillars", "03 · Solution", "4 / 13")
+    add_header_footer(
+        s4,
+        "Trust Architecture, Not Promises: 3 Verifiable Security Pillars",
+        "03 · Solution",
+        "4 / 13",
+        title_size_pt=25.5,
+    )
 
     pillars = [
         (
@@ -984,21 +1014,21 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
             ],
         ),
         (
-            "Pillar 2 · Privacy-by-Design",
+            "Pillar 2 · Inspect-and-Forget",
             C_BLUE,
             [
-                "Zero raw PII stored",
-                "Auto <PHONE> masking",
-                "Keyed HMAC text & phone",
+                "0 cloud AI calls (<15 MB CPU)",
+                "Drop check text after ~2 ms",
+                "Keyed HMAC-SHA256 & <PHONE>",
             ],
         ),
         (
-            "Pillar 3 · Admin Moderation",
+            "Pillar 3 · Moderated Alerts",
             C_TEAL,
             [
-                "HMAC dup block (409)",
-                "/admin CSRF review flow",
-                "Verified-only phone alerts",
+                "HMAC dup guard (409)",
+                "/admin CSRF review (403)",
+                "Approved-only phone alerts",
             ],
         ),
     ]
@@ -1013,29 +1043,34 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
             3.57,
             0.70,
             head,
-            size_pt=21,
+            size_pt=20.5,
             bold=True,
             color=C_WHITE,
             align=PP_ALIGN.CENTER,
             valign=MSO_ANCHOR.MIDDLE,
         )
-        add_bullets_plain(s4, cx + 0.24, 2.74, 3.38, 3.55, blts, size_pt=21.0, space_after_pt=24.0, line_spacing=1.24)
+        add_bullets_plain(s4, cx + 0.22, 2.74, 3.42, 3.55, blts, size_pt=20.5, space_after_pt=24.0, line_spacing=1.24)
 
     set_notes(
         s4,
-        "[1:10 – 1:45 | 35s]\n"
-        "Anti-Scam Assistant stands on three pillars. First, Hybrid Engine v2.2 pairs anti-evasion text normalization, "
-        "bare/defanged domain detection, 4 behavioral clusters + Safe-Context Guard, and Calibrated ML v2 (TF-IDF char_wb + LinearSVC @ 0.35). "
-        "Second, Privacy-by-Design stores zero raw messages or phones, applying <PHONE> masking and keyed HMAC-SHA256 to BOTH "
-        "text_hash (TEXT_HMAC_SECRET) and phone_hmac (PHONE_HMAC_SECRET). Third, /admin moderation protected by synchronizer CSRF tokens "
-        "and HTTP 409 HMAC duplicate blocking ensures only verified reports trigger public warnings.",
+        "[1:25 – 1:55 | 30s]\n"
+        "Rather than locking into a browser extension or Telegram Bot tied to one platform (Week 0 outline), we chose a channel-agnostic Web App so users can paste messages from any channel, "
+        "backed by three verifiable pillars: (1) Hybrid Engine v2.2 normalizes evasion and explains domains & tactics; "
+        "(2) Inspect-and-Forget runs locally with 0 external AI calls (<15 MB CPU), drops raw check text after ~2 ms, and persists only keyed HMAC-SHA256 & <PHONE>; "
+        "(3) Moderated Alerts combine HTTP 409 deduplication with /admin CSRF (403) review.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 5 (⭐) — SYSTEM USE CASES (1:45 – 2:10 | 25s)
+    # SLIDE 5 (⭐) — SYSTEM USE CASES (1:55 – 2:10 | 15s)
     # ------------------------------------------------------------------
     s5 = prs.slides.add_slide(blank)
-    add_header_footer(s5, "System Use Cases — 2 Actors & Demo Scope", "⭐ Use Case", "5 / 13")
+    add_header_footer(
+        s5,
+        "Use Case: 2 Actors, 8 Functions — 4 Gold Flows Anchor Our Demo",
+        "⭐ Use Case",
+        "5 / 13",
+        title_size_pt=25.0,
+    )
     add_rect(s5, 0.58, 1.38, 12.17, 4.92, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
     add_picture_fitted(s5, diagrams["UseCase_Final.png"], 0.72, 1.46, 11.89, 4.76)
     add_pill_label(
@@ -1053,17 +1088,21 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
     )
     set_notes(
         s5,
-        "[1:45 – 2:10 | 25s]\n"
-        "Figure 3.1 maps 8 implemented use cases across End User and Administrator. "
-        "The four gold-bordered ovals define our exact Live Demo scope: Analyze Scam Message, Submit Anonymized Report, "
-        "Review / Approve Reports, and Look Up Verified Phone.",
+        "[1:55 – 2:10 | 15s]\n"
+        "Figure 3.1 maps 2 actors and 8 implemented use cases. The 4 gold-bordered ovals anchor our closed-loop Live Demo.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 6 (⭐) — ARCHITECTURE C1: SYSTEM CONTEXT (2:10 – 2:30 | 20s)
+    # SLIDE 6 (⭐) — ARCHITECTURE C1: SYSTEM CONTEXT (2:10 – 2:25 | 15s)
     # ------------------------------------------------------------------
     s6 = prs.slides.add_slide(blank)
-    add_header_footer(s6, "Architecture C1 — System Context (HTTP)", "⭐ C4 · C1", "6 / 13")
+    add_header_footer(
+        s6,
+        "C1 Context: Offline Zero-Cloud Prototype, Ready to Self-Host",
+        "⭐ C4 · C1",
+        "6 / 13",
+        title_size_pt=25.5,
+    )
     add_rect(s6, 0.58, 1.38, 12.17, 4.92, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
     add_picture_fitted(s6, diagrams["C1_System_Context_HTTP.png"], 0.72, 1.46, 11.89, 4.76)
     add_pill_label(
@@ -1072,7 +1111,7 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         6.40,
         12.17,
         0.46,
-        "Standalone local prototype on http://127.0.0.1:5000 · Zero external AI API calls",
+        "Runs locally at 127.0.0.1:5000 [HTTP] · Self-hostable by schools/banks behind Nginx HTTPS",
         fill_rgb=C_BLUE_BG,
         text_rgb=C_NAVY,
         line_rgb=C_BORDER,
@@ -1081,16 +1120,22 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
     )
     set_notes(
         s6,
-        "[2:10 – 2:30 | 20s]\n"
-        "At C1 System Context (Figure 3.2), the prototype runs locally over HTTP on 127.0.0.1:5000 with zero outbound AI API calls. "
-        "For public Internet deployment, TLS/HTTPS termination via a reverse proxy such as Nginx is explicitly planned in Future Work.",
+        "[2:10 – 2:25 | 15s]\n"
+        "At C1, our prototype runs locally at 127.0.0.1:5000 over HTTP with zero external AI calls. "
+        "In production, citizens do not install Python—schools, banks, and enterprises self-host it behind Nginx HTTPS or package it on-device.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 7 (⭐) — ARCHITECTURE C2: CONTAINER DIAGRAM (2:30 – 2:55 | 25s)
+    # SLIDE 7 (⭐) — ARCHITECTURE C2: CONTAINER DIAGRAM (2:25 – 2:45 | 20s)
     # ------------------------------------------------------------------
     s7 = prs.slides.add_slide(blank)
-    add_header_footer(s7, "Architecture C2 — Container Diagram", "⭐ C4 · C2", "7 / 13")
+    add_header_footer(
+        s7,
+        "C2 Container: 4 Flat Layers Keep Inference Around ~2 ms",
+        "⭐ C4 · C2",
+        "7 / 13",
+        title_size_pt=24.0,
+    )
     add_rect(s7, 0.58, 1.38, 12.17, 4.92, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
     add_picture_fitted(s7, diagrams["C2_Container_HTTP.png"], 0.72, 1.46, 11.89, 4.76)
     add_pill_label(
@@ -1099,26 +1144,32 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         6.40,
         12.17,
         0.46,
-        "4 flat containers · REST JSON over HTTP · Auth/CSRF & keyed HMAC · Parameterized SQL",
+        "4 flat containers · REST JSON/HTTP · Auth/CSRF & keyed HMAC · In-process Python (~2 ms) · Parameterized SQL",
         fill_rgb=C_BLUE_BG,
         text_rgb=C_NAVY,
         line_rgb=C_BORDER,
-        size_pt=16.5,
+        size_pt=15.5,
         bold=True,
     )
     set_notes(
         s7,
-        "[2:30 – 2:55 | 25s]\n"
-        "At C2 (Figure 3.3), four flat containers separate responsibilities cleanly: HTML/CSS/JS Frontend calls REST JSON APIs "
-        "on the Python Flask Backend (127.0.0.1:5000)—handling session auth, X-CSRF-Token verification, and keyed HMAC-SHA256 hashing—"
-        "which invokes the Hybrid Engine in-process and writes to PostgreSQL via parameterized psycopg2 queries.",
+        "[2:25 – 2:45 | 20s]\n"
+        "At C2, four flat containers separate concerns cleanly with verb + [protocol] labels. "
+        "Flask enforces auth, CSRF, and keyed HMAC, invokes the Hybrid Engine in-process in Python to keep inference around ~2 ms, "
+        "and isolates PostgreSQL via parameterized SQL.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 8 (⭐) — ARCHITECTURE C3: HYBRID ENGINE (2:55 – 3:35 | 40s)
+    # SLIDE 8 (⭐) — ARCHITECTURE C3: HYBRID ENGINE (2:45 – 3:15 | 30s)
     # ------------------------------------------------------------------
     s8 = prs.slides.add_slide(blank)
-    add_header_footer(s8, "Architecture C3 — Hybrid Anti-Scam Engine", "⭐ C4 · C3", "8 / 13")
+    add_header_footer(
+        s8,
+        "C3 Engine: Normalizer + 4 Parallel Detectors in ~1.7–2.2 ms",
+        "⭐ C4 · C3",
+        "8 / 13",
+        title_size_pt=23.5,
+    )
     add_rect(s8, 0.58, 1.38, 12.17, 4.92, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
     add_picture_fitted(s8, diagrams["C3_Component_Engine.png"], 0.72, 1.46, 11.89, 4.76)
     add_pill_label(
@@ -1127,297 +1178,439 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         6.40,
         12.17,
         0.46,
-        "Rules stop zero-day templates & shield OTPs · Calibrated ML v2 (@ 0.35) generalizes paraphrases (~1.7 ms)",
+        "4 behavioral clusters + Safe-Context Guard (22-char lookbehind) + Calibrated ML v2 (@ 0.35) · ~1.7–2.2 ms CPU",
         fill_rgb=C_GOLD_BG,
         text_rgb=C_NAVY,
         line_rgb=C_GOLD,
-        size_pt=16.0,
+        size_pt=15.5,
         bold=True,
     )
     set_notes(
         s8,
-        "[2:55 – 3:35 | 40s — TECHNICAL HIGHLIGHT]\n"
-        "Figure 3.4 zooms inside Hybrid Anti-Scam Engine. Raw text enters the Anti-Evasion Normalizer (NFC, zero-width strip, "
-        "URL-protected deobfuscation, token-level leetspeak, ASCII mirror). Four analyzers run in parallel: Domain Spoofing Detector "
-        "(official Vietnamese whitelist), negation-aware Safe-Context Guard (shielding real bank OTPs), 4-cluster Behavioral Rule Scorer "
-        "(6 scam classes), and Calibrated ML v2 (TF-IDF char_wb 2–5 + LinearSVC + Platt sigmoid @ 0.35). The Decision Aggregator fuses "
-        "all signals into explainable JSON while the backend logs a keyed HMAC-SHA256 telemetry record in ~1.7 ms on CPU.",
+        "[2:45 – 3:15 | 30s — TECHNICAL HIGHLIGHT]\n"
+        "Inside C3, Text Normalizer deobfuscates O.T.P and kh0a while preserving URL spans; four parallel detectors combine Vietnamese domain whitelisting, "
+        "a 22-char negation Safe-Context Guard protecting genuine bank OTPs, 4 behavioral threat clusters, and Calibrated ML v2 (@ 0.35); "
+        "Decision Aggregator returns explainable risk, domains, and advice in ~1.7–2.2 ms on CPU.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 9 — LIVE DEMO WALKTHROUGH (3:35 – 5:35 | 2:00)
+    # SLIDE 9 — LIVE DEMO: FLOW BAR + 3 REAL SCENARIOS (3:15 – 5:25 | 2:10)
     # ------------------------------------------------------------------
     s9 = prs.slides.add_slide(blank)
-    add_header_footer(s9, "Live Demo Walkthrough (2 Minutes)", "04 · Demo 2:00", "9 / 13")
+    add_header_footer(
+        s9,
+        "Live Demo: 3 Real Scenarios From Message Scan to Verified Alert",
+        "04 · Demo 2:10",
+        "9 / 13",
+        title_size_pt=25.0,
+    )
 
-    demo_steps = [
-        ("01", "Message Check", "Real OTP (SAFE) → VNeID & O.T.P evasion (DANGER)"),
-        ("02", "Anonymized Report", "<PHONE> mask (pending) + HMAC dup block (409)"),
-        ("03", "Admin Moderation", "/admin CSRF login → Approve BIDV report"),
-        ("04", "Verified Lookup", "Pending (0 alerts) → Approved (HMAC warning)"),
+    # Top horizontal 3-step flow diagram bar (point here before Alt+Tab!)
+    add_rect(s9, 0.58, 1.40, 12.17, 0.88, C_NAVY, rounded=True, radius=0.14)
+    flow_nodes = [
+        (0.76, 3.10, "1. Scan 3 Messages"),
+        (4.32, 3.45, "2. Mask <PHONE> & Block 409"),
+        (8.23, 4.34, "3. Lookup 0 → CSRF Approve → Alert"),
     ]
-    for idx, (num, title, desc) in enumerate(demo_steps):
-        row = idx // 2
-        col = idx % 2
-        cx = 0.58 + col * 6.24
-        cy = 1.56 + row * 2.66
-        add_rect(s9, cx, cy, 5.93, 2.38, C_WHITE, line_rgb=C_GOLD, line_pt=2.0, rounded=True)
-        add_pill_label(s9, cx + 0.26, cy + 0.28, 0.90, 0.50, num, fill_rgb=C_GOLD, text_rgb=C_WHITE, size_pt=18.0, bold=True)
+    for fx, fw, ftxt in flow_nodes:
+        add_pill_label(
+            s9,
+            fx,
+            1.54,
+            fw,
+            0.60,
+            ftxt,
+            fill_rgb=RGBColor(0x1E, 0x3A, 0x6E),
+            text_rgb=C_WHITE,
+            line_rgb=C_GOLD,
+            size_pt=15.5,
+            bold=True,
+            radius=0.18,
+        )
+    add_textbox(s9, 3.86, 1.54, 0.46, 0.60, "▶", size_pt=18, bold=True, color=C_GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(s9, 7.77, 1.54, 0.46, 0.60, "▶", size_pt=18, bold=True, color=C_GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # 3 Contrasting Real-World Scenario Cards
+    demo_cards = [
+        (
+            "01",
+            "3-Case Scan (~45s)",
+            "Real OTP (SAFE 10/100) → VNeID bare domain & O.T.P/kh0a evasion (DANGER + XAI).",
+            "Feature #1 · Analyze Scam Message",
+        ),
+        (
+            "02",
+            "Privacy Report (~30s)",
+            "Submit phone → <PHONE> mask (201 pending) → Repeat submit blocked (409).",
+            "Feature #2 · Anonymized Reporting",
+        ),
+        (
+            "03",
+            "Anti-Defamation & Lookup (~55s)",
+            "Lookup 0974 815 293 (0 alerts) → /admin CSRF Approve → Re-lookup (1 Verified Banking alert).",
+            "Feature #3 · Moderation & HMAC Lookup",
+        ),
+    ]
+    for idx, (num, title, desc, tag) in enumerate(demo_cards):
+        cx = 0.58 + idx * 4.16
+        add_rect(s9, cx, 2.52, 3.85, 3.64, C_WHITE, line_rgb=C_GOLD, line_pt=2.0, rounded=True)
+        add_pill_label(s9, cx + 0.22, 2.72, 0.72, 0.46, num, fill_rgb=C_GOLD, text_rgb=C_NAVY, size_pt=17.0, bold=True)
         add_textbox(
             s9,
-            cx + 1.32,
-            cy + 0.24,
-            4.35,
+            cx + 1.04,
+            2.66,
+            2.66,
             0.58,
             title,
-            size_pt=22.5,
+            size_pt=18.5,
             bold=True,
             color=C_NAVY,
             valign=MSO_ANCHOR.MIDDLE,
         )
-        add_textbox(s9, cx + 0.26, cy + 1.00, 5.40, 1.15, desc, size_pt=20.5, color=C_DARK, line_spacing=1.25)
+        add_textbox(s9, cx + 0.22, 3.38, 3.41, 2.02, desc, size_pt=18.5, color=C_DARK, line_spacing=1.28)
+        add_rect(s9, cx + 0.22, 5.50, 3.41, 0.015, C_BORDER)
+        add_textbox(s9, cx + 0.22, 5.58, 3.41, 0.44, tag, size_pt=14.5, bold=True, color=C_BLUE)
 
+    add_pill_label(
+        s9,
+        0.58,
+        6.34,
+        12.17,
+        0.50,
+        "Demo Protocol: Point at flow bar first · Narrate while clicking · Zoom with Win + '+' · Cut off at 01:35 left",
+        fill_rgb=C_GOLD_BG,
+        text_rgb=C_NAVY,
+        line_rgb=C_GOLD,
+        size_pt=15.5,
+        bold=True,
+    )
     set_notes(
         s9,
-        "[3:35 – 5:35 | 2:00 LIVE DEMO ON http://127.0.0.1:5000]\n"
-        "- 01 Message Check (40s): Paste real bank OTP -> SAFE (10/100) via Safe-Context Guard. Paste fake Police/VNeID with bare domain "
-        "vneid-xacminh.xyz -> DANGER (95/100) with spoofed domain & tactics. Paste split evasion (n g a n h a n g, v_c_b, kh0a, O.T.P, "
-        "vcb-xacthuc[.]top) -> DANGER (95/100).\n"
-        "- 02 Anonymized Report (30s): Submit realistic scam with phone -> HTTP 201, masked <PHONE>, status=pending; resubmit identical "
-        "text -> HTTP 409 blocked via keyed HMAC-SHA256 text_hash.\n"
-        "- 03 Admin Moderation (25s): Sign in at /admin (Werkzeug hash + HttpOnly/Lax + X-CSRF-Token), inspect KPIs, approve pending BIDV report.\n"
-        "- 04 Verified Lookup (25s): Show BIDV phone jumped from 0 approved reports (pending) to 1 verified Banking Scam warning via HMAC-SHA256.",
+        "[3:15 – 5:25 | 2:10 LIVE DEMO — HARD STOP AT 01:35 REMAINING]\n"
+        "Point at the top 3-step flow bar BEFORE Alt+Tab to pre-opened projector browser (127.0.0.1:5000 & /admin). Narrate while clicking; zoom with Win + '+'.\n"
+        "- Scenario 1 (~45s): Genuine OTP -> SAFE (10/100); Police VNeID + bare domain vneid-xacminh.xyz -> DANGER + XAI; split O.T.P/kh0a -> DANGER.\n"
+        "- Scenario 2 (~30s): Submit phone -> HTTP 201, <PHONE> mask, pending; repeat submit -> blocked HTTP 409 via keyed HMAC.\n"
+        "- Scenario 3 (~55s): Look up 0974 815 293 while pending -> 0 alerts -> switch to /admin (X-CSRF-Token) Approve BIDV -> re-lookup -> 1 Verified Banking alert.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 10 — SECURITY & PRIVACY-BY-DESIGN (OWASP) (5:35 – 6:00 | 25s)
+    # SLIDE 10 — STACK, OWNERSHIP & 3 OWASP LAYERS (5:25 – 5:50 | 25s)
     # ------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank)
-    add_header_footer(s10, "Security & Privacy-by-Design (OWASP)", "05 · Security", "10 / 13")
+    add_header_footer(
+        s10,
+        "Lightweight Stack & 3 OWASP Layers Protect Privacy and /admin",
+        "05 · Security",
+        "10 / 13",
+        title_size_pt=25.0,
+    )
 
-    # Top row: 4 clean tech stack pills
-    stack_pills = ["Python 3.14 / Flask", "Scikit-learn 1.8", "PostgreSQL 16", "HTML5 / Vanilla JS"]
-    for idx, label in enumerate(stack_pills):
-        px = 0.58 + idx * 3.11
-        add_pill_label(
-            s10,
-            px,
-            1.44,
-            2.84,
-            0.52,
-            label,
-            fill_rgb=C_NAVY,
-            text_rgb=C_WHITE,
-            size_pt=16.5,
-            bold=True,
-            radius=0.22,
-        )
-
-    # 5 spacious security cards (3 on row 1, 2 centered on row 2)
-    sec_cards = [
-        ("Privacy Hashing", "Keyed HMAC-SHA256 · <PHONE>", C_NAVY),
-        ("Admin Auth & CSRF", "Werkzeug · HttpOnly/Lax\nX-CSRF-Token (403)", C_BLUE),
-        ("Injection Defense", "Parameterized SQL (%s)\nescapeHtml() XSS guard", C_TEAL),
-        ("Anti-Abuse", "IP Rate Limit (429)\nHMAC Dup Guard (409)", C_GOLD),
-        ("Hardening", ".env secrets · Security Headers\ndebug=False · HTTP 501 stubs", C_NAVY),
+    stack_rationale = [
+        ("Flask", "Clean REST API"),
+        ("LinearSVC + TF-IDF", "~2 ms CPU · <15 MB"),
+        ("PostgreSQL", "FK & %s SQL"),
+        ("Vanilla JS", "Zero bloat"),
     ]
-    # Row 1: 3 cards
-    for idx in range(3):
-        title, body, col = sec_cards[idx]
+    for idx, (tool, why) in enumerate(stack_rationale):
+        px = 0.58 + idx * 3.11
+        add_rect(s10, px, 1.38, 2.86, 0.78, C_BLUE_BG, line_rgb=C_BORDER, line_pt=1.2, rounded=True, radius=0.16)
+        add_textbox(s10, px + 0.08, 1.44, 2.70, 0.34, tool, size_pt=16.5, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
+        add_textbox(s10, px + 0.08, 1.78, 2.70, 0.32, why, size_pt=14.0, color=C_MUTED, align=PP_ALIGN.CENTER)
+
+    owasp_cols = [
+        (
+            "1 · Data Privacy",
+            C_NAVY,
+            [
+                "Keyed HMAC-SHA256 (text & phone)",
+                "Auto <PHONE> mask",
+                ".env isolated keys",
+            ],
+        ),
+        (
+            "2 · /admin Auth & CSRF",
+            C_BLUE,
+            [
+                "Werkzeug salted hash",
+                "HttpOnly / SameSite=Lax",
+                "X-CSRF-Token (403)",
+            ],
+        ),
+        (
+            "3 · Abuse & Scope",
+            C_GOLD,
+            [
+                "Parameterized SQL (%s)",
+                "escapeHtml() XSS guard",
+                "Rate (429) · Dup (409) · Stubs (501)",
+            ],
+        ),
+    ]
+    for idx, (head, top_col, blts) in enumerate(owasp_cols):
         cx = 0.58 + idx * 4.16
-        add_rect(s10, cx, 2.26, 3.85, 2.08, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
-        add_rect(s10, cx, 2.26, 3.85, 0.11, col)
-        add_textbox(s10, cx + 0.22, 2.50, 3.41, 0.48, title, size_pt=20.5, bold=True, color=C_NAVY)
-        add_textbox(s10, cx + 0.22, 3.04, 3.41, 1.15, body, size_pt=19.0, color=C_DARK, line_spacing=1.24)
+        add_rect(s10, cx, 2.34, 3.85, 3.68, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+        add_rect(s10, cx, 2.34, 3.85, 0.11, top_col)
+        add_textbox(s10, cx + 0.22, 2.58, 3.41, 0.48, head, size_pt=21.0, bold=True, color=C_NAVY)
+        add_bullets_plain(s10, cx + 0.22, 3.18, 3.41, 2.66, blts, size_pt=18.5, space_after_pt=16.0, line_spacing=1.22)
 
-    # Row 2: 2 centered cards
-    for idx in range(2):
-        title, body, col = sec_cards[3 + idx]
-        cx = 1.98 + idx * 4.84
-        add_rect(s10, cx, 4.62, 4.52, 2.08, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
-        add_rect(s10, cx, 4.62, 4.52, 0.11, col)
-        add_textbox(s10, cx + 0.24, 4.86, 4.04, 0.48, title, size_pt=20.5, bold=True, color=C_NAVY)
-        add_textbox(s10, cx + 0.24, 5.40, 4.04, 1.15, body, size_pt=19.0, color=C_DARK, line_spacing=1.24)
-
+    add_pill_label(
+        s10,
+        0.58,
+        6.22,
+        12.17,
+        0.58,
+        "Platform used: Flask, Scikit-learn, PostgreSQL   |   Self-built: Anti-Evasion v2.2, Privacy HMAC, CSRF /admin, 24/24 Tests",
+        fill_rgb=C_NAVY,
+        text_rgb=RGBColor(0xFD, 0xE6, 0x8A),
+        size_pt=15.0,
+        bold=True,
+        radius=0.16,
+    )
     set_notes(
         s10,
-        "[5:35 – 6:00 | 25s]\n"
-        "Five OWASP security layers harden the Flask + PostgreSQL stack:\n"
-        "1. Privacy Hashing: BOTH checks.text_hash / reports.text_hash (TEXT_HMAC_SECRET) and reports.phone_hmac (PHONE_HMAC_SECRET) "
-        "use RFC 2104 keyed HMAC-SHA256 alongside <PHONE> masking—eliminating offline dictionary risk on short messages.\n"
-        "2. Admin Auth & CSRF: Because SameSite=Lax cookies only partially mitigate CSRF (e.g., same-site subdomains or legacy clients), "
-        "we added the OWASP Synchronizer Token Pattern—issuing session['csrf_token'] on login and validating X-CSRF-Token in constant time "
-        "via hmac.compare_digest() on every state-changing admin route (returning HTTP 403 on missing/invalid tokens).\n"
-        "3. Parameterized psycopg2 SQL (%s) and escapeHtml() prevent SQLi/XSS; per-IP sliding-window rate limiting (HTTP 429) + HMAC "
-        "duplicate guard (HTTP 409) prevent abuse; secrets stay in .env with debug=False and security headers.\n"
-        "These data-protection, access-control, and cloud-architecture practices were reinforced by completing three AWS Academy Graduate courses "
-        "(Cloud Security Foundations 20h, Cloud Foundations 20h & Cloud Architecting 60h — 100 training hours total, archived in Appendix B).",
+        "[5:25 – 5:50 | 25s]\n"
+        "We chose Flask, LinearSVC + TF-IDF (<15 MB, ~2 ms CPU), PostgreSQL, and Vanilla JS for lightweight performance. "
+        "On that base, we self-built Anti-Evasion v2.2 and 3 OWASP layers: keyed HMAC-SHA256 + <PHONE> + .env isolation; "
+        "Werkzeug salted auth + HttpOnly/Lax + X-CSRF-Token (403); and parameterized SQL, escapeHtml(), IP rate limits (429), dedup (409), and fail-closed 501 stubs.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 11 — EXPERIMENTAL RESULTS & BLIND HOLDOUT (6:00 – 6:30 | 30s)
+    # SLIDE 11 — EXPERIMENTAL RESULTS & BLIND HOLDOUT (5:50 – 6:15 | 25s)
+    # Colorblind-safe KPI accents (Navy, Blue, Teal, Gold — NO green/red clash)
     # ------------------------------------------------------------------
     s11 = prs.slides.add_slide(blank)
-    add_header_footer(s11, "Experimental Results & Blind Holdout", "06 · Results", "11 / 13")
+    add_header_footer(
+        s11,
+        "99.2% Blind Precision (1 FP/32) · 24/24 Automated Tests Pass",
+        "06 · Results",
+        "11 / 13",
+        title_size_pt=25.5,
+    )
 
-    # Left column: 4 crisp KPI cards (clean spacing, zero overlap, all labels >= 16pt)
     left_kpis = [
-        ("24 / 24 PASS", "+ 6/6 anti-evasion · incl. CSRF TC-24", C_GREEN),
-        ("97.1% F1", "TEST_C · n=50 · 0 FP · 1.62 ms", C_NAVY),
-        ("92.9% F1", "test_v2 · n=384 · 1.75 ms", C_BLUE),
+        ("24 / 24 PASS", "test_full_system.py · incl. CSRF TC-24 & 6/6 anti-evasion", C_NAVY),
+        ("97.1% F1", "TEST_C · n=50 · 0 FP · 1.62 ms CPU", C_BLUE),
+        ("92.9% F1", "test_v2 · n=384 · 1.75 ms CPU", C_TEAL),
     ]
     for idx, (big, sub, accent) in enumerate(left_kpis):
         ky = 1.40 + idx * 1.11
         add_rect(s11, 0.58, ky, 5.56, 0.98, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True, radius=0.06)
         add_rect(s11, 0.58, ky, 0.14, 0.98, accent)
-        add_textbox(s11, 0.84, ky + 0.04, 5.20, 0.50, big, size_pt=29, bold=True, color=accent if idx == 0 else C_NAVY)
-        add_textbox(s11, 0.84, ky + 0.56, 5.20, 0.36, sub, size_pt=16.5, color=C_MUTED)
+        add_textbox(s11, 0.84, ky + 0.04, 5.20, 0.50, big, size_pt=28.5, bold=True, color=C_NAVY)
+        add_textbox(s11, 0.84, ky + 0.56, 5.20, 0.36, sub, size_pt=14.2 if idx == 0 else 15.5, color=C_MUTED)
 
-    # Card 4 (Highlighted Blind Holdout KPI Card with exact 95% Wilson CI lines)
     ky4 = 4.74
     add_rect(s11, 0.58, ky4, 5.56, 2.08, C_GOLD_BG, line_rgb=C_GOLD, line_pt=2.2, rounded=True, radius=0.05)
     add_rect(s11, 0.58, ky4, 0.14, 2.08, C_GOLD)
-    add_textbox(s11, 0.84, ky4 + 0.08, 5.22, 0.54, "91.1% F1 · 99.2% Prec", size_pt=28.5, bold=True, color=C_NAVY)
+    add_textbox(s11, 0.84, ky4 + 0.08, 5.22, 0.52, "99.2% Prec · 91.1% F1", size_pt=27.5, bold=True, color=C_NAVY)
     add_textbox(
         s11,
         0.84,
-        ky4 + 0.68,
+        ky4 + 0.66,
         5.22,
         0.38,
-        "TEST_B Blind · n=178 · 1 FP / 32 normal · 2.18 ms",
-        size_pt=16.0,
+        "TEST_B Blind · n=178 · 1 FP/32 normal · 2.18 ms",
+        size_pt=15.5,
         bold=True,
         color=C_DARK,
     )
     add_textbox(
         s11,
         0.84,
-        ky4 + 1.12,
+        ky4 + 1.10,
         5.22,
-        0.84,
-        "95% CI: Prec 95.6–99.9%\nSpec 96.9% [84.3–99.5%]",
-        size_pt=16.0,
+        0.86,
+        "95% Wilson CI: Prec [95.6–99.9%]\nSpec 96.9% [84.3–99.5%]",
+        size_pt=15.5,
         color=C_GOLD_DARK,
         bold=True,
         line_spacing=1.22,
     )
 
-    # Right column: upgraded 300 DPI Benchmark Chart
     add_rect(s11, 6.32, 1.40, 6.43, 5.42, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True, radius=0.03)
     add_picture_fitted(s11, chart_png, 6.40, 1.46, 6.27, 5.30)
 
     set_notes(
         s11,
-        "[6:00 – 6:30 | 30s]\n"
-        "All 24 automated system tests—including TC-24 verifying HTTP 403 CSRF rejection—and 6 anti-evasion unit tests passed. "
-        "On iterative benchmarks (Table 3.5), Anti-Evasion v2.2 reached 97.06% F1 on TEST_C (0 FP, 1.62 ms) and 92.89% F1 on test_v2 (1.75 ms).\n"
-        "To eliminate adaptive-refinement bias, we evaluated frozen v2.2 on the strictly untouched social-media blind holdout TEST_B "
-        "(n=178: TP=123, TN=31, FP=1, FN=23) with exact 95% Wilson Score Confidence Intervals:\n"
-        "- Precision: 99.19% [95% CI: 95.57% – 99.86%] (123/124)\n"
-        "- Specificity: 96.88% [95% CI: 84.26% – 99.45%] (31/32)\n"
-        "- Recall: 84.25% [95% CI: 77.47% – 89.27%] (123/146)\n"
-        "- Accuracy: 86.52% [95% CI: 80.72% – 90.77%] (154/178); F1 = 91.11% at 2.18 ms.\n"
-        "Because TEST_B contains only 32 normal messages (1 FP / 32), reporting Wilson 95% CIs makes statistical uncertainty transparent.",
+        "[5:50 – 6:15 | 25s]\n"
+        "test_full_system.py passes 24/24 automated tests (incl. CSRF TC-24 & 6/6 anti-evasion). "
+        "On untouched blind holdout TEST_B (n=178), frozen v2.2 achieves 99.2% Precision (1 FP / 32 normal), 91.1% F1 at 2.18 ms, "
+        "with transparent 95% Wilson CIs (Prec 95.6–99.9%, Spec 96.9% [84.3–99.5%], Rec 84.3% [77.5–89.3%]). "
+        "Iterative splits reach 97.1% F1 on TEST_C (0 FP, 1.62 ms) and 92.9% F1 on test_v2 (1.75 ms).",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 12 — HONEST LIMITATIONS -> PRIORITIZED ROADMAP (6:30 – 6:52 | 22s)
+    # SLIDE 12 — 4 HONEST LIMITATIONS -> PRODUCTION MILESTONES (6:15 – 6:40 | 25s)
     # ------------------------------------------------------------------
     s12 = prs.slides.add_slide(blank)
-    add_header_footer(s12, "Honest Limitations → Prioritized Roadmap", "07 · Roadmap", "12 / 13")
+    add_header_footer(
+        s12,
+        "4 Honest Limitations Define Our Next Production Milestones",
+        "07 · Roadmap",
+        "12 / 13",
+        title_size_pt=25.5,
+    )
 
-    # Column header banners
     add_pill_label(s12, 0.58, 1.44, 5.45, 0.50, "Current Limitations (Ch. 4.2)", fill_rgb=C_GOLD_BG, text_rgb=C_GOLD_DARK, line_rgb=C_GOLD, size_pt=17.5, bold=True)
-    add_pill_label(s12, 6.86, 1.44, 5.89, 0.50, "Prioritized Future Work (Ch. 4.3)", fill_rgb=C_NAVY, text_rgb=C_WHITE, size_pt=17.5, bold=True)
+    add_pill_label(s12, 6.86, 1.44, 5.89, 0.50, "Next Production Milestones (Ch. 4.3)", fill_rgb=C_NAVY, text_rgb=C_WHITE, size_pt=17.5, bold=True)
 
     pairs = [
         ("Small Blind Normal Set (n=32)", "Expand Blind Corpus & Hard Negatives"),
         ("Link-Free Blind Recall (84.3%)", "PhoBERT / Local LLM 2nd-Stage Verifier"),
-        ("Local HTTP & In-Memory Limit", "Nginx HTTPS/TLS · Key Rotation · Redis"),
-        ("Manual Paste & HTTP 501 Routes", "Screenshot OCR + /scan-url & /scan-file"),
+        ("Local HTTP & In-Memory Limit", "On-Prem Nginx HTTPS · Key Rotation · Redis"),
+        ("Manual Paste & HTTP 501 Routes", "Screenshot OCR + Sandboxed /scan-url & /scan-file"),
     ]
     for idx, (lim, road) in enumerate(pairs):
         ry = 2.18 + idx * 1.16
-        # Left box (Limitation)
         add_rect(s12, 0.58, ry, 5.45, 0.94, C_WHITE, line_rgb=C_GOLD, line_pt=1.4, rounded=True)
-        add_textbox(s12, 0.78, ry + 0.06, 5.05, 0.82, lim, size_pt=20.0, bold=True, color=C_DARK, valign=MSO_ANCHOR.MIDDLE)
-
-        # Center arrow
+        add_textbox(s12, 0.78, ry + 0.06, 5.05, 0.82, lim, size_pt=19.5, bold=True, color=C_DARK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(s12, 6.03, ry + 0.06, 0.83, 0.82, "→", size_pt=30, bold=True, color=C_BLUE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-        # Right box (Roadmap)
         add_rect(s12, 6.86, ry, 5.89, 0.94, C_WHITE, line_rgb=C_BLUE, line_pt=1.4, rounded=True)
-        add_textbox(s12, 7.08, ry + 0.06, 5.45, 0.82, road, size_pt=20.0, bold=True, color=C_NAVY, valign=MSO_ANCHOR.MIDDLE)
+        add_textbox(s12, 7.08, ry + 0.06, 5.45, 0.82, road, size_pt=19.0, bold=True, color=C_NAVY, valign=MSO_ANCHOR.MIDDLE)
 
     set_notes(
         s12,
-        "[6:30 – 6:52 | 22s]\n"
-        "Matching Chapter 4.2 and 4.3 of our final report—with keyed HMAC-SHA256 text hashing and CSRF tokens already completed—"
-        "four prioritized steps remain for production deployment:\n"
-        "1. Expand strictly blind Vietnamese evaluation well beyond TEST_B's 32 normal samples and add e-wallet/gaming/courier Hard Negatives.\n"
-        "2. Add a fine-tuned PhoBERT or quantized local LLM 2nd-stage semantic verifier for subtle link-free conversational scams (84.3% blind recall).\n"
-        "3. Harden production behind Nginx HTTPS/TLS + Gunicorn, SESSION_COOKIE_SECURE=True, HMAC key rotation, and Redis rate limiting.\n"
-        "4. Add Vietnamese screenshot OCR and sandboxed workers for /scan-url and /scan-file.\n"
-        "Note also our 5th limitation in Section 4.2: Community Lookup Cold Start—initial phone coverage grows gradually as verified reports accumulate.",
+        "[6:15 – 6:40 | 25s]\n"
+        "Four honest limitations map 1-to-1 to our production roadmap: expand beyond TEST_B's 32 normal samples with Hard Negatives; "
+        "add a 2nd-stage PhoBERT or local LLM verifier for 84.3% link-free recall; deploy on-premise behind Nginx HTTPS with key rotation & Redis; "
+        "and add screenshot OCR plus sandboxed /scan-url & /scan-file workers.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 13 — THANK YOU & Q&A (6:52 – 7:00 | 8s)
+    # SLIDE 13 — 3-PIECE CLOSING & Q&A ANCHOR (6:40 – 7:00 | 20s)
     # ------------------------------------------------------------------
     s13 = prs.slides.add_slide(blank)
     set_slide_bg(s13, C_NAVY)
     add_rect(s13, 0, 0, 0.34, 7.5, C_GOLD)
 
-    add_textbox(s13, 0.95, 1.46, 11.43, 1.10, "THANK YOU & Q&A", size_pt=48, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
     add_textbox(
         s13,
-        0.95,
-        2.64,
-        11.43,
-        0.68,
+        0.58,
+        0.54,
+        12.26,
+        0.72,
+        "THANK YOU & Q&A — Inspect Locally, Forget Raw Data",
+        size_pt=28.0,
+        bold=True,
+        color=C_WHITE,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        s13,
+        0.70,
+        1.28,
+        12.10,
+        0.48,
         "Questions, Technical Critique & Feedback Welcome",
-        size_pt=23.5,
+        size_pt=19.5,
         color=RGBColor(0xFD, 0xE6, 0x8A),
         align=PP_ALIGN.CENTER,
     )
-    add_rect(
+
+    pieces = [
+        (
+            "Delivered (Đã hoàn thành)",
+            RGBColor(0x1E, 0x3A, 0x6E),
+            RGBColor(0x60, 0xA5, 0xFA),
+            C_WHITE,
+            [
+                "99.2% blind Prec (~2.18 ms)",
+                "0 cloud calls, Keyed HMAC & CSRF",
+                "24/24 PASS & 3 AWS Certs (100h)",
+            ],
+        ),
+        (
+            "Honest Limit (Còn yếu)",
+            RGBColor(0x2B, 0x36, 0x4E),
+            C_GOLD,
+            RGBColor(0xFD, 0xE6, 0x8A),
+            [
+                "84.3% recall on link-free scams",
+                "Small blind normal set (n=32)",
+                "Local HTTP prototype",
+            ],
+        ),
+        (
+            "Next Step (Bước tiếp theo)",
+            RGBColor(0x1E, 0x3A, 0x6E),
+            RGBColor(0x60, 0xA5, 0xFA),
+            C_WHITE,
+            [
+                "2nd-stage PhoBERT / local LLM",
+                "On-prem Nginx HTTPS & Redis",
+                "Screenshot OCR & sandbox",
+            ],
+        ),
+    ]
+    for idx, (head, bg_c, bd_c, hd_c, lines) in enumerate(pieces):
+        px = 0.78 + idx * 4.02
+        add_rect(s13, px, 2.02, 3.80, 3.68, bg_c, line_rgb=bd_c, line_pt=1.8, rounded=True)
+        add_rect(s13, px, 2.02, 3.80, 0.12, bd_c)
+        add_textbox(s13, px + 0.18, 2.26, 3.44, 0.50, head, size_pt=19.0, bold=True, color=hd_c)
+        tb = s13.shapes.add_textbox(Inches(px + 0.18), Inches(2.90), Inches(3.44), Inches(2.60))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        for li, ln in enumerate(lines):
+            p = tf.paragraphs[0] if li == 0 else tf.add_paragraph()
+            p.space_after = Pt(14 if li < len(lines) - 1 else 0)
+            p.line_spacing = 1.24
+            r1 = p.add_run()
+            r1.text = "▸ "
+            r1.font.name = FONT_NAME
+            r1.font.size = Pt(17.5)
+            r1.font.bold = True
+            r1.font.color.rgb = C_GOLD
+            r2 = p.add_run()
+            r2.text = ln
+            r2.font.name = FONT_NAME
+            r2.font.size = Pt(17.5)
+            r2.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+
+    add_rect(s13, 0.78, 6.02, 11.84, 0.02, RGBColor(0x47, 0x55, 0x69))
+    add_textbox(
         s13,
-        1.55,
-        3.88,
-        10.23,
-        2.28,
-        RGBColor(0x1E, 0x3A, 0x6E),
-        line_rgb=RGBColor(0x60, 0xA5, 0xFA),
-        line_pt=1.3,
-        rounded=True,
+        0.78,
+        6.16,
+        6.80,
+        0.96,
+        "Le Truong Khoi (2380614604 · 23DTHQA3)\nSupervisor: Dr. Nguyen Quang Trung · HUTECH",
+        size_pt=17.5,
+        bold=True,
+        color=C_WHITE,
+        line_spacing=1.32,
     )
     add_textbox(
         s13,
-        1.85,
-        4.08,
-        9.63,
-        1.88,
-        "Le Truong Khoi (2380614604 · 23DTHQA3)\n"
-        "Supervisor: PhD. Nguyen Quang Trung  ·  HUTECH\n"
+        6.68,
+        6.28,
+        5.94,
+        0.70,
         "github.com/truongkhoi29072005-lab/anti-scam-assistant",
-        size_pt=20.5,
-        color=C_WHITE,
-        align=PP_ALIGN.CENTER,
+        size_pt=14.2,
+        bold=True,
+        color=RGBColor(0xFD, 0xE6, 0x8A),
+        align=PP_ALIGN.RIGHT,
         valign=MSO_ANCHOR.MIDDLE,
-        line_spacing=1.42,
     )
     set_notes(
         s13,
-        "[6:52 – 7:00 | 8s]\n"
-        "That concludes my presentation right on seven minutes. Thank you very much, Committee members and PhD. Nguyen Quang Trung, "
-        "and I welcome your questions and technical feedback.",
+        "[6:40 – 7:00 | 20s — 3-Piece Closing]\n"
+        "Delivered: 99.2% blind precision (~2.18 ms), zero cloud AI calls, zero raw check text or raw phone numbers stored, 24/24 PASS & 3 AWS Certs (100h). "
+        "Honest limit: 84.3% recall on link-free scams, small blind normal set (n=32), local HTTP prototype. "
+        "Next step: 2nd-stage PhoBERT/local LLM, on-prem Nginx HTTPS & Redis, screenshot OCR & sandbox. Thank you and I welcome your questions!",
     )
 
     # ------------------------------------------------------------------
     # SLIDE 14 (APPENDIX Q&A) — POSTGRESQL DATABASE SCHEMA (ERD)
     # ------------------------------------------------------------------
     s14 = prs.slides.add_slide(blank)
-    add_header_footer(s14, "Appendix (Q&A) — PostgreSQL Database ERD", "Appendix · ERD", "Appendix · 14")
+    add_header_footer(
+        s14,
+        "Appendix ERD: 4 Normalized Tables Store Zero Raw Phone or Check Text",
+        "Appendix · ERD",
+        "Appendix · 14",
+        title_size_pt=23.0,
+    )
     add_rect(s14, 0.58, 1.38, 12.17, 4.92, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
     add_picture_fitted(s14, diagrams["ERD_Final.png"], 0.72, 1.46, 11.89, 4.76)
     add_pill_label(
@@ -1426,21 +1619,297 @@ def build_pptx(diagrams: dict[str, Path], chart_png: Path) -> Path:
         6.40,
         12.17,
         0.46,
-        "4 relational tables · Keyed HMAC-SHA256 (text & phone) · <PHONE> masking",
+        "4 normalized PostgreSQL tables (anti_scam) · Keyed HMAC-SHA256 (text & phone) · <PHONE> masking",
         fill_rgb=C_BLUE_BG,
         text_rgb=C_NAVY,
         line_rgb=C_BORDER,
-        size_pt=16.5,
+        size_pt=16.0,
         bold=True,
     )
     set_notes(
         s14,
         "[APPENDIX FOR Q&A — JUMP HERE IF ASKED ABOUT POSTGRESQL SCHEMA OR PRIVACY STORAGE]\n"
-        "Figure 3.5 shows the 4 normalized PostgreSQL tables (anti_scam): scam_categories (6 classes), "
-        "checks (keyed HMAC-SHA256 text_hash via TEXT_HMAC_SECRET, risk_level, risk_score, predicted_category_id FK, latency_ms), "
-        "reports (keyed HMAC-SHA256 text_hash for HTTP 409 dedup, <PHONE>-masked masked_text, indexed keyed HMAC-SHA256 phone_hmac "
-        "via PHONE_HMAC_SECRET, category_id FK, status CHECK constraint, reviewed_at), and admins (unique email + salted Werkzeug password_hash). "
-        "Zero raw messages or phone numbers are ever stored.",
+        "Figure 3.5 shows 4 normalized PostgreSQL tables (anti_scam): scam_categories (6 classes), checks (keyed HMAC-SHA256 text_hash — zero raw check text), "
+        "reports (keyed HMAC-SHA256 text_hash for HTTP 409 dedup, <PHONE>-masked masked_text, indexed keyed HMAC-SHA256 phone_hmac — zero raw phone numbers), "
+        "and admins (unique email + salted Werkzeug password_hash).",
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 15 (APPENDIX D) — DATA & ANTI-LEAKAGE
+    # ------------------------------------------------------------------
+    s15 = prs.slides.add_slide(blank)
+    add_header_footer(
+        s15,
+        "Appendix Data: 7,099 → 3,057 Clean Samples With 0% Cross-Split Leakage",
+        "Appendix · DATA",
+        "Appendix · 15",
+        title_size_pt=22.0,
+    )
+
+    # Left panel: Cleaning Funnel & Anti-Leakage
+    add_rect(s15, 0.58, 1.38, 6.26, 5.44, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+    add_textbox(s15, 0.78, 1.48, 5.86, 0.42, "Cleaning Funnel & Anti-Leakage Protocol", size_pt=18.5, bold=True, color=C_NAVY)
+    add_rect(s15, 0.78, 1.92, 5.86, 0.02, C_BORDER)
+
+    add_rect(s15, 0.78, 2.04, 5.86, 0.78, C_BLUE_BG, line_rgb=C_BLUE, line_pt=1.1, rounded=True, radius=0.10)
+    add_textbox(
+        s15,
+        0.92,
+        2.08,
+        5.58,
+        0.70,
+        "I/O: Raw VN SMS/Chat → Risk Level + Score + Tactic XAI\nMetrics: F1 + Precision/Specificity (imbalanced 21%–82% scam)",
+        size_pt=12.2,
+        bold=True,
+        color=C_NAVY,
+        valign=MSO_ANCHOR.MIDDLE,
+        line_spacing=1.22,
+    )
+
+    funnel_cards = [
+        ("1. dataset_v1 Audit: Caught <NUMBER> skew (0.00% TRAIN vs 56.23% TEST_D); dropped 4,479 Kaggle translated rows.", C_NAVY, C_BG, C_BORDER),
+        ("2. Clean VN Corpus (7,099 → 3,057): Removed 15 promo/spam & 48 TEST_C overlaps · 0% synthetic · +0 news crawl.", C_BLUE, C_BG, C_BORDER),
+        ("3. Casual Chat Balance: Added +500 short casual VN chats (train_v2 only) fixing TC-01 false alarms.", C_NAVY, C_BG, C_BORDER),
+        ("Zero-Leakage: 0% overlap across all splits · Threshold 0.35 tuned solely on val_v2 (Val F1 = 96.52%), never touching test sets.", C_GOLD, C_GOLD_BG, C_GOLD),
+    ]
+    for idx, (ftxt, bar_c, fill_c, line_c) in enumerate(funnel_cards):
+        fy = 2.94 + idx * 0.94
+        add_rect(s15, 0.78, fy, 5.86, 0.84, fill_c, line_rgb=line_c, line_pt=1.1, rounded=True, radius=0.10)
+        add_rect(s15, 0.78, fy, 0.11, 0.84, bar_c)
+        add_textbox(s15, 0.98, fy + 0.04, 5.56, 0.76, ftxt, size_pt=13.2, bold=(idx == 3), color=C_NAVY if idx == 3 else C_DARK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.15)
+
+    # Right panel: Verified Split Distribution Table
+    add_rect(s15, 7.04, 1.38, 5.71, 5.44, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+    add_textbox(s15, 7.24, 1.48, 5.31, 0.42, "Verified Split Distribution (seed = 42)", size_pt=18.5, bold=True, color=C_NAVY)
+    add_rect(s15, 7.24, 1.92, 5.31, 0.02, C_BORDER)
+
+    d_tbl = s15.shapes.add_table(6, 4, Inches(7.24), Inches(2.08), Inches(5.31), Inches(3.86)).table
+    for ci, cw in enumerate([1.32, 0.78, 1.24, 1.97]):
+        d_tbl.columns[ci].width = Inches(cw)
+    d_headers = ["Split", "Total", "Scam / Norm", "Role"]
+    d_rows = [
+        ["train_v2", "2,289", "480 / 1,809", "Train ML v2 (+500 casual)"],
+        ["val_v2", "384", "103 / 281", "Tune 0.35 (Val F1 96.5%)"],
+        ["test_v2", "384", "103 / 281", "Clean iterative eval"],
+        ["TEST_C Real", "50", "35 / 15", "Real VN SMS (0 overlap)"],
+        ["TEST_B Blind", "178", "146 / 32", "Untouched blind holdout"],
+    ]
+    for ci, htxt in enumerate(d_headers):
+        cell = d_tbl.cell(0, ci)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = C_NAVY
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.LEFT if ci in (0, 3) else PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = htxt
+        r.font.name = FONT_NAME
+        r.font.size = Pt(13.0)
+        r.font.bold = True
+        r.font.color.rgb = C_WHITE
+    for ri, rvals in enumerate(d_rows, start=1):
+        is_hl = ri == 5
+        bg = C_GOLD_BG if is_hl else (C_SOFT_ROW if ri % 2 == 0 else C_WHITE)
+        for ci, val in enumerate(rvals):
+            cell = d_tbl.cell(ri, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if ci in (0, 3) else PP_ALIGN.CENTER
+            r = p.add_run()
+            r.text = val
+            r.font.name = FONT_NAME
+            r.font.size = Pt(12.8)
+            r.font.bold = is_hl or ci == 0
+            r.font.color.rgb = C_NAVY if (is_hl or ci == 0) else C_DARK
+
+    add_pill_label(
+        s15,
+        7.24,
+        6.12,
+        5.31,
+        0.54,
+        "dataset_v2_stats.json: train∩val = 0 · train∩test = 0 · v2∩TEST_C = 0",
+        fill_rgb=C_BLUE_BG,
+        text_rgb=C_NAVY,
+        line_rgb=C_BLUE,
+        size_pt=12.5,
+        bold=True,
+        radius=0.14,
+    )
+    set_notes(
+        s15,
+        "[APPENDIX D FOR Q&A — DATA CLEANING, IMBALANCE & ANTI-LEAKAGE]\n"
+        "Verified directly from dataset_v2/dataset_v2_stats.json: dataset_v1 audit uncovered <NUMBER> artifact skew (0.00% TRAIN vs 56.23% TEST_D) "
+        "and Kaggle machine-translated noise. Filtering 7,099 -> 3,057 real Vietnamese samples (0% synthetic, +0 news crawl) plus 500 casual VN chats "
+        "(train_v2 only, fixing TC-01) achieved 0% cross-split overlap; threshold 0.35 was tuned solely on val_v2 (Val F1 = 96.52%).",
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 16 (APPENDIX M) — ML EVOLUTION, CONFUSION MATRICES & ERRORS
+    # ------------------------------------------------------------------
+    s16 = prs.slides.add_slide(blank)
+    add_header_footer(
+        s16,
+        "Appendix ML: Evolution, Confusion Matrices & Representative Error Cases",
+        "Appendix · ML",
+        "Appendix · 16",
+        title_size_pt=22.0,
+    )
+
+    add_pill_label(
+        s16,
+        0.58,
+        1.34,
+        12.17,
+        0.46,
+        "Pipeline: TF-IDF (char_wb, n-gram 2–5, sublinear_tf) + LinearSVC (class_weight='balanced') + CalibratedClassifierCV (cv=3) @ 0.35",
+        fill_rgb=C_BLUE_BG,
+        text_rgb=C_NAVY,
+        line_rgb=C_BLUE,
+        size_pt=13.5,
+        bold=True,
+        radius=0.14,
+    )
+
+    # Upper-left: 4-Version Evolution table
+    add_rect(s16, 0.58, 1.92, 5.65, 2.52, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+    add_textbox(s16, 0.74, 1.98, 5.33, 0.36, "4-Version Evolution (F1 & FP)", size_pt=16.0, bold=True, color=C_NAVY)
+    e_tbl = s16.shapes.add_table(5, 3, Inches(0.74), Inches(2.38), Inches(5.33), Inches(1.94)).table
+    for ci, cw in enumerate([1.95, 1.69, 1.69]):
+        e_tbl.columns[ci].width = Inches(cw)
+    for ci, htxt in enumerate(["Version", "TEST_C (50)", "test_v2 (384)"]):
+        cell = e_tbl.cell(0, ci)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = C_NAVY
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = htxt
+        r.font.name = FONT_NAME
+        r.font.size = Pt(12.5)
+        r.font.bold = True
+        r.font.color.rgb = C_WHITE
+    e_rows = [
+        ["Hybrid v1", "61.1% (15 FP)", "35.4% (209 FP)"],
+        ["ML v2 Only", "88.9% (0 FP)", "94.2% (7 FP)"],
+        ["Hybrid v2 (OR)", "88.9% (5 FP)", "64.1% (107 FP)"],
+        ["Anti-Evasion v2.2", "97.1% (0 FP)", "92.9% (10 FP)"],
+    ]
+    for ri, rvals in enumerate(e_rows, start=1):
+        is_hl = ri == 4
+        bg = C_GOLD_BG if is_hl else (C_SOFT_ROW if ri % 2 == 0 else C_WHITE)
+        for ci, val in enumerate(rvals):
+            cell = e_tbl.cell(ri, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+            r = p.add_run()
+            r.text = val
+            r.font.name = FONT_NAME
+            r.font.size = Pt(12.2)
+            r.font.bold = is_hl or ci == 0
+            r.font.color.rgb = C_NAVY if (is_hl or ci == 0) else C_DARK
+
+    # Upper-right: Blind TEST_B Contrast & Confusion Matrix table
+    add_rect(s16, 6.43, 1.92, 6.32, 2.52, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+    add_textbox(
+        s16,
+        6.59,
+        1.98,
+        6.00,
+        0.34,
+        "Blind TEST_B Contrast & Confusion Matrices (+2.9% F1 · +7 TP)",
+        size_pt=13.5,
+        bold=True,
+        color=C_NAVY,
+    )
+    cm_tbl = s16.shapes.add_table(5, 6, Inches(6.59), Inches(2.36), Inches(6.00), Inches(1.94)).table
+    for ci, cw in enumerate([2.90, 0.70, 0.60, 0.60, 0.60, 0.60]):
+        cm_tbl.columns[ci].width = Inches(cw)
+    for ci, htxt in enumerate(["Dataset / Engine", "F1", "TP", "TN", "FP", "FN"]):
+        cell = cm_tbl.cell(0, ci)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = C_NAVY
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = htxt
+        r.font.name = FONT_NAME
+        r.font.size = Pt(12.0)
+        r.font.bold = True
+        r.font.color.rgb = C_WHITE
+    cm_rows = [
+        ["TEST_B Blind — ML v2 (2.05 ms)", "88.2%", "116", "31", "1", "30"],
+        ["TEST_B Blind — v2.2 (2.18 ms)", "91.1%", "123", "31", "1", "23"],
+        ["TEST_C Real — v2.2 (n=50)", "97.1%", "33", "15", "0", "2"],
+        ["test_v2 — v2.2 (n=384)", "92.9%", "98", "271", "10", "5"],
+    ]
+    for ri, rvals in enumerate(cm_rows, start=1):
+        is_hl = ri == 2
+        bg = C_GOLD_BG if is_hl else (C_SOFT_ROW if ri % 2 == 0 else C_WHITE)
+        for ci, val in enumerate(rvals):
+            cell = cm_tbl.cell(ri, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+            r = p.add_run()
+            r.text = val
+            r.font.name = FONT_NAME
+            r.font.size = Pt(11.6 if ci == 0 else 12.2)
+            r.font.bold = is_hl or ci == 0
+            r.font.color.rgb = C_NAVY if (is_hl or ci == 0) else C_DARK
+
+    # Bottom 2 real error cards
+    err_cards = [
+        (
+            0.58,
+            C_GOLD,
+            "Typical FP (TEST_B Blind · 1/32 normal → WARNING 55)",
+            "“Review laptop cho sinh viên CNTT”",
+            "Cause: Short post shares char n-grams (sinh viên) with student job scams → expand Hard Negatives.",
+        ),
+        (
+            6.78,
+            C_BLUE,
+            "Typical FN — Link-Free (TEST_B Blind → SAFE 10)",
+            "“Làm online lương 1000k mỗi ngày không cần kinh nghiệm”",
+            "Cause: Link-free, brand-free lure lacks domain/threat cluster → 2nd-stage PhoBERT / Local LLM.",
+        ),
+    ]
+    for ex, ecol, etitle, equote, ecause in err_cards:
+        add_rect(s16, ex, 4.58, 5.97, 1.60, C_WHITE, line_rgb=C_BORDER, line_pt=1.2, rounded=True)
+        add_rect(s16, ex, 4.58, 0.12, 1.60, ecol)
+        add_textbox(s16, ex + 0.22, 4.66, 5.62, 0.36, etitle, size_pt=14.2, bold=True, color=C_NAVY)
+        add_textbox(s16, ex + 0.22, 5.04, 5.62, 0.44, equote, size_pt=13.8, bold=True, color=C_DARK)
+        add_textbox(s16, ex + 0.22, 5.50, 5.62, 0.62, ecause, size_pt=12.8, color=C_MUTED, line_spacing=1.18)
+
+    add_pill_label(
+        s16,
+        0.58,
+        6.32,
+        12.17,
+        0.52,
+        "Data Drift & Retrain Loop:  /report (<PHONE>) → /admin Approve → export_approved_reports.py (CSV) → Retrain & Re-tune on val_v2",
+        fill_rgb=C_NAVY,
+        text_rgb=RGBColor(0xFD, 0xE6, 0x8A),
+        size_pt=13.5,
+        bold=True,
+        radius=0.14,
+    )
+    set_notes(
+        s16,
+        "[APPENDIX M FOR Q&A — ML EVOLUTION, CONFUSION MATRICES, REAL ERRORS & DATA DRIFT]\n"
+        "Pipeline: TF-IDF (char_wb 2-5, sublinear_tf) + LinearSVC (L2 regularized, balanced) + CalibratedClassifierCV (cv=3) @ 0.35. "
+        "Generalization & overfit control verified across 3 strictly isolated test sets: test_v2 (92.9%), TEST_C (97.1%, 0 FP), and blind TEST_B (ML v2 Only 88.21% F1 / 116-31-1-30 @ 2.05 ms vs Anti-Evasion v2.2 91.11% F1 / 123-31-1-23 @ 2.18 ms -> +2.90 pp F1, +7 TP, 0 +FP). "
+        "Data drift loop uses moderated /report -> /admin Approve -> scripts/export_approved_reports.py (CSV) -> retrain & re-tune threshold on val_v2.",
     )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

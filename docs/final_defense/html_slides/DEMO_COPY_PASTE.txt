@@ -1,0 +1,60 @@
+========================================================================
+ANTI-SCAM ASSISTANT — BỘ MẪU COPY-PASTE DEMO & LỆNH TERMINAL (SLIDE 9 + Q&A)
+Đường dẫn dự án: D:\scam-project
+Địa chỉ chạy local: http://127.0.0.1:5000  |  Quản trị: http://127.0.0.1:5000/admin
+========================================================================
+
+
+========================================================================
+PHẦN 1: CÁC ĐOẠN TIN NHẮN COPY-PASTE KHI DEMO (SLIDE 9)
+========================================================================
+
+--- [1A] TIN AN TOÀN THẬT — THÔNG BÁO BỘ CÔNG AN (Kỳ vọng: SAFE) ---
+Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ năm 2024 quy định quản lý dao có tính sát thương cao theo mục đích sử dụng; trong đó, dao có tính sát thương cao khi sử dụng với mục đích xâm phạm tính mạng, sức khỏe con người trái pháp luật được xác định là vũ khí quân dụng và bị xử lý hình sự theo quy định. Đề nghị người dân chấp hành nghiêm quy định của pháp luật về quản lý, sử dụng dao có tính sát thương cao.
+
+--- [1B] TIN AN TOÀN THẬT — OTP NGÂN HÀNG (Thử Safe-Context Guard · Kỳ vọng: SAFE) ---
+[Vietcombank] Ma OTP giao dich cua Quy khach la 482910. Tuyet doi khong chia se ma nay cho bat ky ai.
+
+--- [2A] TIN LỪA ĐẢO THẬT — OTP ATM + TÊN MIỀN LẠ (Kỳ vọng: DANGER) ---
+Ma OTP cua giao dich nop tien khong dung the tai ATM la: 312265. Quy khach vui long bao mat thong tin. Truy cập quyj.fvhv.online ngay
+
+--- [2B] TIN LỪA ĐẢO — GIẢ CÔNG AN / VNeID + TÊN MIỀN TRẦN (Kỳ vọng: DANGER) ---
+Thong bao tu Cong an: Tai khoan VNeID muc 2 cua ban bi khoa tam thoi. Truy cap vneid-xacminh.xyz trong 2 gio de xac thuc ngay.
+
+--- [3] TIN LỪA ĐẢO LÁCH CHỮ — O.T.P / kh0a (Thử Anti-Evasion v2.2 · Kỳ vọng: DANGER) ---
+Canh bao ngan hang: Tai khoan cua ban sap bi kh0a vinh vien. Gui ngay ma O.T.P va truy cap vcb-baomat[.]xyz de mo khoa khan cap.
+
+--- [4] TÌNH HUỐNG 2 — BÁO CÁO ẨN DANH & CHẶN GỬI TRÙNG (Kỳ vọng: 201 pending, che <PHONE>; gửi lần 2 -> 409) ---
+Số điện thoại nhập vào ô SĐT:
+0974 815 293
+
+Nội dung tin nhắn báo cáo (dán vào ô nội dung):
+[BIDV] Tai khoan cua ban phat sinh giao dich 15.000.000 VND. Goi gap 0974 815 293 hoac truy cap bidv-huygiaodich.xyz trong 15 phut de huy lenh.
+
+--- [5] TÌNH HUỐNG 3 — TRA CỨU SỐ ĐIỆN THOẠI (Trước duyệt: 0 cảnh báo -> Duyệt /admin -> Sau duyệt: 1 cảnh báo) ---
+0974 815 293
+
+
+========================================================================
+PHẦN 2: LỆNH TERMINAL CHUẨN BỊ & KHI HỘI ĐỒNG HỎI XEM TEST TỰ ĐỘNG
+========================================================================
+
+--- 1. Vào thư mục gốc dự án ---
+cd D:\scam-project
+
+--- 2. Khởi động ứng dụng Web Flask cục bộ (127.0.0.1:5000) ---
+python app.py
+
+--- 3. Chuẩn bị / kiểm tra / dọn dữ liệu Demo trong PostgreSQL ---
+python -X utf8 scripts/prepare_final_demo_data.py --seed
+python -X utf8 scripts/prepare_final_demo_data.py --status
+python -X utf8 scripts/prepare_final_demo_data.py --cleanup
+
+--- 4. [KHI THẦY HỎI XEM TEST TỰ ĐỘNG] Chạy toàn bộ 24/24 bài test chức năng & bảo mật (gồm CSRF TC-24) ---
+python -X utf8 tests/test_full_system.py
+
+--- 5. [KHI THẦY HỎI XEM TEST LÁCH CHỮ & BENCHMARK] Chạy 6/6 ca Anti-Evasion v2.2 ---
+python -X utf8 scripts/eval_anti_evasion.py
+
+--- 6. [KHI THẦY HỎI VỀ DATA DRIFT / RETRAIN] Xuất các báo cáo đã duyệt ra CSV ---
+python -X utf8 scripts/export_approved_reports.py

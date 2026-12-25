@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Presenter Console (Laptop) — Anti-Scam Assistant 7 Phút</title>
+<style>
+  :root {
+    --bg: #0b1322;
+    --panel: #111d33;
+    --panel-2: #162643;
+    --border: #253b63;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --navy: #1d4e89;
+    --blue: #3b82f6;
+    --gold: #f0a500;
+    --gold-soft: rgba(240, 165, 0, 0.16);
+    --green: #22c55e;
+    --red: #ef4444;
+    --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Consolas", "SFMono-Regular", "Courier New", monospace;
+    --script-size: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* =========================================================
+     TOP BAR: TIMER + SLIDE STATUS + PROJECTOR LINK
+     ========================================================= */
+  .topbar {
+    height: 66px;
+    background: #08101e;
+    border-bottom: 2px solid var(--gold);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-pill {
+    background: var(--gold);
+    color: #0b1322;
+    font-weight: 900;
+    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .slide-pos {
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .time-window {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold);
+    color: #fde68a;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+
+  .top-center {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .timer-box {
+    font-family: var(--font-mono);
+    font-size: 29px;
+    font-weight: 900;
+    color: #ffffff;
+    background: var(--panel-2);
+    border: 1.5px solid #35568d;
+    border-radius: 10px;
+    padding: 3px 15px;
+    min-width: 114px;
+    text-align: center;
+  }
+
+  .timer-box.warn { color: #fde68a; border-color: var(--gold); }
+  .timer-box.over { color: #fca5a5; border-color: var(--red); background: #450a0a; }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .link-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .link-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+
+  .link-status.connected {
+    color: #bbf7d0;
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+
+  .link-status.connected .link-dot {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .btn {
+    border: 1px solid #35568d;
+    background: var(--panel-2);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .btn:hover { background: #213a66; border-color: #60a5fa; }
+  .btn.primary { background: var(--blue); border-color: #60a5fa; }
+  .btn.primary:hover { background: #2563eb; }
+  .btn.gold { background: var(--gold); color: #0b1322; border-color: var(--gold); }
+  .btn.gold:hover { background: #fbbf24; }
+  .btn.danger { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+  .btn.danger:hover { background: #991b1b; }
+  .btn.active-toggle { background: var(--gold); color: #0b1322; border-color: var(--gold); }
+
+  /* Demo Cutoff Alert Banner (shows when Slide 9 & remaining <= 01:35 / 95s) */
+  .demo-alert-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 20px;
+    background: linear-gradient(90deg, #7c2d12, #991b1b);
+    border-bottom: 1.5px solid var(--gold);
+    color: #fef3c7;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .demo-alert-bar.show { display: flex; }
+
+  .progress-track {
+    height: 4px;
+    width: 100%;
+    background: #172540;
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #f0a500);
+    transition: width 0.4s linear;
+  }
+
+  /* =========================================================
+     MAIN 2-COLUMN WORKSPACE
+     ========================================================= */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 43% 57%;
+    gap: 15px;
+    padding: 13px 18px 13px;
+    min-height: 0;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid #35568d;
+    position: relative;
+  }
+
+  .preview-box iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    pointer-events: none;
+    display: block;
+  }
+
+  .step-badge {
+    background: var(--gold-soft);
+    color: #fde68a;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .next-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 9px 14px;
+  }
+
+  .next-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .next-meta {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 3px;
+  }
+
+  .nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+  }
+
+  .nav-row .btn {
+    padding: 9px 10px;
+    font-size: 14.5px;
+  }
+
+  .appx-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 7px;
+  }
+
+  .appx-row .btn {
+    padding: 7px 8px;
+    font-size: 13px;
+    border-color: var(--gold);
+    color: #fde68a;
+  }
+
+  .appx-row .btn.active-toggle {
+    background: var(--gold);
+    color: #0b1322;
+    border-color: var(--gold);
+  }
+
+  .context-bar {
+    margin-top: 8px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .context-bar .btn {
+    flex: 1;
+    padding: 7px 9px;
+    font-size: 12.8px;
+  }
+
+  .context-bar.modal-mode .btn {
+    flex: 0 1 auto;
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .jump-btn {
+    background: #0d172a;
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .jump-btn:hover { border-color: var(--blue); color: #ffffff; }
+  .jump-btn.current { background: var(--blue); border-color: #60a5fa; color: #ffffff; }
+  .jump-btn.erd-btn { border-color: var(--gold); color: #fde68a; }
+  .jump-btn.erd-btn.current { background: var(--gold); color: #0b1322; }
+
+  /* =========================================================
+     RIGHT PANEL: SCRIPT + 14 Q&A + 22-ERROR CHECKLIST
+     ========================================================= */
+  .script-panel {
+    flex: 1;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .script-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 13px;
+    background: #0d172a;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .tab-group {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    border-color: #60a5fa;
+    color: #ffffff;
+  }
+
+  .font-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .script-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 19px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .script-scroll > * { flex-shrink: 0; }
+
+  .core-idea {
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fef3c7;
+    line-height: 1.4;
+  }
+
+  .core-idea .tag {
+    color: var(--gold);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .script-body {
+    font-size: var(--script-size);
+    line-height: 1.62;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .script-body p { margin: 0; }
+  .script-body ul {
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .script-body strong { color: #93c5fd; }
+
+  .cue-chip {
+    display: inline-block;
+    background: rgba(240, 165, 0, 0.22);
+    border: 1px solid var(--gold);
+    color: #fde68a;
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+
+  .abbr-note {
+    color: #94a3b8;
+    font-size: 0.82em;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .stage-note {
+    background: #172742;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 15px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  /* Q&A Rules + Search Bar + Cards */
+  .qa-rule-banner {
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    border-left: 4px solid var(--gold);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 14px;
+    line-height: 1.44;
+    color: #e2e8f0;
+  }
+
+  .qa-rule-banner strong { color: #fde68a; }
+
+  .qa-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    padding: 4px 0 8px;
+    z-index: 5;
+  }
+
+  .qa-search-input {
+    flex: 1;
+    background: #0d172a;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    padding: 8px 12px;
+    outline: none;
+  }
+
+  .qa-search-input:focus { border-color: var(--gold); }
+
+  .qa-count {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .qa-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .qa-q {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  .qa-a {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #f1f5f9;
+  }
+
+  /* Tab 3: 22-Error JoyBell Self-Check Sheet */
+  .chk-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .chk-score {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  .chk-sub {
+    font-size: 12.8px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .chk-bar-track {
+    height: 6px;
+    width: 100%;
+    background: #0d172a;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .chk-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #f0a500);
+    transition: width 0.2s ease;
+  }
+
+  .chk-group {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chk-group-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #93c5fd;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14.8px;
+    line-height: 1.42;
+    color: #f1f5f9;
+    padding: 3px 2px;
+  }
+
+  .chk-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .chk-row.checked span {
+    color: #94a3b8;
+    text-decoration: line-through;
+  }
+
+  .shortcut-foot {
+    padding: 7px 14px;
+    background: #08101e;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <span class="brand-pill">LAPTOP PRESENTER</span>
+    <span class="slide-pos" id="pos-label">Slide 1 / 13</span>
+    <span class="time-window" id="window-label">0:00–0:35 · Còn 06:25</span>
+  </div>
+
+  <div class="top-center">
+    <div class="timer-box" id="timer-box">07:00</div>
+    <button class="btn primary" type="button" id="btn-timer" onclick="toggleTimer()">Bắt đầu (T)</button>
+    <button class="btn" type="button" onclick="resetTimer()">Reset (R)</button>
+  </div>
+
+  <div class="top-right">
+    <span class="link-status" id="link-status">
+      <span class="link-dot"></span>
+      <span id="link-text">Chưa mở màn chiếu</span>
+    </span>
+    <button class="btn gold" type="button" onclick="openAudienceWindow()">Mở Màn Hình Chiếu</button>
+  </div>
+</header>
+
+<div class="progress-track" aria-hidden="true">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<div class="demo-alert-bar" id="demo-alert-bar" role="alert">
+  <span>⚠ Hết giờ Demo (còn ≤ 01:35) — chuyển Slide 10 ngay để giữ trọn 95 giây cho 4 slide cuối!</span>
+  <button class="btn gold" type="button" onclick="sendCmd('GOTO',{idx:9})" style="padding:5px 12px;font-size:13.5px;">Chuyển Slide 10 →</button>
+</div>
+
+<main class="workspace">
+  <!-- LEFT COLUMN: LIVE SLIDE PREVIEW + NEXT SLIDE + REMOTE DECK -->
+  <section class="col">
+    <div class="card">
+      <div class="card-label">
+        <span>Đang chiếu trên máy chiếu</span>
+        <span class="step-badge" id="step-badge" style="display:none;">Bước 0 / 2</span>
+      </div>
+      <div class="preview-box">
+        <iframe id="preview-frame" src="index.html?preview=1" title="Xem trước slide đang chiếu"></iframe>
+      </div>
+    </div>
+
+    <div class="next-card">
+      <div class="card-label" style="margin-bottom:2px;">Slide kế tiếp</div>
+      <div class="next-title" id="next-title">Slide 2 · 18,900B VND Lost — Static Filters Miss Evasion &amp; Cloud AI Leaks SMS</div>
+      <div class="next-meta" id="next-meta">0:35–1:00 · Còn 06:00</div>
+    </div>
+
+    <div class="card" style="padding:10px 12px;">
+      <div class="nav-row">
+        <button class="btn" type="button" onclick="sendCmd('PREV')">◀ Trước (←)</button>
+        <button class="btn primary" type="button" onclick="sendCmd('NEXT')">Tiếp theo (→ / Space) ▶</button>
+      </div>
+      <div class="appx-row" aria-label="Phụ lục Hỏi đáp Q&A">
+        <button class="btn" id="btn-appx-erd" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'erd'})">ERD (E)</button>
+        <button class="btn" id="btn-appx-data" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'data'})">DATA (D)</button>
+        <button class="btn" id="btn-appx-ml" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'ml'})">ML (M)</button>
+      </div>
+
+      <div class="context-bar" id="context-bar"></div>
+      <div class="jump-grid" id="jump-grid" aria-label="Nhảy nhanh tới slide"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: SCRIPT + 16 Q&A + 22-ERROR CHECKLIST -->
+  <section class="col">
+    <div class="card script-panel">
+      <div class="script-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" type="button" id="tab-script" onclick="setRightTab('script')">Kịch bản Slide</button>
+          <button class="tab-btn" type="button" id="tab-qa" onclick="setRightTab('qa')">16 Câu Q&amp;A Xoáy Nhất (Q)</button>
+          <button class="tab-btn" type="button" id="tab-checklist" onclick="setRightTab('checklist')">Phiếu 22 Lỗi (C)</button>
+        </div>
+        <div class="font-controls">
+          <button class="btn" type="button" onclick="adjustFont(-2)" style="padding:5px 9px;">A-</button>
+          <button class="btn" type="button" onclick="adjustFont(2)" style="padding:5px 9px;">A+</button>
+        </div>
+      </div>
+
+      <div class="script-scroll" id="script-view"></div>
+      <div class="script-scroll" id="qa-view" style="display:none;"></div>
+      <div class="script-scroll" id="checklist-view" style="display:none;"></div>
+
+      <div class="shortcut-foot">
+        <span>←/→ Bước · PgDn/Up Nhảy · E/D/M Phụ lục · Esc Đóng · T/R Giờ · Q Q&amp;A · C 22 Lỗi</span>
+        <span style="white-space:nowrap;">Offline 100%</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const SLIDES_DATA = [
+    {
+      num: "Slide 1 / 13",
+      title: "ANTI-SCAM ASSISTANT — 2-Hour Scam Panic → ~2 ms Local Verdict",
+      window: "0:00–0:35 · Còn 06:25",
+      steps: 0,
+      core: "Mở bằng tình huống người thân nhận tin giả Công an/ngân hàng ép bấm link trong 2 tiếng → chỉ ra điểm kẹt khi hỏi xung quanh/tra Google/dán web lạ → giới thiệu bản thân, GVHD và 3 giá trị cốt lõi.",
+      stage: "Đứng thẳng, mỉm cười nhìn Hội đồng, bấm T chạy 07:00 rồi kể tự nhiên như đang đặt tình huống thực tế.",
+      html: `
+        <p>Thưa quý thầy cô, giả sử người thân mình bất ngờ nhận tin nhắn giả <strong>Công an hoặc ngân hàng</strong>, dọa khóa tài khoản và ép bấm đường dẫn lạ <strong>trong vòng 2 tiếng</strong>. Lúc hoảng loạn không biết thật hay giả, họ thường hỏi người xung quanh, tra Google hay dán lên các trang web lạ — nhưng vừa mất thời gian, vừa dễ lộ thông tin nhạy cảm.</p>
+        <p><span class="cue-chip">NGỪNG 1 NHỊP</span> Em là <strong>Lê Trường Khôi</strong>, lớp 23DTHQA3, dưới sự hướng dẫn của <strong>Tiến sĩ Nguyễn Quang Trung</strong>. Hôm nay em trình bày <strong>Anti-Scam Assistant</strong> — công cụ kiểm tra tin nhắn lừa đảo tiếng Việt trong <strong>khoảng 2 mili-giây</strong>, chỉ rõ chiêu trò, <strong>không gửi dữ liệu sang AI</strong> <span class="abbr-note">(Artificial Intelligence — Trí tuệ nhân tạo)</span> ngoài hay lưu tin kiểm tra gốc, và chỉ cảnh báo số điện thoại đã được kiểm duyệt.</p>
+      `
+    },
+    {
+      num: "Slide 2 / 13",
+      title: "18,900B VND Lost — Static Filters Miss Evasion & Cloud AI Leaks SMS",
+      window: "0:35–1:00 · Còn 06:00",
+      steps: 0,
+      core: "Nối thẳng từ tình huống 2 tiếng sang 3 con số khảo sát NCA 2024 và 3 nút thắt thực tế.",
+      stage: "Chỉ nhanh 3 con số trên màn chiếu rồi nhấn gọn 3 nút thắt.",
+      html: `
+        <p>Tình huống vừa rồi không hề hiếm — theo khảo sát năm 2024 của <strong>NCA</strong> <span class="abbr-note">(National Cybersecurity Association — Hiệp hội An ninh mạng Quốc gia)</span>, lừa đảo trực tuyến gây thiệt hại <strong>18.900 tỷ đồng</strong>, cứ <strong>220 người dùng điện thoại thông minh có 1 nạn nhân</strong>, và hơn <strong>62%</strong> đúng là giả mạo ngân hàng hoặc công an.</p>
+        <ul>
+          <li><strong>Chiêu lách chữ:</strong> Kẻ gian tách chữ như <strong>O.T.P</strong> <span class="abbr-note">(One-Time Password — mã xác thực một lần)</span>, đổi số thành <strong>kh0a</strong> hay dùng tên miền trần để vượt qua bộ lọc từ khóa tĩnh.</li>
+          <li><strong>Rủi ro lộ dữ liệu:</strong> Dán tin nhắn <strong>SMS</strong> <span class="abbr-note">(Short Message Service — tin nhắn văn bản)</span> ngân hàng lên trang web hay AI đám mây bên ngoài rất dễ rò rỉ thông tin cá nhân.</li>
+          <li><strong>Nguy cơ vu khống:</strong> Các danh sách số điện thoại tự do không qua kiểm duyệt dễ bị lợi dụng để báo xấu nhầm người vô tội.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 3 / 13",
+      title: "Existing Tools Excel Narrowly Yet Miss Self-Hosted Vietnamese NLP",
+      window: "1:00–1:25 · Còn 05:35",
+      steps: 0,
+      core: "Nêu công bằng điểm mạnh từng công cụ cũ rồi chốt khoảng trống đồ án giải quyết.",
+      stage: "Giọng khách quan, nhìn hàng tô vàng ở cuối bảng.",
+      html: `
+        <p>Các công cụ hiện có đều rất mạnh ở phạm vi riêng, nhưng vẫn để lại một khoảng trống rõ rệt:</p>
+        <ul>
+          <li><strong>Zalo và Messenger:</strong> Cảnh báo tốt ngay trong khung trò chuyện, nhưng đóng kín trong hệ sinh thái nên không quét được tin nhắn <strong>SMS</strong> <span class="abbr-note">(Short Message Service)</span> bên ngoài.</li>
+          <li><strong>Chống Lừa Đảo:</strong> Rất mạnh về kho <strong>URL</strong> <span class="abbr-note">(Uniform Resource Locator — đường dẫn trang web)</span> đã xác minh, nhưng chưa đi sâu phân tích nội dung tiếng Việt bị cố tình lách chữ.</li>
+          <li><strong>Truecaller:</strong> Mạnh về nhận diện cuộc gọi rác, nhưng thiếu bước kiểm duyệt chặt trước khi phát cảnh báo.</li>
+        </ul>
+        <p>Đồ án của em lấp đúng khoảng trống đó: xử lý ngôn ngữ tự nhiên <strong>NLP</strong> <span class="abbr-note">(Natural Language Processing)</span> tiếng Việt có thể tự triển khai nội bộ, giải thích rõ chiêu trò và chỉ cảnh báo số điện thoại đã duyệt.</p>
+      `
+    },
+    {
+      num: "Slide 4 / 13",
+      title: "Trust Architecture, Not Promises: 3 Verifiable Security Pillars",
+      window: "1:25–1:55 · Còn 05:05",
+      steps: 0,
+      core: "Tháo nghịch lý niềm tin (Tin kiến trúc, không tin lời hứa) + giải thích lý do chọn Web App độc lập thay vì Extension/Bot.",
+      stage: "Nhấn 3 nhịp theo 3 cột — đặc biệt nhấn Trụ 2 'Inspect-and-Forget' và lý do Web App độc lập.",
+      html: `
+        <p>Thay vì làm tiện ích trình duyệt hay Telegram Bot dễ lệ thuộc nền tảng, em chọn <strong>ứng dụng Web độc lập</strong> để người dùng chủ động dán tin nhắn từ bất kỳ kênh nào, đặt trên <strong>3 trụ cột kiến trúc</strong> kiểm chứng được:</p>
+        <ul>
+          <li><strong>Phân tích lai v2.2:</strong> Chuẩn hóa chống lách chữ, kết hợp 4 cụm hành vi với mô hình học máy <strong>ML</strong> <span class="abbr-note">(Machine Learning)</span> và giải thích rõ chiêu thao túng.</li>
+          <li><strong>Kiểm tra xong quên ngay (Inspect-and-Forget):</strong> Không gọi AI ngoài (mô hình dưới <code>15 MB</code>), hủy tin nhắn gốc ngay sau <strong>khoảng 2 mili-giây</strong>, chỉ lưu mã băm có khóa bí mật <strong>HMAC-SHA256</strong> <span class="abbr-note">(Hash-based Message Authentication Code)</span> và che số điện thoại thành <strong>&lt;PHONE&gt;</strong>.</li>
+          <li><strong>Duyệt mới cảnh báo:</strong> Chặn gửi trùng bằng mã lỗi <code>HTTP 409</code> <span class="abbr-note">(Hypertext Transfer Protocol)</span>, còn trang quản trị <code>/admin</code> khóa chống giả mạo yêu cầu <strong>CSRF</strong> <span class="abbr-note">(Cross-Site Request Forgery)</span> trả mã <code>403</code>.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 5 / 13",
+      title: "Use Case: 2 Actors, 8 Functions — 4 Gold Flows Anchor Our Demo",
+      window: "1:55–2:10 · Còn 04:50",
+      steps: 2,
+      core: "Bản đồ Use Case trước Demo: 2 vai trò · 8 chức năng, nhấn 4 oval viền vàng.",
+      stage: "Bước 1 (→) xem toàn cảnh; Bước 2 (→) làm sáng 4 oval viền vàng; PgDn sang Slide 6.",
+      html: `
+        <p><span class="cue-chip">→ 1 Toàn cảnh</span> Về mặt chức năng, sơ đồ <strong>Use Case</strong> <span class="abbr-note">(biểu đồ ca sử dụng)</span> gồm <strong>2 vai trò</strong> là người dùng cuối và quản trị viên, xoay quanh <strong>8 chức năng</strong> chính.</p>
+        <p><span class="cue-chip">→ 2 Sáng 4 ô vàng</span> Lát nữa phần trình diễn trực tiếp sẽ đi khép kín đúng <strong>4 ô viền vàng</strong> này: kiểm tra tin nhắn, gửi báo cáo ẩn danh, duyệt trên <code>/admin</code>, và tra cứu số điện thoại đã xác minh. <span class="cue-chip">PgDn → C1</span></p>
+      `
+    },
+    {
+      num: "Slide 6 / 13",
+      title: "C1 Context: Offline Zero-Cloud Prototype, Ready to Self-Host",
+      window: "2:10–2:25 · Còn 04:35",
+      steps: 2,
+      core: "Chạy cục bộ HTTP không gọi AI ngoài; ra thực tế tự host bởi nhà trường/ngân hàng/doanh nghiệp.",
+      stage: "→ 1 sáng End User · → 2 sáng Admin · hoặc PgDn nhảy thẳng sang C2.",
+      html: `
+        <p>Ở góc nhìn bối cảnh <strong>C1</strong>, nguyên mẫu hôm nay chạy hoàn toàn cục bộ tại <code>127.0.0.1:5000</code> qua giao thức <strong>HTTP</strong> <span class="abbr-note">(Hypertext Transfer Protocol)</span>, <strong>không gọi bất kỳ AI đám mây nào</strong>. <span class="cue-chip">→ 1 User · → 2 Admin</span></p>
+        <p>Khi đưa ra thực tế, <strong>nhà trường, ngân hàng hoặc doanh nghiệp</strong> có thể tự triển khai nội bộ sau lớp mã hóa <strong>Nginx HTTPS</strong> <span class="abbr-note">(Hypertext Transfer Protocol Secure)</span> hoặc đóng gói chạy ngay trên thiết bị. <span class="cue-chip">PgDn → C2</span></p>
+      `
+    },
+    {
+      num: "Slide 7 / 13",
+      title: "C2 Container: 4 Flat Layers Keep Inference Around ~2 ms",
+      window: "2:25–2:45 · Còn 04:15",
+      steps: 3,
+      core: "4 tầng phẳng có nhãn động từ + giao thức; gọi nội bộ Python giữ tốc độ khoảng 2 ms.",
+      stage: "Bấm → 3 nhịp sáng dần: (1) Web → Flask · (2) Hybrid Engine · (3) PostgreSQL.",
+      html: `
+        <p>Đi sâu vào kiến trúc <strong>C2</strong>, hệ thống tách gọn thành <strong>4 tầng phẳng</strong> để giữ tốc độ phản hồi cực nhanh:</p>
+        <ul>
+          <li><span class="cue-chip">→ 1</span> Giao diện Web gửi yêu cầu bằng <strong>JSON</strong> <span class="abbr-note">(JavaScript Object Notation)</span> tới máy chủ <strong>Flask</strong> để xử lý xác thực, chống giả mạo <strong>CSRF</strong> <span class="abbr-note">(Cross-Site Request Forgery)</span> và băm <strong>HMAC</strong> <span class="abbr-note">(Hash-based Message Authentication Code)</span>.</li>
+          <li><span class="cue-chip">→ 2</span> Flask gọi trực tiếp <strong>bộ phân tích lai (Hybrid Engine)</strong> ngay trong bộ nhớ Python, nên thời gian xử lý chỉ khoảng <strong>2 mili-giây</strong>.</li>
+          <li><span class="cue-chip">→ 3</span> Dữ liệu đã ẩn danh được lưu xuống <strong>PostgreSQL</strong> qua truy vấn <strong>SQL</strong> <span class="abbr-note">(Structured Query Language)</span> tham số hóa.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 8 / 13",
+      title: "C3 Engine: Normalizer + 4 Parallel Detectors in ~1.7–2.2 ms",
+      window: "2:45–3:15 · Còn 03:45",
+      steps: 3,
+      core: "C3 phóng to bên trong: Chuẩn hóa → 4 bộ phân tích song song → Tổng hợp trong 1,7–2,2 ms.",
+      stage: "Đi chậm, bấm → 3 tầng: (1) Normalizer · (2) 4 bộ song song · (3) Aggregator.",
+      html: `
+        <p>Phóng to bên trong bộ phân tích <strong>C3</strong>, mỗi tin nhắn đi qua <strong>3 tầng xử lý</strong>:</p>
+        <ul>
+          <li><span class="cue-chip">→ Tầng 1</span> <strong>Bộ chuẩn hóa (Normalizer)</strong> gỡ các kiểu lách chữ như <strong>O.T.P</strong> hay <strong>kh0a</strong> nhưng vẫn giữ nguyên cấu trúc tên miền.</li>
+          <li><span class="cue-chip">→ Tầng 2</span> <strong>4 bộ phân tích chạy song song</strong>: bắt tên miền giả mạo tại Việt Nam; <strong>lớp bảo vệ ngữ cảnh an toàn (Safe-Context Guard)</strong> soi tiền tố phủ định 22 ký tự để không báo nhầm mã <strong>OTP</strong> <span class="abbr-note">(One-Time Password)</span> thật; bắt 4 cụm hành vi thao túng; và chấm điểm bằng mô hình học máy <strong>ML</strong> <span class="abbr-note">(Machine Learning)</span> ở ngưỡng <code>0,35</code>.</li>
+          <li><span class="cue-chip">→ Tầng 3</span> <strong>Bộ tổng hợp (Aggregator)</strong> trả về nhãn mức độ nguy hiểm cùng lời khuyên hành động trong khoảng <strong>1,7 đến 2,2 mili-giây</strong> trên <strong>CPU</strong> <span class="abbr-note">(Central Processing Unit — bộ xử lý trung tâm)</span> thường.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 9 / 13",
+      title: "Live Demo: 3 Real Scenarios From Message Scan to Verified Alert",
+      window: "3:15–5:25 · Demo 3 tình huống (chốt lúc còn 01:35)",
+      steps: 0,
+      core: "Chỉ thanh sơ đồ luồng trước khi Alt+Tab → chạy đúng 3 tình huống (~45s / ~30s / ~55s) → chốt lúc còn 01:35.",
+      stage: "(1) Chỉ nhanh thanh sơ đồ luồng trên slide TRƯỚC khi Alt+Tab sang cửa sổ 127.0.0.1:5000 & /admin đã mở sẵn bên màn hình chiếu (không bấm 'Mở App Live' khi Extend); (2) Vừa bấm vừa giải thích — không im lặng; (3) Bấm Win + '+' phóng to vùng kết quả/OTP và Win + Esc thoát. Sự cố → bật Modal dự phòng (←/→, Esc).",
+      html: `
+        <p><span class="cue-chip">CHỈ THANH LUỒNG TRƯỚC</span> Trước khi chuyển sang ứng dụng thật, em xin đi nhanh qua <strong>3 tình huống chính</strong> trên thanh sơ đồ đầu trang:</p>
+        <ul>
+          <li><strong>Tình huống 1 — Quét 3 tin nhắn đối lập <span class="cue-chip">~45 giây</span>:</strong> Trước hết dán tin mã <strong>OTP</strong> <span class="abbr-note">(One-Time Password)</span> ngân hàng thật có câu <em>"Không chia sẻ cho ai"</em> → hệ thống giữ xanh <strong>SAFE (10/100)</strong>. Tiếp theo dán tin giả Công an VNeID kèm tên miền trần <code>vneid-xacminh.xyz</code> → bật đỏ <strong>DANGER</strong> và giải thích rõ chiêu thao túng. Cuối cùng dán tin cố tình tách chữ <code>O.T.P / kh0a</code> → vẫn bắt chuẩn <strong>DANGER</strong>. <span class="cue-chip">Win + + phóng to</span></li>
+          <li><strong>Tình huống 2 — Báo cáo ẩn danh và chặn gửi trùng <span class="cue-chip">~30 giây</span>:</strong> Gửi báo cáo tin lừa đảo kèm số điện thoại thật → hệ thống trả mã <code>201</code>, tự động che số thành <strong>&lt;PHONE&gt;</strong> ở trạng thái chờ duyệt <code>pending</code>; bấm gửi trùng lần thứ hai → bị chặn ngay bằng mã lỗi <code>HTTP 409</code>.</li>
+          <li><strong>Tình huống 3 — Chống vu khống, duyệt CSRF và tra cứu HMAC <span class="cue-chip">~55 giây</span>:</strong> Tra số <code>0974 815 293</code> khi báo cáo còn đang chờ duyệt → hiện <strong>0 cảnh báo</strong> để tránh vu khống. Sau đó sang tab quản trị <code>/admin</code> đã đăng nhập kèm mã bảo vệ <strong>X-CSRF-Token</strong> <span class="abbr-note">(Cross-Site Request Forgery)</span> bấm <strong>Duyệt</strong> → quay lại tra đúng số <code>0974 815 293</code> → lập tức hiện <strong>1 cảnh báo Lừa đảo ngân hàng</strong> qua mã băm <strong>HMAC</strong> <span class="abbr-note">(Hash-based Message Authentication Code)</span>.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 10 / 13",
+      title: "Lightweight Stack & 3 OWASP Layers Protect Privacy and /admin",
+      window: "5:25–5:50 · Còn 01:10",
+      steps: 0,
+      core: "Lý do chọn stack nhẹ, 3 lớp bảo mật OWASP và ranh giới rõ giữa nền có sẵn vs. phần tự làm.",
+      stage: "Lướt thanh stack trên, điểm 3 cột OWASP rồi chỉ rõ thanh đáy quyền sở hữu.",
+      html: `
+        <p>Về mặt triển khai, em chọn bộ công nghệ gọn nhẹ gồm <strong>Flask, mô hình LinearSVC dưới 15 MB, PostgreSQL và JavaScript thuần</strong> để chạy nhanh ngay trên máy thường. Phía dưới, em tách rõ phần nền có sẵn với phần em tự xây — trọng tâm là <strong>3 lớp bảo mật</strong> theo chuẩn <strong>OWASP</strong> <span class="abbr-note">(Open Worldwide Application Security Project — chuẩn bảo mật ứng dụng web)</span>:</p>
+        <ul>
+          <li><strong>Thứ nhất, bảo vệ riêng tư:</strong> Không lưu dữ liệu gốc mà băm một chiều bằng khóa bí mật <strong>HMAC</strong> <span class="abbr-note">(Hash-based Message Authentication Code)</span> giấu trong tệp <code>.env</code>, và tự che số điện thoại thành <code>&lt;PHONE&gt;</code>.</li>
+          <li><strong>Thứ hai, khóa chặt trang quản trị <code>/admin</code>:</strong> Băm mật khẩu kèm muối, khóa cookie phiên đăng nhập và bắt buộc mã chống giả mạo <strong>CSRF</strong> <span class="abbr-note">(Cross-Site Request Forgery)</span> — thiếu mã là chặn ngay với lỗi <code>403</code>.</li>
+          <li><strong>Thứ ba, chống phá hoại và spam:</strong> Dùng truy vấn <strong>SQL</strong> <span class="abbr-note">(Structured Query Language)</span> tham số hóa, lọc mã độc giao diện <strong>XSS</strong> <span class="abbr-note">(Cross-Site Scripting)</span>, chặn gửi trùng <code>409</code>, giới hạn tốc độ <code>429</code> và báo rõ mã <code>501</code> với tính năng chưa hỗ trợ.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 11 / 13",
+      title: "99.2% Blind Precision (1 FP/32) · 24/24 Automated Tests Pass",
+      window: "5:50–6:15 · Còn 00:45",
+      steps: 0,
+      core: "Nêu rõ đo cái gì · bằng gì · ra bao nhiêu: 24/24 PASS, TEST_B mù kèm thanh Wilson 95%.",
+      stage: "Giữ Tab 1 (TEST_B). Chỉ bấm phím 2/3 nếu Hội đồng hỏi tiến trình cải thiện.",
+      html: `
+        <p>Về kết quả kiểm thử và đánh giá thực nghiệm trên dữ liệu thực:</p>
+        <ul>
+          <li>Bộ kiểm thử tự động <code>test_full_system.py</code> đạt <strong>24/24 bài vượt qua</strong>, bao gồm kiểm thử bảo vệ <strong>CSRF</strong> <span class="abbr-note">(Cross-Site Request Forgery)</span> ở <code>TC-24</code> và <strong>6/6 ca lách chữ</strong>.</li>
+          <li>Khi đóng băng mô hình để chấm mù trên tập <strong>TEST_B</strong> gồm 178 tin nhắn mạng xã hội, hệ thống đạt độ chính xác dự báo <strong>Precision 99,2%</strong> — chỉ báo nhầm <strong>1 trên 32 tin bình thường</strong> — với chỉ số <strong>F1 đạt 91,1%</strong> trong <strong>2,18 mili-giây</strong>.</li>
+          <li>Em báo cáo kèm khoảng tin cậy <strong>Wilson 95% CI</strong> <span class="abbr-note">(Confidence Interval)</span> để minh bạch cỡ mẫu nhỏ, với độ đặc hiệu <strong>Specificity 96,9%</strong>. Ngoài ra, tập <code>TEST_C</code> đạt <strong>97,1%</strong> không có ca báo nhầm nào, còn <code>test_v2</code> đạt <strong>92,9%</strong>.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 12 / 13",
+      title: "4 Honest Limitations Define Our Next Production Milestones",
+      window: "6:15–6:40 · Còn 00:20",
+      steps: 0,
+      core: "Chủ động nói 4 hạn chế trước khi bị hỏi, gắn 1-1 với 4 mốc sản xuất tiếp theo.",
+      stage: "Nói dứt khoát theo 4 cặp trái → phải.",
+      html: `
+        <p>Em nhìn nhận thẳng thắn <strong>4 hạn chế hiện tại</strong>, và mỗi hạn chế đều gắn với một bước nâng cấp cụ thể:</p>
+        <ul>
+          <li><strong>Cỡ mẫu tin bình thường còn nhỏ (32 mẫu):</strong> Em sẽ mở rộng tập tin nhắn đời thường và bổ sung thêm các mẫu dễ gây nhầm lẫn (Hard Negatives).</li>
+          <li><strong>Độ phủ Recall đạt 84,3% với tin không có đường dẫn:</strong> Em đặt kế hoạch bổ sung tầng kiểm tra bậc 2 bằng <strong>PhoBERT</strong> hoặc mô hình ngôn ngữ lớn <strong>LLM</strong> <span class="abbr-note">(Large Language Model)</span> chạy cục bộ.</li>
+          <li><strong>Đang chạy HTTP và bộ đếm trên RAM</strong> <span class="abbr-note">(Random Access Memory — bộ nhớ tạm)</span>: Khi triển khai thực tế sẽ chuyển sang tự vận hành nội bộ với <strong>Nginx HTTPS</strong>, cơ chế xoay vòng khóa và lưu bộ đếm trên <strong>Redis</strong>.</li>
+          <li><strong>Mới hỗ trợ dán văn bản và trả mã <code>501</code> cho đường dẫn/tệp:</strong> Bước tiếp theo là tích hợp nhận dạng chữ từ ảnh chụp <strong>OCR</strong> <span class="abbr-note">(Optical Character Recognition)</span> và môi trường cách ly để quét <strong>URL</strong> <span class="abbr-note">(Uniform Resource Locator)</span> cùng tệp đính kèm.</li>
+        </ul>
+      `
+    },
+    {
+      num: "Slide 13 / 13",
+      title: "THANK YOU & Q&A — Inspect Locally, Forget Raw Data",
+      window: "6:40–7:00 · Còn 00:00",
+      steps: 0,
+      core: "Kết bài 3 mảnh chuẩn JoyBell: Đã làm · Còn yếu · Bước tiếp theo — rồi mời phản biện.",
+      stage: "Nói chậm, giao tiếp mắt. Giữ Slide 13 suốt 3 phút Q&A (Q: 16 câu · E/D/M: 3 Phụ lục).",
+      html: `
+        <p>Để khép lại phần trình bày, em xin tóm gọn ngắn trong 3 ý chính:</p>
+        <ul>
+          <li><strong>Đã hoàn thành:</strong> Đạt <strong>99,2% Precision trên tập mù</strong> trong khoảng <strong>2,18 mili-giây</strong>, <strong>không gửi dữ liệu ra AI ngoài, không lưu tin nhắn kiểm tra gốc hay số điện thoại thô</strong>, vượt qua <strong>24/24 bài kiểm thử</strong> cùng 3 chứng chỉ <strong>AWS</strong> <span class="abbr-note">(Amazon Web Services)</span> với 100 giờ thực hành.</li>
+          <li><strong>Hạn chế còn tồn tại:</strong> Độ phủ <strong>Recall 84,3%</strong> với tin lừa đảo hội thoại không có đường dẫn, tập mẫu thường còn nhỏ (32 mẫu), và nguyên mẫu hiện đang chạy cục bộ qua <strong>HTTP</strong>.</li>
+          <li><strong>Hướng phát triển:</strong> Bổ sung <strong>PhoBERT hoặc LLM cục bộ</strong>, triển khai nội bộ qua <strong>HTTPS và Redis</strong>, đồng thời mở rộng nhận dạng ảnh <strong>OCR</strong> cùng môi trường cách ly quét tệp.</li>
+        </ul>
+        <p><span class="cue-chip">NGỪNG 1 NHỊP</span> Em xin chân thành cảm ơn quý thầy cô đã lắng nghe và rất mong nhận được câu hỏi phản biện ạ!</p>
+      `
+    }
+  ];
+
+  const APPENDIX_MAP = {
+    erd: {
+      num: "Appendix 14 · ERD",
+      title: "Appendix ERD: 4 Normalized Tables Store Zero Raw Phone or Check Text",
+      window: "Phụ lục E · Bấm E hoặc Esc để quay lại",
+      steps: 0,
+      core: "Bật khi Hội đồng hỏi về CSDL PostgreSQL & cách không lưu dữ liệu thô.",
+      stage: "Chỉ vào từng bảng trên màn chiếu. Bấm E hoặc Esc để trở về slide chính.",
+      html: `
+        <p>Dạ thưa thầy/cô, sơ đồ thực thể liên kết <strong>ERD</strong> của cơ sở dữ liệu PostgreSQL <code>anti_scam</code> gồm đúng <strong>4 bảng chuẩn hóa</strong>:</p>
+        <ul>
+          <li><code>scam_categories</code>: Lưu 6 nhóm lừa đảo phổ biến tại Việt Nam (liên kết <code>1 : 0..N</code>).</li>
+          <li><code>checks</code>: Chỉ lưu mã băm <code>text_hash</code> (keyed HMAC-SHA256), điểm rủi ro và độ trễ — không lưu tin nhắn kiểm tra gốc.</li>
+          <li><code>reports</code>: Lưu nội dung đã che <strong>&lt;PHONE&gt;</strong>, mã băm chống trùng <code>409</code> và <code>phone_hmac</code> có chỉ mục — không bao giờ lưu SĐT thô.</li>
+          <li><code>admins</code>: Tách riêng tài khoản quản trị với mật khẩu băm có muối Werkzeug.</li>
+        </ul>
+      `
+    },
+    data: {
+      num: "Appendix 15 · DATA",
+      title: "Appendix Data: 7,099 → 3,057 Clean Samples With 0% Cross-Split Leakage",
+      window: "Phụ lục D · Bấm D hoặc Esc để quay lại",
+      steps: 0,
+      core: "Bật khi Hội đồng hỏi về nguồn dữ liệu, chống rò rỉ (leakage), mất cân bằng lớp & cách chọn ngưỡng 0,35.",
+      stage: "Chỉ phễu làm sạch bên trái rồi đối chiếu bảng 5 tập chia bên phải. Bấm D hoặc Esc để quay lại.",
+      html: `
+        <p>Dạ thưa thầy/cô, toàn bộ quy trình dữ liệu sạch của em có thể kiểm chứng trực tiếp qua <code>dataset_v2_stats.json</code>:</p>
+        <ul>
+          <li><strong>Vì sao làm sạch v1 → v2:</strong> Kiểm toán <code>dataset_v1</code> phát hiện lỗi lệch thẻ <code>&lt;NUMBER&gt;</code> (<code>0,00%</code> ở TRAIN so với <code>56,23%</code> ở <code>TEST_D</code>) và nguồn dịch máy Kaggle.</li>
+          <li><strong>Phễu lọc 7.099 → 3.057 mẫu thật:</strong> Loại <code>4.479</code> dòng Kaggle, <code>15</code> quảng cáo rác, <code>48</code> trùng <code>TEST_C</code> (<strong>0%</strong> dữ liệu sinh tự động, <strong>+0</strong> mẫu crawl báo chí), rồi bổ sung <strong>500</strong> câu chat đời thường riêng vào <code>train_v2</code> để trị báo nhầm <code>TC-01</code>.</li>
+          <li><strong>Chống leakage tuyệt đối:</strong> Giao cắt giữa mọi cặp tập đều bằng <strong>0</strong>; ngưỡng <strong>0,35</strong> chọn duy nhất trên <code>val_v2</code> (<code>Val F1 = 96,52%</code>), không chạm tập test.</li>
+        </ul>
+      `
+    },
+    ml: {
+      num: "Appendix 16 · ML",
+      title: "Appendix ML: Evolution, Confusion Matrices & Representative Error Cases",
+      window: "Phụ lục M · Bấm M hoặc Esc để quay lại",
+      steps: 0,
+      core: "Bật khi Hội đồng hỏi sâu về pipeline ML, đối chiếu ML v2 Only vs Hybrid v2.2 trên tập mù TEST_B (+2,90% F1, +7 TP), phân tích lỗi FP/FN & Data Drift.",
+      stage: "Chỉ bảng tiến hóa 4 phiên bản, bảng đối chiếu tập mù TEST_B (88,2% → 91,1% F1, +7 TP, 0 thêm FP), 2 ca sai thật và thanh Retrain Loop đáy.",
+      html: `
+        <p>Dạ thưa thầy/cô, đây là toàn cảnh tiến hóa mô hình, đối chiếu tập mù và phân tích lỗi trên dữ liệu thực:</p>
+        <ul>
+          <li><strong>Pipeline lõi:</strong> <code>TF-IDF (char_wb 2–5, sublinear_tf)</code> + <code>LinearSVC (balanced)</code> + <code>CalibratedClassifierCV (cv=3)</code> ở ngưỡng <code>0,35</code>.</li>
+          <li><strong>Đối chiếu trực tiếp trên tập mù TEST_B (n=178):</strong> <code>ML v2 Only</code> đạt <code>F1 88,21%</code> (<code>Acc 82,58%</code>, <code>Prec 99,15%</code>, <code>Rec 79,45%</code>, <code>Spec 96,88%</code>, <code>116/31/1/30</code>, <code>2,05 ms</code>). Khi thêm tầng luật, <strong>Anti-Evasion v2.2</strong> nâng F1 lên <strong>91,11% (+2,90 điểm %)</strong>, bắt thêm <strong>+7 tin lừa đảo</strong> (<code>123/31/1/23</code>, <code>Rec 84,25%</code>) mà giữ nguyên <strong>1 FP/32</strong> (<code>2,18 ms</code>).</li>
+          <li><strong>Tiến hóa trên tập lặp:</strong> Kéo FP trên <code>test_v2</code> từ <code>209</code> (v1) và <code>107</code> (OR cũ) xuống <strong>10</strong>; <code>TEST_C</code> đạt <strong>97,1% F1, 0 FP</strong>.</li>
+          <li><strong>Phân tích 2 ca sai thật (TEST_B):</strong> Ca FP duy nhất <em>"Review laptop cho sinh viên CNTT"</em> → bổ sung Hard Negatives; ca FN không link <em>"Làm online lương 1000k mỗi ngày không cần kinh nghiệm"</em> → đặt PhoBERT/Local LLM tầng 2.</li>
+          <li><strong>Chống Data Drift:</strong> Vòng lặp có kiểm duyệt <code>/report → /admin Approve → export_approved_reports.py → Retrain &amp; chỉnh ngưỡng trên val_v2</code>.</li>
+        </ul>
+      `
+    }
+  };
+
+  const QA_PLAYBOOK = [
+    {
+      q: "1. Tại sao dùng Keyed HMAC-SHA256 cho cả text_hash lẫn phone_hmac? Lộ DB thì sao?",
+      a: "SĐT Việt Nam 10 số có không gian dưới 1 tỷ, tin nhắn mẫu ngắn cũng có entropy thấp — nếu dùng SHA-256 trần không khóa thì khi lộ DB có thể dò từ điển offline trong vài giây. Dùng Keyed HMAC-SHA256 (RFC 2104) với khóa bí mật giữ riêng trong .env (TEXT_HMAC_SECRET & PHONE_HMAC_SECRET) khiến bảng băm vô nghĩa nếu không có khóa server.",
+      tags: "hmac sha256 database db erd pii text_hash phone_hmac privacy",
+      action: "erd"
+    },
+    {
+      q: "2. Tại sao không gọi luôn ChatGPT API hay chạy thẳng PhoBERT thay vì Luật + LinearSVC?",
+      a: "Ba lý do kỹ thuật: (1) Riêng tư — gửi SMS ngân hàng ra API đám mây đi ngược mục tiêu không lộ PII; (2) Tốc độ — chạy CPU thường chỉ ~1,62–2,18 ms (< 15 MB), không cần GPU; (3) Giải thích được — luật chỉ rõ tên miền giả và chiêu trò. Em nhận rõ giới hạn của n-gram với tin hội thoại không link (84,3% recall) nên đặt PhoBERT/LLM cục bộ làm tầng kiểm tra bậc 2.",
+      tags: "llm chatgpt phobert hybrid linearsvc rule ml latency cpu",
+      action: null
+    },
+    {
+      q: "3. Vì sao TEST_B Recall (84,3%) thấp hơn test_v2 (95,2%)? Sao lại vẽ thanh Wilson 95%?",
+      a: "test_v2 là tập phát triển lặp nên kết quả lạc quan hơn; còn TEST_B là 178 tin mạng xã hội đóng băng mô hình chấm mù 1 lần duy nhất. Vì TEST_B chỉ có 32 mẫu thường (nhầm 1 FP), em báo cáo khoảng tin cậy Wilson 95% (Prec 95,6–99,9%, Spec 84,3–99,5%, Rec 77,5–89,3%) để minh bạch độ bất định thay vì giấu cỡ mẫu nhỏ.",
+      tags: "test_b test_v2 recall precision wilson ci blind holdout fn fp",
+      action: "ml"
+    },
+    {
+      q: "4. Đã bật SameSite=Lax cho cookie Admin rồi, thêm X-CSRF-Token làm gì?",
+      a: "Theo OWASP CSRF Cheat Sheet, SameSite=Lax chỉ giảm thiểu một phần (vẫn có khe hở với subdomain cùng site hoặc trình duyệt cũ). Do đó khi login /admin, server sinh token 256-bit trong session và bắt buộc gửi kèm header X-CSRF-Token, so sánh hằng thời gian bằng hmac.compare_digest — thiếu/sai trả HTTP 403 (đã kiểm thử tự động ở TC-24).",
+      tags: "csrf samesite lax 403 admin cookie owasp tc-24 token",
+      action: null
+    },
+    {
+      q: "5. C1/C2 dùng HTTP có mất an toàn không? Sao /scan-url và /scan-file lại trả HTTP 501?",
+      a: "Ra Internet chắc chắn bắt buộc HTTPS/TLS — em ghi HTTP vì muốn sơ đồ trung thực 100% với bản đang chạy cục bộ 127.0.0.1:5000 hôm nay; khi deploy thật sẽ đặt sau Nginx TLS + bật SESSION_COOKIE_SECURE=True. Còn /scan-url và /scan-file trả tường minh HTTP 501 theo nguyên tắc fail-closed thay vì báo SAFE giả mạo khi chưa có sandbox cách ly chống SSRF/mã độc.",
+      tags: "http https tls nginx 501 scan-url scan-file ssrf fail-closed c1 c2",
+      action: null
+    },
+    {
+      q: "6. Anti-Evasion v2.2 & Safe-Context Guard xử lý O.T.P, kh0a, vneid-xacminh[.]xyz thế nào mà không báo nhầm OTP thật?",
+      a: "Pipeline chuẩn hóa đi theo thứ tự chặt: NFC → xóa ký tự ẩn zero-width → bảo vệ vùng URL → ghép ký tự tách (O.T.P, v_c_b, n g a n  h a n g) → giải leetspeak chỉ trên từ có chữ cái (kh0a → khoa, không phá số tiền/OTP) → tạo bản không dấu ASCII. Safe-Context Guard soi tiền tố phủ định 22 ký tự ('khong ', 'tuyet doi khong ') và chỉ kích hoạt khi KHÔNG có tên miền lạ hay yêu cầu chuyển tiền/OTP — kẻ gian chèn link giả là guard tự tắt. Nhờ đó giảm FP trên test_v2 từ 107 → 10, TEST_C đạt 0 FP và TEST_B chỉ 1 FP/32.",
+      tags: "anti-evasion otp safe-context guard kh0a vneid leetspeak fp 107 domain",
+      action: null
+    },
+    {
+      q: "7. Chống spam báo cáo giả vu khống SĐT vô tội & xử lý Cold Start của tra cứu cộng đồng ra sao?",
+      a: "Ba lớp chặn vu khống: (1) Kiểm duyệt bắt buộc — báo cáo mới mặc định pending, /lookup-phone chỉ đếm bản ghi approved (TC-08/TC-11); (2) Chặn gửi trùng theo keyed HMAC text_hash (HTTP 409, TC-13); (3) Rate limit theo IP 10 req/phút trên /report (HTTP 429, TC-15). Với Cold Start, em thừa nhận thẳng ở Mục 4.2: độ phủ tra cứu tăng dần theo báo cáo được duyệt, còn Tính năng #1 vẫn bảo vệ người dùng tức thì trên mọi tin nhắn.",
+      tags: "spam vu khong cold start 409 429 rate limit pending approved lookup",
+      action: null
+    },
+    {
+      q: "8. Tình huống sinh viên gia sư mất 58,385 triệu đồng (Mục 2.1.2) liên quan gì đến thiết kế hệ thống?",
+      a: "Trong vụ việc đó, kẻ gian không dùng 1 mẫu cố định mà chuyển pha từ Job Scam (nhận lớp gia sư) sang giả giao dịch ngân hàng, dụ OTP rồi ép vay tín dụng mất 58,385 triệu đồng. Điều đó chứng minh bộ luật 1 từ khóa thất bại vì tin nhắn pha trộn nhiều bước thao túng — nên em thiết kế 4 cụm hành vi kết hợp (mạo danh + tạo áp lực/đe dọa + dẫn link/đòi OTP/tiền) và giải thích chiêu trò tâm lý rõ ràng cho người đọc.",
+      tags: "58 58.385 gia su case study job scam banking 4 cum hanh vi",
+      action: null
+    },
+    {
+      q: "9. 3 chứng chỉ AWS Academy (100 giờ) đóng góp cụ thể gì cho nguyên mẫu chạy local này?",
+      a: "Ba chứng chỉ AWS Academy Graduate — Cloud Security Foundations (20h), Cloud Foundations (20h) và Cloud Architecting (60h, tổng 100 giờ) — định hình trực tiếp 3 quyết định kiến trúc: (1) Data Protection at Rest (không lưu PII thô, dùng keyed HMAC-SHA256 + cô lập khóa .env); (2) Least-Privilege Access Control (tách bảng /admin băm muối, HttpOnly/Lax + X-CSRF-Token); và (3) Kiến trúc C2 tách tầng sẵn sàng nâng cấp lên Nginx TLS, xoay vòng khóa và Redis.",
+      tags: "aws academy 100 20 60 security foundations architecting cloud",
+      action: null
+    },
+    {
+      q: "10. Dữ liệu dataset_v2 được lọc sạch thế nào để chống rò rỉ dữ liệu, và vì sao chọn ngưỡng 0,35?",
+      a: "Từ 7.099 dòng nguồn thô, em loại toàn bộ 4.479 dòng dịch máy Kaggle, lọc sạch tin quảng cáo rác và loại 48 mẫu trùng TEST_C → còn 3.057 mẫu Việt Nam sạch (train 2.289 / val 384 / test_v2 384, seed=42, 0% rò rỉ). Giữ nguyên kiến trúc TF-IDF + LinearSVC, F1 trên test_v2 tăng từ 34,5% (v1) lên 94,2% (v2). Ngưỡng 0,35 chọn trên tập validation (Val F1 = 96,52%) rồi đóng băng trước khi chấm mù TEST_B.",
+      tags: "dataset_v2 data leakage ro ri 3057 2289 0.35 threshold val_v2 kaggle spam v1 v2",
+      action: "data"
+    },
+    {
+      q: "11. Anti-Evasion v2.2 kết hợp Luật + Học máy theo cơ chế gì (thay cho phép OR cũ)? Xoay vòng khóa HMAC khi lên sản xuất ra sao?",
+      a: "Anti-Evasion v2.2 thay phép OR từ khóa tĩnh cũ (vốn gây 107 FP trên test_v2) bằng cơ chế phối hợp 3 lớp: 4 cụm hành vi kết hợp + Safe-Context Guard có Lookbehind phủ định 22 ký tự bảo vệ OTP thật + Calibrated ML v2 @ 0.35 (giảm FP từ 107 xuống 10 và đẩy TEST_C lên 97,1% F1). Trên production, việc xoay vòng khóa TEXT_HMAC_SECRET / PHONE_HMAC_SECRET dùng cơ chế dual-key (kiểm tra song song khóa mới và khóa cũ trong giai đoạn chuyển tiếp rồi re-hash theo lịch).",
+      tags: "anti-evasion v2.2 4 cum hanh vi safe-context guard lookbehind 22 0.35 107 fp hybrid key rotation xoay vong khoa hmac dual-key",
+      action: null
+    },
+    {
+      q: "12. Tại sao trên test_v2, Anti-Evasion v2.2 (F1 92,9%) lại thấp hơn ML v2 Only (94,2%)? Vậy thêm tầng luật để làm gì?",
+      a: "Trên test_v2 (384 mẫu cùng phân phối huấn luyện), ML v2 thuần nhỉnh hơn nhẹ (94,23% vs 92,89% do luật thêm 3 FP, giữ nguyên Recall 95,15%). Tuy nhiên trên tập mù ngoài phân phối TEST_B (n=178), Hybrid Anti-Evasion v2.2 vượt rõ ML v2 Only: nâng F1 từ 88,21% lên 91,11% (+2,90 điểm %), tăng Recall từ 79,45% lên 84,25% (bắt thêm 7 tin lừa đảo: 123 vs 116 TP) mà giữ nguyên 1 FP/32 (Spec 96,88%, 2,18 ms vs 2,05 ms). Đồng thời trên TEST_C hệ lai kéo F1 từ 88,89% lên 97,06% (0 FP), chặn tên miền giả mới, đạt 6/6 ca lách chữ EV-01..EV-06 và giải thích chiêu trò XAI cho người dùng cuối.",
+      tags: "test_v2 test_b blind hybrid ml v2 only rule luat f1 88.21 91.11 92.9 94.2 xai ev-01",
+      action: "ml"
+    },
+    {
+      q: "13. TEST_B có tới 82% tin lừa đảo (146/178); ra đời thực tin thường nhiều hơn thì Precision có còn 99,2% không?",
+      a: "Dạ không ạ — theo định lý Bayes, khi tỷ lệ tin lừa đảo ngoài đời thực thấp (ví dụ 5%), với tỷ lệ báo nhầm ~3,1% (1 FP / 32), Precision thực tế giảm còn khoảng ~59%. Vì vậy em không chỉ nêu Precision 99,2%, mà báo cáo kèm Specificity 96,9% [Wilson 95% CI: 84,3–99,5%] (không phụ thuộc tỷ lệ lớp) và đặt mở rộng mẫu tin thường + Hard Negatives làm ưu tiên số 1 ở Slide 12.",
+      tags: "bayes precision 99.2 82% prevalence ty le specificity 96.9 doi thuc test_b",
+      action: null
+    },
+    {
+      q: "14. Ở Slide 1 em nói người dùng sợ dán lên trang web lạ vì dễ lộ dữ liệu — vậy tại sao họ lại tin dùng web của em?",
+      a: "Em không đòi người dùng tin lời hứa — em thiết kế 3 tầng kiến trúc kiểm chứng được: (1) Zero-Cloud — mô hình LinearSVC + luật nhẹ dưới 15 MB chạy CPU nội bộ, 0 gọi AI đám mây; (2) Inspect-and-Forget — văn bản kiểm tra bị hủy khỏi RAM ngay sau ~2 ms, DB chỉ lưu mã băm có khóa HMAC-SHA256 và nội dung báo cáo đã che <PHONE>; (3) Self-Hostable — ra thực tế người dân không tự cài Python mà nhà trường, ngân hàng, doanh nghiệp tự triển khai nội bộ sau Nginx HTTPS hoặc đóng gói chạy trực tiếp trên thiết bị (On-device).",
+      tags: "trust niem tin self-host zero-cloud inspect-and-forget on-device rieng tu lo du lieu tai sao dung web",
+      action: null
+    },
+    {
+      q: "15. Đề cương Week 0 đề xuất làm Browser Extension/Telegram Bot, dùng LLM và demo giả mạo người thân — sao bản cuối lại chuyển sang Web App + Hybrid LinearSVC?",
+      a: "Ba quyết định kỹ thuật có chủ đích trong quá trình thực hiện: (1) Chuyển sang Web App độc lập nền tảng để không phải xin quyền đọc toàn bộ nội dung chat hay đi qua máy chủ Telegram, đồng thời tích hợp trọn vòng báo cáo ẩn danh, duyệt /admin và tra SĐT HMAC; (2) Chọn Hybrid Luật + LinearSVC thay vì LLM đám mây để đảm bảo 0 dữ liệu ra ngoài và tốc độ ~2 ms trên CPU, đặt PhoBERT/Local LLM làm tầng xác minh bậc 2; (3) Demo tập trung vào nhóm chiếm >62% thực tế Việt Nam (ngân hàng/Công an + lách chữ), còn lừa đảo hội thoại mềm như giả người thân không link được ghi nhận trung thực trong hạn chế Recall 84,3%.",
+      tags: "week 0 outline de cuong extension telegram bot llm gia nguoi than web app pivot scope",
+      action: null
+    },
+    {
+      q: "16. Nếu chiêu lừa đảo thay đổi theo thời gian (Data Drift) thì hệ thống cập nhật thế nào? Em kiểm soát overfit ra sao khi không vẽ learning curve?",
+      a: "Hai cơ chế rõ ràng: (1) Chống Data Drift theo vòng lặp có người duyệt — người dùng báo cáo mẫu mới qua /report (che <PHONE>), quản trị viên duyệt trên /admin, sau đó chạy scripts/export_approved_reports.py xuất CSV sạch để bổ sung tập huấn luyện lại và tinh chỉnh ngưỡng riêng trên val_v2; (2) Kiểm soát overfit cho LinearSVC điều chuẩn L2 — em không chỉ nhìn val_v2 (F1 96,5%) mà đối chiếu tổng quát hóa trên 3 tập hoàn toàn tách biệt: test_v2 (92,9%), TEST_C thực tế (97,1%) và tập mù TEST_B (91,1% kèm Wilson 95% CI).",
+      tags: "data drift retrain learning curve overfit underfit export_approved_reports csv val_v2 l2",
+      action: "ml"
+    }
+  ];
+
+  const CHECKLIST_22 = [
+    {
+      group: "Nhóm A · Câu chuyện & Cấu trúc (5 lỗi)",
+      items: [
+        "1. Mở bài 25s bằng ẩn dụ Feynman (không mắc 'bệnh tập 90' nhảy thẳng vào code).",
+        "2. Đặt bản đồ Use Case + C1 → C2 → C3 tách từng slide TRƯỚC phần Demo.",
+        "3. Khảo sát giải pháp cũ nêu công bằng cả ưu điểm lẫn hạn chế trước khi chốt khoảng trống.",
+        "4. Tách bạch quyền sở hữu: nền tảng dùng sẵn vs. lõi tự thiết kế & lập trình.",
+        "5. Kết bài đủ 3 mảnh: Đã hoàn thành · Còn yếu · Bước tiếp theo (không kết cụt)."
+      ]
+    },
+    {
+      group: "Nhóm B · Thiết kế Slide (5 lỗi)",
+      items: [
+        "6. Không dựng 'bức tường chữ' — tuân thủ quy tắc 6×6 và giữ khoảng trắng thoáng.",
+        "7. 100% tiêu đề slide là 1 câu thông điệp trọn ý (không dùng tiêu đề câm).",
+        "8. Cỡ chữ đủ lớn (tiêu đề ≥28pt, nội dung ≥20pt) đọc rõ từ hàng ghế cuối.",
+        "9. Sơ đồ C4 gọn thoáng, đủ nhãn động từ + [giao thức], không thành mê cung.",
+        "10. Tránh đặt màu đỏ và xanh lá sát nhau; giữ nhất quán bảng màu HUTECH."
+      ]
+    },
+    {
+      group: "Nhóm C · Người nói & Nhịp 7 phút (4 lỗi)",
+      items: [
+        "11. Nhìn Hội đồng & nói theo ý chính, tuyệt đối không đọc từng chữ trên slide.",
+        "12. Có nhấn nhá và ngừng 1 nhịp sau ẩn dụ mở bài & trước lời mời phản biện.",
+        "13. Giữ đúng kỷ luật thời gian — chốt Demo ngay khi đồng hồ còn ≤ 01:35.",
+        "14. Giữ nhất quán kỹ thuật (~2 ms / 2,18 ms; không lưu tin kiểm tra gốc & SĐT thô)."
+      ]
+    },
+    {
+      group: "Nhóm D · Demo & Thiết bị (4 lỗi)",
+      items: [
+        "15. Demo theo 3 tình huống người dùng đối lập, không chạy 'tour nút bấm'.",
+        "16. Chỉ nhanh thanh sơ đồ luồng ngang trên Slide 9 TRƯỚC khi Alt+Tab sang app.",
+        "17. Vừa thao tác vừa giải thích (không im lặng) và phóng to bằng Win + '+' khi cần.",
+        "18. Mở sẵn cửa sổ app & /admin bên màn chiếu (Extend) + sẵn Modal 6 ảnh/video dự phòng."
+      ]
+    },
+    {
+      group: "Nhóm E · Số liệu & Hỏi đáp Q&A (4 lỗi)",
+      items: [
+        "19. Trình bày số liệu đủ 3 yếu tố: đo cái gì · bằng công cụ/tập nào · ra bao nhiêu.",
+        "20. Chủ động minh bạch cỡ mẫu 32 tin thường bằng thanh Wilson 95% & tự nói hạn chế.",
+        "21. Nghe trọn câu hỏi Q&A, gật đầu 1 nhịp rồi trả lời thẳng ý chính ở câu đầu tiên.",
+        "22. Thẳng thắn nói 'chưa triển khai trong bản hiện tại, ghi nhận vào lộ trình' nếu ngoài phạm vi."
+      ]
+    }
+  ];
+
+  const CHECKLIST_KEY = "antiscam_checklist_22";
+  let checklistState = {};
+  try {
+    checklistState = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}") || {};
+  } catch (_) {
+    checklistState = {};
+  }
+
+  const MODAL_ORDER = [0, 1, 2, 3, 4, 5, "video"];
+  const MODAL_LABELS = ["Ảnh 1", "Ảnh 2", "Ảnh 3", "Ảnh 4", "Ảnh 5", "Ảnh 6", "Video"];
+
+  let audienceWin = window.opener && !window.opener.closed ? window.opener : null;
+  let syncChannel = null;
+  try { syncChannel = new BroadcastChannel("antiscam_defense_sync"); } catch (_) {}
+
+  let state = {
+    idx: 0,
+    step: 0,
+    appendixKey: null,
+    benchMode: "test_b",
+    modalOpen: false,
+    modalTarget: 0
+  };
+
+  let remainingSec = 420;
+  let timerRunning = false;
+  let timerHandle = null;
+  let rightTab = "script";
+  let scriptFontSize = 20;
+  let isConnected = !!audienceWin;
+  let qaQuery = "";
+
+  const previewFrame = document.getElementById("preview-frame");
+  const posLabel = document.getElementById("pos-label");
+  const windowLabel = document.getElementById("window-label");
+  const stepBadge = document.getElementById("step-badge");
+  const nextTitle = document.getElementById("next-title");
+  const nextMeta = document.getElementById("next-meta");
+  const contextBar = document.getElementById("context-bar");
+  const jumpGrid = document.getElementById("jump-grid");
+  const scriptView = document.getElementById("script-view");
+  const qaView = document.getElementById("qa-view");
+  const checklistView = document.getElementById("checklist-view");
+  const linkStatus = document.getElementById("link-status");
+  const linkText = document.getElementById("link-text");
+  const timerBox = document.getElementById("timer-box");
+  const btnTimer = document.getElementById("btn-timer");
+  const progressFill = document.getElementById("progress-fill");
+  const btnAppxErd = document.getElementById("btn-appx-erd");
+  const btnAppxData = document.getElementById("btn-appx-data");
+  const btnAppxMl = document.getElementById("btn-appx-ml");
+  const demoAlertBar = document.getElementById("demo-alert-bar");
+
+  function setConnected(ok) {
+    isConnected = ok;
+    linkStatus.classList.toggle("connected", ok);
+    linkText.textContent = ok ? "Đã kết nối Màn chiếu" : "Chưa mở màn chiếu";
+  }
+
+  function checkAudienceLink() {
+    if (audienceWin && audienceWin.closed) {
+      audienceWin = null;
+      setConnected(false);
+    }
+  }
+
+  function postToTarget(win, payload) {
+    if (!win || win.closed) return false;
+    try {
+      win.postMessage(payload, "*");
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncPreview() {
+    if (previewFrame && previewFrame.contentWindow) {
+      postToTarget(previewFrame.contentWindow, {
+        type: "ANTISCAM_SLIDE_SYNC",
+        source: "presenter",
+        idx: state.idx,
+        step: state.step,
+        inAppendix: !!state.appendixKey,
+        appendixKey: state.appendixKey,
+        benchMode: state.benchMode,
+        modalOpen: false
+      });
+    }
+  }
+
+  function broadcastFromPresenter() {
+    checkAudienceLink();
+    const pkt = {
+      type: "ANTISCAM_SLIDE_SYNC",
+      source: "presenter",
+      idx: state.idx,
+      step: state.step,
+      inAppendix: !!state.appendixKey,
+      appendixKey: state.appendixKey,
+      benchMode: state.benchMode,
+      modalOpen: state.modalOpen,
+      modalTarget: state.modalTarget,
+      ts: Date.now()
+    };
+    const linked = postToTarget(audienceWin, pkt);
+    if (linked) setConnected(true);
+    if (syncChannel) {
+      try { syncChannel.postMessage(pkt); } catch (_) {}
+    }
+    try { localStorage.setItem("antiscam_defense_state", JSON.stringify(pkt)); } catch (_) {}
+    syncPreview();
+  }
+
+  function openAudienceWindow() {
+    checkAudienceLink();
+    if (audienceWin && !audienceWin.closed) {
+      audienceWin.focus();
+      broadcastFromPresenter();
+      setConnected(true);
+      return;
+    }
+    audienceWin = window.open("index.html?audience=1", "antiscam_audience_screen", "width=1280,height=740");
+    if (audienceWin) {
+      setConnected(true);
+      setTimeout(broadcastFromPresenter, 450);
+      setTimeout(broadcastFromPresenter, 1100);
+    }
+  }
+
+  function cycleModalTarget(delta) {
+    const pos = MODAL_ORDER.indexOf(state.modalTarget);
+    const curPos = pos === -1 ? 0 : pos;
+    const nextPos = (curPos + delta + MODAL_ORDER.length) % MODAL_ORDER.length;
+    state.modalTarget = MODAL_ORDER[nextPos];
+  }
+
+  function sendCmd(cmd, extra) {
+    checkAudienceLink();
+    const curSlide = SLIDES_DATA[state.idx];
+    const isSlide9Modal = !state.appendixKey && state.idx === 8 && state.modalOpen;
+    if (cmd === "NEXT") {
+      if (isSlide9Modal) {
+        cycleModalTarget(1);
+      } else if (state.appendixKey) {
+        state.appendixKey = null;
+      } else if (curSlide.steps > 0 && state.step < curSlide.steps) {
+        state.step += 1;
+      } else if (state.idx < SLIDES_DATA.length - 1) {
+        state.idx += 1;
+        state.step = 0;
+        state.modalOpen = false;
+      }
+    } else if (cmd === "PREV") {
+      if (isSlide9Modal) {
+        cycleModalTarget(-1);
+      } else if (state.appendixKey) {
+        state.appendixKey = null;
+      } else if (curSlide.steps > 0 && state.step > 0) {
+        state.step -= 1;
+      } else if (state.idx > 0) {
+        state.idx -= 1;
+        state.step = 0;
+        state.modalOpen = false;
+      }
+    } else if (cmd === "GOTO") {
+      state.appendixKey = null;
+      state.idx = Math.max(0, Math.min(SLIDES_DATA.length - 1, extra.idx));
+      state.step = 0;
+      state.modalOpen = false;
+    } else if (cmd === "TOGGLE_ERD") {
+      state.appendixKey = state.appendixKey === "erd" ? null : "erd";
+      state.modalOpen = false;
+    } else if (cmd === "TOGGLE_APPENDIX") {
+      const k = extra && APPENDIX_MAP[extra.key] ? extra.key : "erd";
+      state.appendixKey = state.appendixKey === k ? null : k;
+      state.modalOpen = false;
+    } else if (cmd === "CLOSE_APPENDIX") {
+      state.appendixKey = null;
+    } else if (cmd === "BENCH") {
+      state.benchMode = extra.mode;
+    } else if (cmd === "MODAL_OPEN") {
+      state.modalOpen = true;
+      state.modalTarget = extra.target;
+    } else if (cmd === "MODAL_CLOSE") {
+      state.modalOpen = false;
+    }
+    renderConsole();
+    broadcastFromPresenter();
+  }
+
+  function updateDemoAlertUI() {
+    const showDemoWarn = !state.appendixKey && state.idx === 8 && remainingSec <= 95;
+    demoAlertBar.classList.toggle("show", showDemoWarn);
+  }
+
+  function renderConsole() {
+    const cur = (state.appendixKey && APPENDIX_MAP[state.appendixKey]) ? APPENDIX_MAP[state.appendixKey] : SLIDES_DATA[state.idx];
+    posLabel.textContent = cur.num;
+    windowLabel.textContent = cur.window;
+    btnAppxErd.classList.toggle("active-toggle", state.appendixKey === "erd");
+    btnAppxData.classList.toggle("active-toggle", state.appendixKey === "data");
+    btnAppxMl.classList.toggle("active-toggle", state.appendixKey === "ml");
+
+    if (!state.appendixKey && state.idx === 8 && state.modalOpen) {
+      const mIdx = MODAL_ORDER.indexOf(state.modalTarget);
+      stepBadge.style.display = "inline-block";
+      stepBadge.textContent = "Đang chiếu Modal: " + (MODAL_LABELS[mIdx] || "Ảnh 1");
+    } else if (!state.appendixKey && cur.steps > 0) {
+      stepBadge.style.display = "inline-block";
+      stepBadge.textContent = state.step === 0 ? `Toàn cảnh (0/${cur.steps} bước)` : `Đang sáng Bước ${state.step} / ${cur.steps}`;
+    } else {
+      stepBadge.style.display = "none";
+    }
+
+    if (state.appendixKey) {
+      const keyChar = state.appendixKey === "erd" ? "E" : (state.appendixKey === "data" ? "D" : "M");
+      nextTitle.textContent = "Quay lại → " + SLIDES_DATA[state.idx].num + " · " + SLIDES_DATA[state.idx].title;
+      nextMeta.textContent = `Bấm phím ${keyChar}, Esc hoặc Tiếp theo để trở về slide chính`;
+    } else if (state.idx < SLIDES_DATA.length - 1) {
+      const nxt = SLIDES_DATA[state.idx + 1];
+      nextTitle.textContent = nxt.num + " · " + nxt.title;
+      nextMeta.textContent = nxt.window;
+    } else {
+      nextTitle.textContent = "Kết thúc 7 phút → Giữ nguyên Slide 13 cho 3 phút Q&A";
+      nextMeta.textContent = "Bấm Q để xem 16 câu Q&A xoáy nhất · E ERD · D Data · M ML";
+    }
+
+    contextBar.classList.toggle("modal-mode", !state.appendixKey && state.idx === 8 && state.modalOpen);
+    if (!state.appendixKey && state.idx === 8) {
+      if (state.modalOpen) {
+        const btns = MODAL_ORDER.map((t, i) => {
+          const isAct = state.modalTarget === t;
+          const arg = typeof t === "string" ? `'${t}'` : String(t);
+          return `<button class="btn ${isAct ? "gold" : ""}" type="button" onclick="sendCmd('MODAL_OPEN',{target:${arg}})">${MODAL_LABELS[i]}</button>`;
+        }).join("");
+        contextBar.innerHTML = btns + `<button class="btn danger" type="button" onclick="sendCmd('MODAL_CLOSE')">Đóng Modal (Esc)</button>`;
+      } else {
+        contextBar.innerHTML = `
+          <a class="btn gold" href="http://127.0.0.1:5000" target="_blank" rel="noopener" style="text-decoration:none;">Mở App Live</a>
+          <button class="btn" type="button" onclick="sendCmd('MODAL_OPEN',{target:0})">Chiếu Ảnh Dự Phòng (6)</button>
+          <button class="btn" type="button" onclick="sendCmd('MODAL_OPEN',{target:'video'})">Chiếu Video</button>`;
+      }
+    } else if (!state.appendixKey && state.idx === 10) {
+      contextBar.innerHTML = `
+        <button class="btn ${state.benchMode === 'test_b' ? 'gold' : ''}" type="button" onclick="sendCmd('BENCH',{mode:'test_b'})">1 · TEST_B Blind</button>
+        <button class="btn ${state.benchMode === 'test_c' ? 'gold' : ''}" type="button" onclick="sendCmd('BENCH',{mode:'test_c'})">2 · TEST_C</button>
+        <button class="btn ${state.benchMode === 'test_v2' ? 'gold' : ''}" type="button" onclick="sendCmd('BENCH',{mode:'test_v2'})">3 · test_v2</button>`;
+    } else {
+      contextBar.innerHTML = "";
+    }
+
+    let jHtml = "";
+    for (let i = 0; i < SLIDES_DATA.length; i++) {
+      const cls = !state.appendixKey && state.idx === i ? "jump-btn current" : "jump-btn";
+      jHtml += `<button class="${cls}" type="button" onclick="sendCmd('GOTO',{idx:${i}})">${i + 1}</button>`;
+    }
+    jHtml += `<button class="jump-btn erd-btn ${state.appendixKey === 'erd' ? 'current' : ''}" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'erd'})">ERD</button>`;
+    jHtml += `<button class="jump-btn erd-btn ${state.appendixKey === 'data' ? 'current' : ''}" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'data'})">DATA</button>`;
+    jHtml += `<button class="jump-btn erd-btn ${state.appendixKey === 'ml' ? 'current' : ''}" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'ml'})">ML</button>`;
+    jumpGrid.innerHTML = jHtml;
+
+    scriptView.innerHTML = `
+      <div class="core-idea">
+        <span class="tag">Ý chốt phải truyền đạt (Nói tự nhiên kiểu Feynman)</span>
+        ${cur.core}
+      </div>
+      <div class="stage-note"><strong>Nhịp &amp; Thao tác:</strong> ${cur.stage}</div>
+      <div class="script-body">${cur.html}</div>`;
+    scriptView.scrollTop = 0;
+    updateDemoAlertUI();
+  }
+
+  function normSearch(str) {
+    return (str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "d")
+      .toLowerCase();
+  }
+
+  function renderQAList() {
+    const listEl = document.getElementById("qa-list");
+    const countEl = document.getElementById("qa-count");
+    if (!listEl) return;
+    const q = normSearch(qaQuery.trim());
+    const filtered = !q
+      ? QA_PLAYBOOK
+      : QA_PLAYBOOK.filter((item) => normSearch(item.q + " " + item.a + " " + (item.tags || "")).includes(q));
+    if (countEl) countEl.textContent = filtered.length + " / " + QA_PLAYBOOK.length + " câu";
+    if (!filtered.length) {
+      const safeQ = qaQuery.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      listEl.innerHTML = `<div class="stage-note">Không tìm thấy câu Q&amp;A khớp từ khóa "<strong>${safeQ}</strong>". Thử: drift, overfit, week 0, trust, self-host, bayes, lookbehind, CSRF...</div>`;
+      return;
+    }
+    const actionBtnLabel = {
+      erd: "Chiếu / Tắt sơ đồ PostgreSQL ERD trên Máy chiếu (E)",
+      data: "Chiếu / Tắt Phụ lục Dữ liệu (D)",
+      ml: "Chiếu / Tắt Phụ lục ML & Lỗi (M)"
+    };
+    listEl.innerHTML = filtered.map((item) => `
+      <div class="qa-item">
+        <div class="qa-q">${item.q}</div>
+        <div class="qa-a">${item.a}</div>
+        ${item.action && actionBtnLabel[item.action] ? `<div><button class="btn gold" type="button" onclick="sendCmd('TOGGLE_APPENDIX',{key:'${item.action}'})">${actionBtnLabel[item.action]}</button></div>` : ""}
+      </div>`).join("");
+  }
+
+  function renderQA() {
+    qaView.innerHTML = `
+      <div class="qa-rule-banner">
+        <strong>Nguyên tắc Q&amp;A:</strong> Nghe trọn câu hỏi → Ý chính trước → Nếu nằm ngoài phạm vi (OCR, sandbox, rate-limit <code>/admin/login</code>, khiếu nại SĐT), nói thẳng: <em>"Phần này em chưa triển khai trong bản hiện tại, em ghi nhận để bổ sung vào lộ trình."</em>
+      </div>
+      <div class="qa-search-wrap">
+        <input id="qa-search-input" class="qa-search-input" type="search"
+          placeholder="Lọc nhanh Q&A (vd: drift, overfit, week 0, trust, self-host, bayes)..."
+          value="" oninput="filterQA(this.value)" />
+        <span class="qa-count" id="qa-count">16 / 16 câu</span>
+        <button class="btn" type="button" onclick="clearQASearch()" style="padding:7px 10px;">Xóa</button>
+      </div>
+      <div id="qa-list" style="display:flex;flex-direction:column;gap:12px;"></div>`;
+    renderQAList();
+  }
+
+  function filterQA(val) {
+    qaQuery = val || "";
+    renderQAList();
+  }
+
+  function clearQASearch() {
+    qaQuery = "";
+    const inp = document.getElementById("qa-search-input");
+    if (inp) {
+      inp.value = "";
+      inp.focus();
+    }
+    renderQAList();
+  }
+
+  function saveChecklist() {
+    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistState)); } catch (_) {}
+  }
+
+  function countChecked22() {
+    let n = 0;
+    for (let i = 0; i < 22; i++) {
+      if (checklistState["chk_" + i]) n += 1;
+    }
+    return n;
+  }
+
+  function renderChecklist() {
+    const done = countChecked22();
+    const pct = ((done / 22) * 100).toFixed(1);
+    let idx = 0;
+    const groupsHtml = CHECKLIST_22.map((g) => {
+      const rows = g.items.map((txt) => {
+        const key = "chk_" + idx;
+        const isChecked = !!checklistState[key];
+        idx += 1;
+        return `
+          <label class="chk-row ${isChecked ? "checked" : ""}">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleChecklistItem('${key}', this.checked)" />
+            <span>${txt}</span>
+          </label>`;
+      }).join("");
+      return `<div class="chk-group"><div class="chk-group-title">${g.group}</div>${rows}</div>`;
+    }).join("");
+
+    checklistView.innerHTML = `
+      <div class="chk-header">
+        <div style="flex:1;">
+          <div class="chk-score" id="chk-score">Đã tránh: ${done} / 22 lỗi</div>
+          <div class="chk-sub">Tự chấm sau mỗi lượt quay điện thoại (luyện 3 lượt trước khi lên bục)</div>
+          <div class="chk-bar-track"><div class="chk-bar-fill" id="chk-bar-fill" style="width:${pct}%;"></div></div>
+        </div>
+        <button class="btn danger" type="button" onclick="resetChecklist()">Reset lượt tập</button>
+      </div>
+      ${groupsHtml}`;
+  }
+
+  function toggleChecklistItem(key, checked) {
+    checklistState[key] = !!checked;
+    saveChecklist();
+    renderChecklist();
+  }
+
+  function resetChecklist() {
+    checklistState = {};
+    saveChecklist();
+    renderChecklist();
+  }
+
+  function setRightTab(tab) {
+    rightTab = tab;
+    document.getElementById("tab-script").classList.toggle("active", tab === "script");
+    document.getElementById("tab-qa").classList.toggle("active", tab === "qa");
+    document.getElementById("tab-checklist").classList.toggle("active", tab === "checklist");
+    scriptView.style.display = tab === "script" ? "flex" : "none";
+    qaView.style.display = tab === "qa" ? "flex" : "none";
+    checklistView.style.display = tab === "checklist" ? "flex" : "none";
+  }
+
+  function adjustFont(delta) {
+    scriptFontSize = Math.max(15, Math.min(30, scriptFontSize + delta));
+    document.documentElement.style.setProperty("--script-size", scriptFontSize + "px");
+  }
+
+  function updateTimerUI() {
+    const neg = remainingSec < 0;
+    const abs = Math.abs(remainingSec);
+    const mm = String(Math.floor(abs / 60)).padStart(2, "0");
+    const ss = String(abs % 60).padStart(2, "0");
+    timerBox.textContent = (neg ? "-" : "") + mm + ":" + ss;
+    timerBox.classList.toggle("warn", !neg && remainingSec <= 95);
+    timerBox.classList.toggle("over", neg);
+    const elapsed = Math.max(0, Math.min(420, 420 - remainingSec));
+    progressFill.style.width = ((elapsed / 420) * 100).toFixed(1) + "%";
+    updateDemoAlertUI();
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerHandle);
+      timerRunning = false;
+      btnTimer.textContent = "Tiếp tục (T)";
+    } else {
+      timerRunning = true;
+      btnTimer.textContent = "Tạm dừng (T)";
+      timerHandle = setInterval(() => {
+        remainingSec -= 1;
+        updateTimerUI();
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerHandle);
+    timerRunning = false;
+    remainingSec = 420;
+    btnTimer.textContent = "Bắt đầu (T)";
+    updateTimerUI();
+  }
+
+  function handleIncomingSync(pkt) {
+    if (!pkt || pkt.type !== "ANTISCAM_SLIDE_SYNC" || pkt.source !== "audience") return;
+    setConnected(true);
+    let changed = false;
+    if (typeof pkt.idx === "number" && pkt.idx !== state.idx) { state.idx = pkt.idx; changed = true; }
+    if (typeof pkt.step === "number" && pkt.step !== state.step) { state.step = pkt.step; changed = true; }
+    if (pkt.appendixKey !== undefined) {
+      const nextKey = (pkt.appendixKey && APPENDIX_MAP[pkt.appendixKey]) ? pkt.appendixKey : null;
+      if (nextKey !== state.appendixKey) { state.appendixKey = nextKey; changed = true; }
+    } else if (typeof pkt.inAppendix === "boolean") {
+      const nextKey = pkt.inAppendix ? "erd" : null;
+      if (nextKey !== state.appendixKey) { state.appendixKey = nextKey; changed = true; }
+    }
+    if (pkt.benchMode && pkt.benchMode !== state.benchMode) { state.benchMode = pkt.benchMode; changed = true; }
+    if (typeof pkt.modalOpen === "boolean" && pkt.modalOpen !== state.modalOpen) { state.modalOpen = pkt.modalOpen; changed = true; }
+    if (pkt.modalTarget !== undefined && pkt.modalTarget !== state.modalTarget) { state.modalTarget = pkt.modalTarget; changed = true; }
+    if (changed) {
+      renderConsole();
+      syncPreview();
+    }
+  }
+
+  window.addEventListener("message", (ev) => handleIncomingSync(ev.data));
+  if (syncChannel) {
+    syncChannel.onmessage = (ev) => handleIncomingSync(ev.data);
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "antiscam_defense_state" && ev.newValue) {
+      try { handleIncomingSync(JSON.parse(ev.newValue)); } catch (_) {}
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const el = e.target;
+    const tag = el && el.tagName ? el.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || (el && el.isContentEditable)) {
+      if (e.key === "Escape") el.blur();
+      return;
+    }
+
+    const k = e.key;
+    const isSlide9Modal = !state.appendixKey && state.idx === 8 && state.modalOpen;
+    if (isSlide9Modal) {
+      if (k === "Escape") {
+        e.preventDefault();
+        sendCmd("MODAL_CLOSE");
+        return;
+      }
+      if (k === "ArrowRight" || k === " " || k === "Enter") {
+        e.preventDefault();
+        sendCmd("NEXT");
+        return;
+      }
+      if (k === "ArrowLeft" || k === "Backspace") {
+        e.preventDefault();
+        sendCmd("PREV");
+        return;
+      }
+    }
+
+    if (k === "Escape" && state.appendixKey) {
+      e.preventDefault();
+      sendCmd("CLOSE_APPENDIX");
+    } else if (k === "ArrowRight" || k === " " || k === "Enter") {
+      e.preventDefault();
+      sendCmd("NEXT");
+    } else if (k === "ArrowLeft" || k === "Backspace") {
+      e.preventDefault();
+      sendCmd("PREV");
+    } else if (k === "PageDown") {
+      e.preventDefault();
+      sendCmd("GOTO", { idx: Math.min(SLIDES_DATA.length - 1, state.idx + 1) });
+    } else if (k === "PageUp") {
+      e.preventDefault();
+      sendCmd("GOTO", { idx: Math.max(0, state.idx - 1) });
+    } else if (k === "e" || k === "E") {
+      e.preventDefault();
+      sendCmd("TOGGLE_APPENDIX", { key: "erd" });
+    } else if (k === "d" || k === "D") {
+      e.preventDefault();
+      sendCmd("TOGGLE_APPENDIX", { key: "data" });
+    } else if (k === "m" || k === "M") {
+      e.preventDefault();
+      sendCmd("TOGGLE_APPENDIX", { key: "ml" });
+    } else if (k === "q" || k === "Q") {
+      e.preventDefault();
+      setRightTab(rightTab === "qa" ? "script" : "qa");
+    } else if (k === "c" || k === "C") {
+      e.preventDefault();
+      setRightTab(rightTab === "checklist" ? "script" : "checklist");
+    } else if (k === "t" || k === "T") {
+      e.preventDefault();
+      toggleTimer();
+    } else if (k === "r" || k === "R") {
+      e.preventDefault();
+      resetTimer();
+    } else if (state.idx === 10 && !state.appendixKey && (k === "1" || k === "2" || k === "3")) {
+      sendCmd("BENCH", { mode: k === "1" ? "test_b" : k === "2" ? "test_c" : "test_v2" });
+    }
+  });
+
+  previewFrame.addEventListener("load", () => {
+    syncPreview();
+  });
+
+  setInterval(checkAudienceLink, 1500);
+
+  window.openAudienceWindow = openAudienceWindow;
+  window.sendCmd = sendCmd;
+  window.setRightTab = setRightTab;
+  window.adjustFont = adjustFont;
+  window.toggleTimer = toggleTimer;
+  window.resetTimer = resetTimer;
+  window.filterQA = filterQA;
+  window.clearQASearch = clearQASearch;
+  window.toggleChecklistItem = toggleChecklistItem;
+  window.resetChecklist = resetChecklist;
+
+  renderQA();
+  renderChecklist();
+  renderConsole();
+  updateTimerUI();
+  setConnected(!!audienceWin);
+  if (audienceWin) {
+    postToTarget(audienceWin, { type: "ANTISCAM_SLIDE_CMD", cmd: "PING" });
+  }
+})();
+</script>
+</body>
+</html>
